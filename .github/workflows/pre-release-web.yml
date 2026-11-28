@@ -1,0 +1,136 @@
+# ============================================================
+# .github/workflows/pre-release-web.yml (STATIC-WEB-REPOS)
+# ============================================================
+# Updated: 2026-11-28
+#
+# WHAT: Verify the MandArt web application before release.
+#
+# WHEN: Run on pushes to main, pull requests targeting main,
+#       and manual requests.
+#
+# WHY: Detect JavaScript syntax and behavioral errors.
+# WHY: Preserve compatibility with the MandArt WASM engine.
+# WHY: Maintain a lightweight, standards-based web application.
+#
+# REQ: All JavaScript syntax checks MUST pass.
+# REQ: All JavaScript integration and unit tests MUST pass.
+# REQ: Required web application files MUST exist.
+# REQ: Required WASM distribution files MUST exist.
+# REQ: Never create or modify Git tags automatically.
+# REQ: Never publish a GitHub Release automatically here.
+#
+# OBS: Uses the native Node.js test runner.
+# OBS: No external JavaScript testing framework is required.
+# OBS: The computational engine is verified independently
+#      in mandart-engine-rust.
+# OBS: Deployment is managed separately by GitHub Pages.
+# OBS: release-on-tag.yml handles GitHub Release publication.
+# OBS: sbom.yml handles repository dependency inventories.
+#
+# SKILLS: HTML, CSS, JavaScript, Node.js, WebAssembly,
+#         automated testing, and continuous integration.
+# ============================================================
+
+name: Pre-release Web
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pre-release-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify Web Application
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      # ============================================================
+      # === A) ASSEMBLE: Checkout and inspect environment ===
+      # ============================================================
+
+      - name: A1) Checkout repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: A2) Inspect development environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node --version
+          node -p "process.versions.uv"
+          npm --version
+        # WHY: Record the actual JavaScript runtime
+        # used during verification.
+
+      # ============================================================
+      # === B) VERIFY: Application files, syntax, and tests ===
+      # ============================================================
+
+      - name: B1) Verify required application files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -s index.html
+          test -s index.js
+          test -s app.js
+          test -s style.css
+          test -s package.json
+        # WHY: Ensure the application entry points exist
+        # and are not empty.
+
+      - name: B2) Verify required WASM distribution files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -s public/pkg/mandart_wasm.js
+          test -s public/pkg/mandart_wasm_bg.wasm
+          test -s public/pkg/package.json
+        # WHY: The web application depends on the compiled
+        # MandArt engine and its JavaScript bindings.
+
+      - name: B3) Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --check "$file"
+          done < <(git ls-files -z '*.js')
+        # WHY: Check all tracked JavaScript files, including
+        # modules, service workers, and generated bindings.
+
+      - name: B4) Run JavaScript tests
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          npm test
+        # WHY: Verify application behavior using the native
+        # Node.js test runner.
+
+      - name: B5) Verify working tree remains unchanged
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git diff --exit-code
+          git diff --cached --exit-code
+        # WHY: Verification must not silently modify
+        # tracked application source files.

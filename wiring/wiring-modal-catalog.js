@@ -1,5 +1,5 @@
 // wiring/wiring-modal-catalog.js
-// ✅ Handles event wiring for the catalog modal.
+// Handles event wiring for the catalog modal.
 
 import { getUIElement } from '../globals.js';
 import { eventBus } from '../state/state-all.js';
@@ -8,7 +8,7 @@ import { getMandartJsonStringFromUrl } from '../services/get-mandart-json-string
 import { renderCatalogUI, renderCatalogLoading, renderCatalogError } from '../render/render-catalog.js';
 
 /**
- * ✅ **Initialize wiring for the Catalog Modal**
+ * **Initialize wiring for the Catalog Modal**
  */
 export function initModalCatalogWiring() {
   console.log("🔗 Wiring: Initializing catalog modal events...");
@@ -25,21 +25,21 @@ export function initModalCatalogWiring() {
   // Listen for 'request-catalog' event
   eventBus.subscribe('request-catalog', async () => {
     console.log("📂 Catalog Modal: Received request-catalog event");
-    
+
     // Show the modal
     catalogModal.style.display = 'block';
-    
+
     // Fetch and render catalog entries
     try {
       // Show loading state
       renderCatalogLoading();
-      
+
       // Get the catalog entries
       await fetchCatalog();
-      
+
       // Let the render function handle updating the UI
       renderCatalogUI();
-      
+
     } catch (error) {
       console.error('❌ Catalog Modal: Error loading catalog:', error);
       renderCatalogError('Error loading catalog.');
@@ -61,7 +61,7 @@ export function initModalCatalogWiring() {
 
   mandartList.addEventListener('click', async (event) => {
     let target = event.target;
-    
+
     // Find the mandart-item element if we clicked on a child
     while (target && !target.classList.contains('mandart-item')) {
       if (target === mandartList) return; // Clicked outside an item
@@ -77,7 +77,7 @@ export function initModalCatalogWiring() {
     console.log(`📂 Catalog Modal: Selected item: ${name}`);
     catalogModal.style.display = 'none';
     const jsonString = await getMandartJsonStringFromUrl(url);
-    
+
     if (!jsonString) {
       console.error(`❌ Catalog Modal: Failed to load ${name}`);
       // Show error message to user
@@ -104,6 +104,6 @@ export function initModalCatalogWiring() {
   }
 
 
-  console.log("✅ Catalog Modal: Wiring initialized");
+  console.log("Catalog Modal: Wiring initialized");
 }
 

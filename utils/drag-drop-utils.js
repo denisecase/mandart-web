@@ -1,5 +1,5 @@
 // utils/drag-drop-utils.js
-// ✅ Manages Drag & Drop logic for color reordering
+// Manages Drag & Drop logic for color reordering
 
 import { getColorState, updateColorState } from '../state/state-color-inputs.js';
 

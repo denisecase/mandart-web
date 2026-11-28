@@ -1,5 +1,5 @@
-// ✅ services/get-mandart-json-string-from-url.js
-// ✅ Ensures file state updates are fully committed before triggering 'file-clean'.
+// services/get-mandart-json-string-from-url.js
+// Ensures file state updates are fully committed before triggering 'file-clean'.
 
 import { updateFileState, getFileState } from '../state/state-file.js';
 import { eventBus } from '../state/state-all.js';
@@ -12,7 +12,7 @@ import { validateMandArtState } from './validate-mandart-file.js';
  */
 export async function getMandartJsonStringFromUrl(url) {
     try {
-        console.log(`✅ FROM URL Fetching JSON from ${url}`);
+        console.log(`FROM URL Fetching JSON from ${url}`);
         const response = await fetch(url);
         if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
 
@@ -29,7 +29,7 @@ export async function getMandartJsonStringFromUrl(url) {
             alert("The file you selected is not valid JSON.");
             throw new Error("Invalid JSON format");
         }
-        console.log("✅ FROM URL Received JSON data as object:", jsonData);
+        console.log("FROM URL Received JSON data as object:", jsonData);
 
         // Derive the filename from the URL by taking the last segment and stripping the extension.
         const urlParts = url.split('/');
@@ -44,7 +44,7 @@ export async function getMandartJsonStringFromUrl(url) {
             alert("Invalid MandArt JSON data. Please select a file with the correct format.");
             throw new Error("Invalid MandArt JSON data");
         }
-        console.log("✅ FROM URL JSON data is valid MandArt format.");
+        console.log("FROM URL JSON data is valid MandArt format.");
 
         // If we reach here, loading and validation succeeded.
         // Update the file state (this will update the label).
@@ -57,14 +57,14 @@ export async function getMandartJsonStringFromUrl(url) {
             throw new Error("Failed to update file state");
         }
 
-        console.log(`✅ FILE-STATE: Successfully updated state with filename: ${filename}`);
+        console.log(`FILE-STATE: Successfully updated state with filename: ${filename}`);
         eventBus.emit("file-json-fetched", jsonString);
         eventBus.emit("file-state-changed");
-        console.log("✅ FROM URL Emitted 'file-json-fetched' event with JSON string.");
-        // ✅ Small delay to ensure event handlers process the JSON first
+        console.log("FROM URL Emitted 'file-json-fetched' event with JSON string.");
+        // Small delay to ensure event handlers process the JSON first
         await new Promise(resolve => setTimeout(resolve, 100));
         eventBus.emit("file-clean");
-        console.log("✅ FROM URL Emitted 'file-clean' event successfully.");
+        console.log("FROM URL Emitted 'file-clean' event successfully.");
 
         return jsonString;
     } catch (error) {

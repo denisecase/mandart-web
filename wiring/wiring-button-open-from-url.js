@@ -1,5 +1,5 @@
 // wiring/wiring-button-open-from-url.js
-// ✅ Handles wiring for the "Open from URL" button.
+// Handles wiring for the "Open from URL" button.
 
 import { eventBus } from '../state/state-all.js';
 import { getUIElement } from '../globals.js';

@@ -1,5 +1,5 @@
 // state/state-color-inputs.js IMPORTANT KEEP THIS LINE
-// ✅ Manages Color Inputs state (CRUD for the ColorInputs model)
+// Manages Color Inputs state (CRUD for the ColorInputs model)
 
 import { eventBus } from "../utils/event-bus.js";
 import ColorInputs from "../models/ColorInputs.js";
@@ -27,7 +27,7 @@ eventBus.subscribe('file-clean', () => {
 ========================= */
 
 /**
- * ✅ Get the current color state (Immutable deep copy)
+ * Get the current color state (Immutable deep copy)
  * @returns {ColorInputs} Current color state
  */
 export function getColorState() {
@@ -95,7 +95,7 @@ export function getHues() {
 ========================= */
 
 /**
- * ✅ Update the number of blocks.
+ * Update the number of blocks.
  * @param {number} value
  */
 export function setNBlocks(value) {
@@ -103,7 +103,7 @@ export function setNBlocks(value) {
 }
 
 /**
- * ✅ Update the far color spacing.
+ * Update the far color spacing.
  * @param {number} value
  */
 export function setSpacingColorFar(value) {
@@ -111,7 +111,7 @@ export function setSpacingColorFar(value) {
 }
 
 /**
- * ✅ Update the near color spacing.
+ * Update the near color spacing.
  * @param {number} value
  */
 export function setSpacingColorNear(value) {
@@ -119,7 +119,7 @@ export function setSpacingColorNear(value) {
 }
 
 /**
- * ✅ Update the Y-Y input adjustment.
+ * Update the Y-Y input adjustment.
  * @param {number} value
  */
 export function setYYInput(value) {
@@ -127,7 +127,7 @@ export function setYYInput(value) {
 }
 
 /**
- * ✅ Update the Mandelbrot color.
+ * Update the Mandelbrot color.
  * Accepts either an RGB array or a hex string and converts it to an RGB array.
  * @param {Array<number>|string} value - RGB array or hex string (e.g. "#f22c2c")
  */
@@ -147,7 +147,7 @@ function setMandColor(value) {
 }
 
 /**
- * ✅ Update the colors array (complete replacement with deep copy).
+ * Update the colors array (complete replacement with deep copy).
  * @param {Array<Array<number>>} newColors
  */
 export function setColors(newColors) {
@@ -155,7 +155,7 @@ export function setColors(newColors) {
 }
 
 /**
- * ✅ Update the hues array (complete replacement with deep copy).
+ * Update the hues array (complete replacement with deep copy).
  * @param {Array<Array<number>>} newHues
  */
 export function setHues(newHues) {
@@ -163,7 +163,7 @@ export function setHues(newHues) {
 }
 
 /**
- * ✅ Append one or more hues to the existing hues array (deep copy).
+ * Append one or more hues to the existing hues array (deep copy).
  * @param {Array<Array<number>>} newHues - Array of hues to add.
  */
 export function appendHues(newHues) {
@@ -178,7 +178,7 @@ export function appendHues(newHues) {
 ========================= */
 
 /**
- * ✅ Update color state in a controlled manner.
+ * Update color state in a controlled manner.
  * Every update triggers a force-render of the canvas.
  * @param {Object} updates - Partial updates to the color state.
  * @returns {boolean} Success status.
@@ -207,7 +207,7 @@ export function updateColorState(updates) {
   if (updates.n_blocks!== undefined) {
     updatedState.n_blocks = Number(updates.n_blocks);
     nBlocksDisplay.textContent = Number(updates.n_blocks);
-  } 
+  }
   if (updates.spacing_color_far!== undefined) {
     updatedState.spacing_color_far = Number(updates.spacing_color_far);
     spacingColorFar.textContent = Number(updates.spacing_color_far);
@@ -216,7 +216,7 @@ export function updateColorState(updates) {
     updatedState.spacing_color_near = Number(updates.spacing_color_near);
     spacingColorNearDisplay.textContent = Number(updates.spacing_color_near);
 
-  } 
+  }
   if (updates.y_y_input !== undefined) {
     updatedState.y_y_input = Number(updates.y_y_input);
     yYInputDisplay.textContent = Number(updates.y_y_input);
@@ -224,7 +224,7 @@ export function updateColorState(updates) {
 
   // Merge the updates with the deep-copied current state.
   colorState = new ColorInputs({ ...updatedState, ...updates });
-  console.log("✅ After update:", colorState);
+  console.log("After update:", colorState);
 
   // Emit events to notify the UI and force canvas re-render.
   eventBus.emit("color-state-changed", getColorState());
@@ -239,7 +239,7 @@ export function updateColorState(updates) {
 ========================= */
 
 /**
- * ✅ Reset color state to model defaults.
+ * Reset color state to model defaults.
  */
 export function resetColorState() {
   colorState = new ColorInputs(); // Reset to default values.
@@ -248,7 +248,7 @@ export function resetColorState() {
 }
 
 /**
- * ✅ Subscribe to color state changes.
+ * Subscribe to color state changes.
  * @param {Function} callback - Function to call when state changes.
  * @returns {Function} Unsubscribe function.
  */

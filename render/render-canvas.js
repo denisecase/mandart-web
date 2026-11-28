@@ -1,11 +1,16 @@
-// ✅ Handles image generation & applies updates to Canvas.js.  
+// Handles image generation & applies updates to Canvas.js.
+// REQ: Follow the MandArt engine grid representation contract.
+// REF: https://github.com/denisecase/mandart-engine-rust/blob/main/ARCH.md
+// REQ: Preserve row-major pixel ordering.
+// REQ: Preserve image width, height, and orientation.
+
 import { getImageFromInputs } from '../services/wasm-get-image-from-inputs.js';
-import { getShapeState, subscribeToShapeState } from '../state/state-shape-inputs.js'; 
+import { getShapeState, subscribeToShapeState } from '../state/state-shape-inputs.js';
 import { getColorState, subscribeToColorState } from '../state/state-color-inputs.js';
-import { subscribeToFileState } from '../state/state-file.js'; // Add this import 
+import { subscribeToFileState } from '../state/state-file.js'; // Add this import
 import { initCanvas } from '../components/Canvas.js';
-import { getUIElement } from '../globals.js'; 
-import { eventBus } from '../state/state-all.js'; 
+import { getUIElement } from '../globals.js';
+import { eventBus } from '../state/state-all.js';
 
 let canvasInstance = null;
 
@@ -15,12 +20,12 @@ let canvasInstance = null;
  */
 export function initRenderCanvas() {
     canvasInstance = initCanvas();
-    
-    // Subscribe to relevant state changes    
-    subscribeToShapeState(renderCanvas);   
-    subscribeToColorState(renderCanvas);   
-    subscribeToFileState(onFileStateChanged); 
-    
+
+    // Subscribe to relevant state changes
+    subscribeToShapeState(renderCanvas);
+    subscribeToColorState(renderCanvas);
+    subscribeToFileState(onFileStateChanged);
+
 
 }
 
@@ -63,12 +68,12 @@ export async function renderCanvas() {
         const imageData = await getImageFromInputs(shapeInputs, colorInputs);
 
         console.log("🖌️ RENDER: Image Data Received:", imageData); // 🔍 Debugging log
-        
+
         if (!imageData) {
             console.error("❌ renderCanvas: Failed to generate image.");
             return false;
         }
-        
+
         if (!imageData) {
             console.error("❌ renderCanvas: Failed to generate image.");
             return false;
@@ -88,7 +93,7 @@ export async function renderCanvas() {
             canvasInstance = initCanvas();
             canvasInstance.clearCanvas(); // 🔥 Ensure old image is cleared
             canvasInstance.renderCanvas(formattedImageData);
-            
+
         }
 
         if (!canvasInstance) {
@@ -99,7 +104,7 @@ export async function renderCanvas() {
         requestAnimationFrame(() => {
             canvasInstance.setCanvasDimensions(imageData.width, imageData.height);
             canvasInstance.renderCanvas(formattedImageData);
-            console.log("✅ Canvas successfully updated.");
+            console.log("Canvas successfully updated.");
         });
 
         return true;
@@ -108,5 +113,5 @@ export async function renderCanvas() {
         return false;
     }
 }
-subscribeToShapeState(renderCanvas);   
-subscribeToColorState(renderCanvas);  
+subscribeToShapeState(renderCanvas);
+subscribeToColorState(renderCanvas);

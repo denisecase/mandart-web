@@ -6,7 +6,7 @@ import { getUIElement } from '../globals.js';
 import { getFileLabel, getCurrentFilename} from '../state/state-file.js';
 
 /**
- * ✅ Save the current MandArt state as a JSON file
+ * Save the current MandArt state as a JSON file
  * @param {string} [customFilename] - Optional custom filename
  * @returns {Promise<boolean>} Success status
  */
@@ -16,7 +16,7 @@ export async function saveMandArtFile(customFilename) {
         console.log("💾 FILE: Saving MandArt file...", getCurrentFilename());
 
         const state = getState();
-        const validMandArt = convertMandArtInputsToValidMandartFormat(state);    
+        const validMandArt = convertMandArtInputsToValidMandartFormat(state);
         const jsonData = JSON.stringify(validMandArt, null, 2);
 
         // Use customFilename if provided, otherwise get the file label from state (with fallback)
@@ -41,7 +41,7 @@ export async function saveMandArtFile(customFilename) {
         body.removeChild(downloadLink);
         URL.revokeObjectURL(url);
 
-        console.log(`✅ FILE: Saved MandArt file: ${filename}.mandart`);
+        console.log(`FILE: Saved MandArt file: ${filename}.mandart`);
         return true;
     } catch (error) {
         console.error("❌ FILE: Error saving MandArt file:", error);
@@ -131,7 +131,7 @@ export function convertMandArtInputsToValidMandartFormat(snakeState) {
     // Extract shape and color sections
     const shape = snakeState.shape || {};
     const color = snakeState.color || {};
-  
+
     // Convert hues array: each hue is assumed to be [num, r, g, b]
     // We'll generate a new UUID for each hue (if crypto.randomUUID is available).
     const hues = (color.hues || []).map(hueArr => {
@@ -150,7 +150,7 @@ export function convertMandArtInputsToValidMandartFormat(snakeState) {
         }
       };
     });
-  
+
     // Construct the valid mandart object
     const validMandArt = {
       id: snakeState.id || (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`),
@@ -176,7 +176,6 @@ export function convertMandArtInputsToValidMandartFormat(snakeState) {
       ...(color.mand_color ? { mandColor: color.mand_color } : {}),
       ...(shape.mand_power_real !== undefined ? { mandPowerReal: shape.mand_power_real } : {})
     };
-  
+
     return validMandArt;
   }
-  

@@ -1,11 +1,11 @@
 // components/ModalUrlPrompt.js
-// ✅ Modal for prompting a URL input for loading a MandArt file.
+// Modal for prompting a URL input for loading a MandArt file.
 
 import { getUIElement } from '../globals.js';
 import {DEFAULT_MODAL_URL} from '../constants.js';
 
 /**
- * ✅ **ModalUrlPrompt Component**
+ * **ModalUrlPrompt Component**
  * - Uses `globals.js` to get modal elements.
  * - Displays a draggable URL input modal.
  * - Dispatches a `'url-submitted'` event when submitted.
@@ -27,7 +27,7 @@ export default class ModalUrlPrompt {
   }
 
   /**
-   * ✅ **Show the modal**
+   * **Show the modal**
    */
   show() {
     this.element.style.display = 'flex';
@@ -46,7 +46,7 @@ export default class ModalUrlPrompt {
   }
 
   /**
-   * ✅ **Hide the modal**
+   * **Hide the modal**
    */
   hide() {
     this.element.style.display = 'none';
@@ -55,11 +55,11 @@ export default class ModalUrlPrompt {
   }
 
   /**
-   * ✅ **Make the modal draggable**
+   * **Make the modal draggable**
    */
   makeDraggable() {
     if (!this.titlebar) return;
-    
+
     let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
 
     this.titlebar.onmousedown = dragMouseDown.bind(this);

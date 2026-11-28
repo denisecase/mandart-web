@@ -19,7 +19,7 @@ export default class FileState {
     }
 
     /**
-     * ✅ Converts the object into a JSON representation
+     * Converts the object into a JSON representation
      * @returns {Object} JSON-friendly object
      */
     toJSON() {

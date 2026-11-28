@@ -12,7 +12,7 @@ export async function initWasmService() {
     console.log("🛠 WASM: Initializing service");
 
     if (wasmModule) {
-        console.log("✅ WASM module already initialized");
+        console.log("WASM module already initialized");
         return wasmModule;
     }
 
@@ -26,7 +26,7 @@ export async function initWasmService() {
         }
 
         wasmModule = module; // Store locally
-        console.log("✅ WASM module loaded successfully");
+        console.log("WASM module loaded successfully");
         console.log("🔍 Available WASM functions:", Object.keys(module));
 
         return wasmModule;

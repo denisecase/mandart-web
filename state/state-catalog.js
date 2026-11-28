@@ -1,15 +1,15 @@
 // state/state-catalog.js
-// ✅ Manages the static catalog list (not selections)
+// Manages the static catalog list (not selections)
 import Catalog from "../models/Catalog.js";
 
-// ✅ Catalog state (static list, never modified after load)
+// Catalog state (static list, never modified after load)
 let catalog = [];
 
-// ✅ Track whether catalog is already loaded
+// Track whether catalog is already loaded
 let isCatalogLoaded = false;
 
 /**
- * ✅ Get the current catalog state (Immutable copy)
+ * Get the current catalog state (Immutable copy)
  * @returns {Array<Catalog>} The current catalog
  */
 export function getCatalogState() {
@@ -18,7 +18,7 @@ export function getCatalogState() {
 }
 
 /**
- * ✅ Set the catalog state (only called once on load)
+ * Set the catalog state (only called once on load)
  * @param {Array<Object>} newCatalog - New catalog data
  * @returns {boolean} Success status
  */
@@ -37,7 +37,7 @@ export function setCatalogState(newCatalog) {
     console.log(`📂 CATALOG-STATE: Loaded ${newCatalog.length} items.`);
     catalog = newCatalog.map(item => new Catalog(item)); // Store a deep copy
 
-    // ✅ Mark catalog as loaded
+    // Mark catalog as loaded
     isCatalogLoaded = true;
     return true;
 }

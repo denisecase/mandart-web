@@ -1,11 +1,11 @@
 // components/ModalCatalog.js
-// ✅ Dumb component: Only initializes and maintains structure
+// Dumb component: Only initializes and maintains structure
 
 import { getUIElement } from '../globals.js';
 import { initWiringModalCatalog } from '../wiring/wiring-modal-catalog.js';
 
 /**
- * ✅ **ModalCatalog Component**
+ * **ModalCatalog Component**
  * - Uses `globals.js` for UI elements.
  * - Only responsible for initialization.
  * - Uses `wiring/wiring-modal-catalog.js` for event handling.
@@ -26,7 +26,7 @@ export default class ModalCatalog {
     }
 
     /**
-     * ✅ **Destroy method (if needed)**
+     * **Destroy method (if needed)**
      */
     destroy() {
         console.log("🗑️ ModalCatalog: Destroyed.");

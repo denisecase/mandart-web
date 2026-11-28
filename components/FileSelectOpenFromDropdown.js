@@ -1,5 +1,5 @@
 // components/FileSelectOpenFromDropdown.js
-// ✅ Handles the file selection dropdown for opening a MandArt file.
+// Handles the file selection dropdown for opening a MandArt file.
 
 import { getUIElement } from '../globals.js';
 import { initFileSelectOpenWiring } from '../wiring/wiring-file-select-open.js';
@@ -13,10 +13,10 @@ export default class FileSelectOpenFromDropdown {
             console.error("❌ FileSelectOpenFromDropdown: 'fileSelect' not found in globals.");
             return;
         }
-        
+
         // Initialize wiring and store the cleanup function
         this.cleanup = initFileSelectOpenWiring(this.fileSelect);
-        console.log("✅ FileSelectOpenFromDropdown: Wiring initialized.");
+        console.log("FileSelectOpenFromDropdown: Wiring initialized.");
 
         // Subscribe to file state changes so the dropdown updates automatically.
         eventBus.subscribe("file-state-changed", () => this.updateDropdownDisplay());
@@ -49,7 +49,7 @@ export default class FileSelectOpenFromDropdown {
         }
         if (this.fileSelect && !this.cleanup) {
             this.cleanup = initFileSelectOpenWiring(this.fileSelect);
-            console.log("✅ FileSelectOpenFromDropdown: Wiring reinitialized in init().");
+            console.log("FileSelectOpenFromDropdown: Wiring reinitialized in init().");
         }
     }
 
@@ -73,7 +73,7 @@ export function initFileSelectOpenFromDropdown() {
     if (!instance.fileSelect) {
         console.error("❌ initFileSelectOpenFromDropdown: Initialization failed.");
     } else {
-        console.log("✅ initFileSelectOpenFromDropdown: Instance created.");
+        console.log("initFileSelectOpenFromDropdown: Instance created.");
     }
     return instance;
 }

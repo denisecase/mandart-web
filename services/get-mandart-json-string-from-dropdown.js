@@ -15,10 +15,10 @@ export async function getMandartJsonStringFromDropDown() {
     // only a label like entry is displayed in the dropdown
     // but the value is the URL of the file
        // Get the file selection dropdown element
-       const fileSelect = getUIElement('fileSelect'); 
+       const fileSelect = getUIElement('fileSelect');
        // Retrieve the selected value (which is the URL of the file)
        const selectedValue = fileSelect?.value;
-       
+
        console.log("Dropdown selected value:", selectedValue);
 
      try {
@@ -32,14 +32,14 @@ export async function getMandartJsonStringFromDropDown() {
             if (!jsonString) {
                 throw new Error(`❌ PROCESS-CATALOG: Failed to fetch data from URL: ${fileUrl}`);
             }
-            console.log(`✅ PROCESS-CATALOG: Successfully loaded "${itemName}"`);
+            console.log(`PROCESS-CATALOG: Successfully loaded "${itemName}"`);
             console.log("📂 CLICK !!! DROPDOWN andArt file from dropdown selection...");
-            const fileSelect = getUIElement('fileSelect'); 
+            const fileSelect = getUIElement('fileSelect');
            // const selectedValue = fileSelect?.value;
             return jsonString;
         } catch (error) {
             console.error("❌ PROCESS-CATALOG: Error processing file from catalog:", error.message);
             return null;
         }
-    
+
 }

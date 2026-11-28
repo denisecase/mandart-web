@@ -20,5 +20,5 @@ export function initButtonOpenFromLocalFileWiring(button) {
             console.error("❌ Wiring: Error opening local file:", error);
         }
     });
-    console.log("✅ Wiring: 'Open File' button initialized.");
+    console.log("Wiring: 'Open File' button initialized.");
 }

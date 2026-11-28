@@ -1,5 +1,5 @@
 // wiring/wiring-modal-url-prompt.js
-// ✅ Handles event wiring for the URL input modal.
+// Handles event wiring for the URL input modal.
 
 import { getUIElement } from '../globals.js';
 import { eventBus } from '../state/state-all.js';
@@ -7,7 +7,7 @@ import { getMandartJsonStringFromUrl } from '../services/get-mandart-json-string
 import ModalUrlPrompt from '../components/ModalUrlPrompt.js';
 
 /**
- * ✅ **Initialize wiring for the URL input modal.**
+ * **Initialize wiring for the URL input modal.**
  */
 export function initModalUrlPromptWiring() {
   console.log("🔗 Wiring: Initializing URL modal events...");
@@ -37,13 +37,13 @@ export function initModalUrlPromptWiring() {
     const url = urlInput.value.trim();
     if (url) {
       console.log(`🌐 URL Modal: Load button clicked with URL: ${url}`);
-      
+
       // Hide the modal first using the component
       modalComponent.hide();
-      
+
       // Use the existing service to load the URL
       const jsonString = await getMandartJsonStringFromUrl(url);
-      
+
       if (!jsonString) {
         console.error("❌ URL Modal: Failed to load from URL");
         // Optional: Show error message to user
@@ -61,13 +61,13 @@ export function initModalUrlPromptWiring() {
       const url = urlInput.value.trim();
       if (url) {
         console.log(`🌐 URL Modal: Enter key pressed with URL: ${url}`);
-        
+
         // Hide the modal using the component
         modalComponent.hide();
-        
+
         // Use the existing service to load the URL
         const jsonString = await getMandartJsonStringFromUrl(url);
-        
+
         if (!jsonString) {
           console.error("❌ URL Modal: Failed to load from URL");
           // Optional: Show error message to user

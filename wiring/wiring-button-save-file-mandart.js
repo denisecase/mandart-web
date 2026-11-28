@@ -1,5 +1,5 @@
 // wiring/wiring-button-save-file-mandart.js
-// ✅ Handles wiring for the "Save MandArt File" button.
+// Handles wiring for the "Save MandArt File" button.
 
 import { eventBus } from '../state/state-all.js';
 import { getUIElement } from '../globals.js';

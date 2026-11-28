@@ -1,5 +1,5 @@
 // components/ButtonOpenFromCatalog.js
-// ✅ Button that triggers opening the catalog modal.
+// Button that triggers opening the catalog modal.
 
 import { getUIElement } from '../globals.js';
 import { initButtonOpenFromCatalogWiring } from '../wiring/wiring-button-open-from-catalog.js';

@@ -1,5 +1,5 @@
 // wiring/wiring-button-save-file-png.js
-// ✅ Handles wiring for the "Save PNG File" button.
+// Handles wiring for the "Save PNG File" button.
 
 import { eventBus } from '../state/state-all.js';
 import { getUIElement } from '../globals.js';

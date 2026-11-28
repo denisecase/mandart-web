@@ -1,5 +1,5 @@
 // state/state-shape-inputs.js
-// ✅ Manages Shape Inputs state
+// Manages Shape Inputs state
 
 import { eventBus } from "../utils/event-bus.js";
 import ShapeInputs from "../models/ShapeInputs.js";
@@ -8,7 +8,7 @@ import ShapeInputs from "../models/ShapeInputs.js";
 let shapeState = new ShapeInputs();
 
 /**
- * ✅ Get the current shape state (Immutable copy)
+ * Get the current shape state (Immutable copy)
  * @returns {ShapeInputs} Current shape state
  */
 export function getShapeState() {
@@ -17,7 +17,7 @@ export function getShapeState() {
 }
 
 /**
- * ✅ Update shape state in a controlled manner.
+ * Update shape state in a controlled manner.
  * @param {Object} newState - Partial updates to shape state.
  * @returns {boolean} Success status.
  */
@@ -34,7 +34,7 @@ export function updateShapeState(newState) {
 }
 
 /**
- * ✅ Reset shape state to defaults.
+ * Reset shape state to defaults.
  */
 export function resetShapeState() {
     shapeState = new ShapeInputs();
@@ -42,7 +42,7 @@ export function resetShapeState() {
 }
 
 /**
- * ✅ Subscribe to shape state changes.
+ * Subscribe to shape state changes.
  * @param {Function} callback - Function to call when state changes.
  * @returns {Function} Unsubscribe function.
  */

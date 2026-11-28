@@ -1,5 +1,11 @@
 // components/Canvas.js
-// ✅ Manages the canvas element & exposes update methods.
+// Manages the canvas element & exposes update methods.
+// REQ: Follow the MandArt engine grid representation contract.
+// REF: https://github.com/denisecase/mandart-engine-rust/blob/main/ARCH.md
+// REQ: Preserve row-major pixel ordering.
+// REQ: Preserve image width, height, and orientation.
+// REQ: Canvas ImageData uses four components per pixel (RGBA).
+// REQ: Flat RGBA component index = (y * width + x) * 4 + channel.
 
 import { getUIElement } from '../globals.js';
 import { eventBus } from '../state/state-all.js';
@@ -22,7 +28,7 @@ export default class Canvas {
     }
 
     /**
-     * ✅ Sets the dimensions of the canvas.
+     * Sets the dimensions of the canvas.
      * @param {number} width - Canvas width.
      * @param {number} height - Canvas height.
      */
@@ -33,7 +39,7 @@ export default class Canvas {
     }
 
     /**
-     * ✅ Clears the entire canvas.
+     * Clears the entire canvas.
      */
     clearCanvas() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -41,7 +47,7 @@ export default class Canvas {
     }
 
     /**
-     * ✅ Renders image data on the canvas.
+     * Renders image data on the canvas.
      * @param {ImageData} imageData - Image data to render.
      */
     renderCanvas(imageData) {
@@ -52,7 +58,7 @@ export default class Canvas {
 }
 
 /**
- * ✅ Initializes the Canvas component.
+ * Initializes the Canvas component.
  * @returns {Canvas} The instantiated Canvas.
  */
 export function initCanvas() {
@@ -61,7 +67,7 @@ export function initCanvas() {
     if (!canvasInstance.canvas || !canvasInstance.ctx) {
         console.error("❌ initCanvas: Canvas initialization failed.");
     } else {
-        console.log("✅ initCanvas: Canvas instance created.");
+        console.log("initCanvas: Canvas instance created.");
     }
     return canvasInstance;
 }

@@ -1,10 +1,10 @@
-// ✅ services/load-mandart-from-json-string.js
-// ✅ Loads a MandArt JSON string, extracts inputs, generates an image, and updates the state.
+// services/load-mandart-from-json-string.js
+// Loads a MandArt JSON string, extracts inputs, generates an image, and updates the state.
 
 import { getInputsFromPicdefString } from "./wasm-get-inputs-from-picdef-string.js";
 import { getImageFromInputs } from "./wasm-get-image-from-inputs.js";
 import { getState, updateState } from "../state/state-all.js";
-import { loadColorInputsFromState } from "./load-color-inputs-from-state.js";   
+import { loadColorInputsFromState } from "./load-color-inputs-from-state.js";
 
 let lastLoadedId = null;
 /**
@@ -14,15 +14,15 @@ let lastLoadedId = null;
  */
 export async function loadMandartFromJsonString(jsonString) {
     try {
-        console.log("✅ LOAD Starting Load from MandArt JSON String");
+        console.log("LOAD Starting Load from MandArt JSON String");
         if (!jsonString || jsonString.trim() === "") {
             console.error("❌ FROM URL: JSON string is empty or undefined.");
             return null;
         }
-        
+
         // Get the current file name from state (deep copy not needed here)
         const currentFileName = getState().file.currentFilename;
-        console.log("✅ LOAD starting with Current filename:", currentFileName);
+        console.log("LOAD starting with Current filename:", currentFileName);
 
         if (lastLoadedId === currentFileName) {
             console.warn(`⚠️ Skipping redundant processing for file: ${currentFileName}`);
@@ -40,7 +40,7 @@ export async function loadMandartFromJsonString(jsonString) {
         const shapeInputsCopy = JSON.parse(JSON.stringify(shapeInputs));
         const colorInputsCopy = JSON.parse(JSON.stringify(colorInputs));
 
-        console.log("✅ LOAD GOT Extracted Inputs:", { shapeInputs: shapeInputsCopy, colorInputs: colorInputsCopy });
+        console.log("LOAD GOT Extracted Inputs:", { shapeInputs: shapeInputsCopy, colorInputs: colorInputsCopy });
 
         // Update state using deep copies
         updateState({
@@ -67,8 +67,8 @@ export async function loadMandartFromJsonString(jsonString) {
 
         if (!image) throw new Error("❌ Image generation failed");
 
-        console.log("✅ LOAD Extracted Image:", image);
-        console.log("✅ LOAD SUCCESS: Done Loading MandArt complete.");
+        console.log("LOAD Extracted Image:", image);
+        console.log("LOAD SUCCESS: Done Loading MandArt complete.");
     } catch (error) {
         console.error(`❌ Error loading MandArt data: ${error.message}`, error);
     }

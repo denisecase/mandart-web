@@ -1,10 +1,10 @@
-// ✅ Listens to shape & color state changes and triggers rendering.
+// Listens to shape & color state changes and triggers rendering.
 
 import { eventBus } from '../state/state-all.js';
 import { renderCanvas } from '../render/render-canvas.js';
 
 /**
- * ✅ Initializes event wiring for canvas rendering.
+ * Initializes event wiring for canvas rendering.
  */
 export function initCanvasWiring() {
     console.log("🖼️ Wiring: Subscribing to shape & color state updates...");

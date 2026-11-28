@@ -20,6 +20,6 @@ Since this project involves **WebAssembly (WASM), real-time state management, dr
 ---
 
 ## 📌 Total Estimated Time
-✅ **~86 to 135 hours (~2-4 weeks full-time work)**  
-_(Depends on experience, project scope, and debugging complexity.)_
 
+**~86 to 135 hours (~2-4 weeks full-time work)**
+_(Depends on experience, project scope, and debugging complexity.)_

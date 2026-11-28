@@ -1,12 +1,12 @@
 // wiring/wiring-background-load.js
-// ✅ Handles background loading of a new MandArt file.
+// Handles background loading of a new MandArt file.
 // This listens for "file-json-fetched" (to store JSON) and "file-clean" (to trigger the load).
 
 import { eventBus } from '../state/state-all.js';
 import { loadMandartFromJsonString } from '../services/load-mandart-from-json-string.js';
 
 let lastJsonString = null;
-let isProcessing = false; 
+let isProcessing = false;
 
 const handleFileJsonFetched = (jsonString) => {
     if (!jsonString || jsonString.trim() === "") {
@@ -17,7 +17,7 @@ const handleFileJsonFetched = (jsonString) => {
     console.log("🔄 Wiring Background Load: Stored JSON string for processing.");
 };
 
-// ✅ When "file-clean" is emitted, trigger loading.
+// When "file-clean" is emitted, trigger loading.
 const handleFileClean = async () => {
     if (isProcessing) {
         console.warn("⚠️ Wiring Background Load: Skipping duplicate 'file-clean' event.");
@@ -35,7 +35,7 @@ const handleFileClean = async () => {
 
     try {
         await loadMandartFromJsonString(lastJsonString);
-        console.log("✅ Wiring Background Load: MandArt JSON successfully loaded.");
+        console.log("Wiring Background Load: MandArt JSON successfully loaded.");
     } catch (error) {
         console.error("❌ Wiring Background Load: Error processing MandArt JSON.", error);
     }

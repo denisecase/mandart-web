@@ -1,5 +1,5 @@
 // models/Catalog.js
-// ✅ Defines the catalog structure for MandArt Web
+// Defines the catalog structure for MandArt Web
 
 export default class Catalog {
     /**
@@ -15,14 +15,14 @@ export default class Catalog {
     }
 
     /**
-     * ✅ Converts the object into a JSON representation
+     * Converts the object into a JSON representation
      * @returns {Object} JSON-friendly object
      */
     toJSON() {
-        return { 
-            name: this.name, 
-            mandart_url: this.mandart_url, 
-            png_path: this.png_path 
+        return {
+            name: this.name,
+            mandart_url: this.mandart_url,
+            png_path: this.png_path
         };
     }
 }

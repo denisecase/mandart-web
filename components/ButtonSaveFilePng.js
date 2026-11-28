@@ -1,5 +1,5 @@
 // components/ButtonSaveFilePng.js
-// ✅ Button to save the MandArt canvas as a PNG file.
+// Button to save the MandArt canvas as a PNG file.
 
 import { getUIElement } from '../globals.js';
 import { initButtonSaveFilePngWiring } from '../wiring/wiring-button-save-file-png.js';

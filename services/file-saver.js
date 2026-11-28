@@ -1,11 +1,13 @@
 // services/file-saver.js
-// ✅ Handles saving MandArt files and exporting PNGs
+// Handles saving MandArt files and exporting PNGs
+// REQ: Preserve image dimensions and orientation during PNG export.
+// REF: https://github.com/denisecase/mandart-engine-rust/blob/main/ARCH.md
 
 import { getState } from '../state/state-all.js';
 import { getUIElement } from '../globals.js';
 
 /**
- * ✅ Save the current MandArt state as a JSON file
+ * Save the current MandArt state as a JSON file
  * @param {string} [customFilename] - Optional custom filename
  * @returns {Promise<boolean>} Success status
  */
@@ -43,7 +45,7 @@ export async function saveMandartFile(customFilename) {
         body.removeChild(downloadLink);
         URL.revokeObjectURL(url);
 
-        console.log(`✅ FILE: Saved MandArt file: ${filename}.mandart`);
+        console.log(`FILE: Saved MandArt file: ${filename}.mandart`);
         return true;
     } catch (error) {
         console.error("❌ FILE: Error saving MandArt file:", error);
@@ -52,7 +54,7 @@ export async function saveMandartFile(customFilename) {
 }
 
 /**
- * ✅ Save the current canvas as a PNG file
+ * Save the current canvas as a PNG file
  * @returns {Promise<boolean>} Success status
  */
 export async function savePngFile() {
@@ -81,7 +83,7 @@ export async function savePngFile() {
         downloadLink.click();
         body.removeChild(downloadLink);
 
-        console.log(`✅ FILE: Saved PNG file: ${filename}`);
+        console.log(`FILE: Saved PNG file: ${filename}`);
         return true;
     } catch (error) {
         console.error("❌ FILE: Error saving PNG file:", error);

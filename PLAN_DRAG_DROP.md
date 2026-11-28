@@ -1,72 +1,68 @@
-# Working with Claude
+# Color Palette Reordering
 
-I'll help you implement drag and drop functionality for your color list. 
-Let's start with an implementation plan and then estimate the time needed.
+## Purpose
 
-## Implementation Plan
+Enable intuitive experimentation with color palettes without
+changing the underlying fractal geometry.
 
-### 1. Set up drag events on each color row
+Palette ordering is a creative input, not merely a presentation detail.
 
-- Add drag attributes to make rows draggable
-- Set up dragstart, dragover, dragenter, dragleave, and drop event listeners
+## Interaction Requirements
 
+- Reorder colors using mouse, touch, or keyboard.
+- Provide visible feedback during reordering.
+- Support moving colors to and from every position.
+- Support alternative controls for accessible reordering.
+- Allow cancellation without changing the palette.
+- Preserve color values during reordering.
+- Maintain consistent hue numbering.
+- Keep the palette editor and rendered artwork synchronized.
 
-### 2. Implement visual feedback
+## Computational Requirements
 
-- Create hover effects to show where the item will be dropped
-- Add a "being dragged" visual state
+- Update color inputs without modifying shape inputs.
+- Reuse the cached fractional iteration grid.
+- Avoid unnecessary geometry calculations.
+- Avoid unnecessary rendering during intermediate drag events.
+- Recolor the artwork when a palette change is committed.
+- Preserve the reordered palette when saving a picture definition.
 
+## Architecture Requirements
 
-### 3. Handle the actual reordering
+- Maintain a single authoritative palette state.
+- Route palette changes through the established state management system.
+- Separate input interaction, state updates, and rendering.
+- Avoid unnecessary global functions and event listeners.
+- Support desktop, tablet, and mobile interaction.
 
-- When an item is dropped, reorder the internal data array
-- Update the sort numbers on all affected rows
-- Call appropriate callbacks to update the parent component
+## Accessibility
 
+- Provide keyboard-accessible reordering controls.
+- Maintain meaningful focus during reordering.
+- Announce completed reorder operations to assistive technologies.
+- Do not require drag and drop to perform any essential operation.
 
-### 4. Add accessibility features
+## Verification
 
-- Ensure keyboard controls for reordering
-- Add proper ARIA attributes for drag and drop operations
-- Announce changes to screen readers
+- Move the first color to the last position.
+- Move the last color to the first position.
+- Move colors between adjacent and nonadjacent positions.
+- Cancel a reorder operation.
+- Handle single-color palettes.
+- Preserve all color values and palette length.
+- Verify consistent hue numbering.
+- Verify mouse, touch, and keyboard interaction.
+- Verify saved picture definitions retain palette ordering.
+- Verify recoloring does not recalculate fractal geometry.
 
+## Historical Regression Cases
 
-### 5. Test edge cases
+Previous implementations encountered problems with:
 
-- Handle dragging to the first and last positions
-- Ensure proper state after drag cancel
-- Verify touch device support
+- Dragging from the first position.
+- Dropping into the first position.
+- Drop marker placement.
+- Visual feedback.
+- Unnecessary full geometry calculations.
 
-
-
-## Time Estimate
-Based on the complexity of the existing code and the new functionality:
-
-- Basic drag and drop implementation: 1-2 hours
-- Styling and visual feedback: 1 hour
-- Accessibility implementation: 1-2 hours
-- Testing and bug fixes: 1-2 hours
-
-- Total: Approximately 4-7 hours for a solid, accessible implementation that preserves all existing functionality.
-
-## Issues
-
-The reason the first item wasn't draggable before is due to a few subtle issues:
-
-Event Propagation Problems: When dragging the first item, the drop event might have been captured by the container instead of the intended target.
-Marker Positioning: We were adding markers between items but not correctly handling the position before the first item.
-Data Transfer Issues: There may have been issues with passing the drag data when dropping the first item.
-
-The solution I provided fixes these issues by:
-
-Adding global event listeners that catch drops anywhere
-Creating explicit position markers with data attributes
-Making the reorderColor function globally available to avoid scope issues
-Adding special handling for the container drop events
-
-This comprehensive approach ensures that all items, including the first one, can be dragged and dropped properly. The marker system allows for drops between items or at the beginning/end of the list.
-It's a common oversight in drag and drop implementations to miss edge cases like the first or last item. 
-
-Issues with full calc, appearance, drag to or from first.
-
-Actual time: 2 hours
+Retain these cases in future regression testing.

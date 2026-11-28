@@ -1,10 +1,10 @@
 // state/state-all.js
-// ✅ Centralized state management for MandArt Web application
+// Centralized state management for MandArt Web application
 
 import { getColorState, updateColorState, resetColorState, subscribeToColorState } from "./state-color-inputs.js";
 import { getShapeState, updateShapeState, resetShapeState, subscribeToShapeState } from "./state-shape-inputs.js";
 import { getFileState, updateFileState,  subscribeToFileState } from "./state-file.js";
-import { getCatalogState } from "./state-catalog.js"; // ✅ Static catalog
+import { getCatalogState } from "./state-catalog.js"; // Static catalog
 import {
     getCatalogSelection,
     setCatalogSelection,
@@ -16,13 +16,13 @@ import {
 import { eventBus } from "../utils/event-bus.js";
 export { eventBus }; // Export it for use in other modules
 
-// // ✅ Internal function to initialize state from storage (if available)
+// // Internal function to initialize state from storage (if available)
  export function initState() {
     console.log("🔄 STATE-ALL: Initializing state ...");
 }
 
 /**
- * ✅ Get the entire application state (Immutable copy)
+ * Get the entire application state (Immutable copy)
  * @returns {Object} The current application state
  */
 export function getState() {
@@ -31,13 +31,13 @@ export function getState() {
         shape: getShapeState(),
         file: getFileState(),
         catalogSelection: getCatalogSelection(),
-        catalog: getCatalogState(), // ✅ Catalog (static, never changes after load)
-        dropdownFileSelection: getFileState()  
+        catalog: getCatalogState(), // Catalog (static, never changes after load)
+        dropdownFileSelection: getFileState()
     };
 }
 
 /**
- * ✅ Subscribe to state changes
+ * Subscribe to state changes
  * @param {Function} callback - Function to execute on state updates
  * @returns {Function} Unsubscribe function
  */
@@ -56,7 +56,7 @@ export function subscribeToStateChanges(callback) {
 }
 
 /**
- * ✅ Handles state updates efficiently by batching storage writes
+ * Handles state updates efficiently by batching storage writes
  * @param {Function} callback - Function to execute on state updates
  */
 function handleStateChange(callback) {
@@ -65,7 +65,7 @@ function handleStateChange(callback) {
 
 
 /**
- * ✅ Update specific parts of the state
+ * Update specific parts of the state
  * @param {Object} updates - Object containing state updates
  */
 export function updateState(updates) {
@@ -76,7 +76,7 @@ export function updateState(updates) {
 }
 
 /**
- * ✅ Reset the entire application state
+ * Reset the entire application state
  */
 export function resetState() {
     console.log("🔄 STATE-ALL: Resetting all state...");

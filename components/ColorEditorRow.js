@@ -1,5 +1,5 @@
 // components/ColorEditorRow.js
-// ✅ Color Editor Row component for MandArt Web application
+// Color Editor Row component for MandArt Web application
 
 import { rgbToHex } from '../utils/color-utils.js';
 import { eventBus } from '../utils/event-bus.js';
@@ -19,11 +19,11 @@ export class ColorEditorRow {
         this.index = index;
         this.hue = hue;
         this.element = this.createRowElement();
-        this.setupDragEvents(); // ✅ Add drag-and-drop events
+        this.setupDragEvents(); // Add drag-and-drop events
     }
 
     /**
-     * ✅ Create the row element
+     * Create the row element
      * @returns {HTMLElement} The row element
      */
     createRowElement() {
@@ -87,7 +87,7 @@ export class ColorEditorRow {
     }
 
     /**
-     * ✅ Set up drag-and-drop event listeners
+     * Set up drag-and-drop event listeners
      */
     setupDragEvents() {
         const row = this.element;
@@ -143,7 +143,7 @@ export class ColorEditorRow {
     }
 
     /**
-     * ✅ Convert hex color to RGB
+     * Convert hex color to RGB
      * @param {string} hex - Hex color value
      * @returns {Array<number>} RGB values [r, g, b]
      */
@@ -153,7 +153,7 @@ export class ColorEditorRow {
     }
 
     /**
-     * ✅ Get the row element
+     * Get the row element
      * @returns {HTMLElement} The row element
      */
     getElement() {

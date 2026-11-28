@@ -51,7 +51,7 @@ export default class ColorInputs {
 this.hues = normalizedHues
   .sort((a, b) => a[0] - b[0])
   .map((h, index) => [index + 1, h[1], h[2], h[3]]);
-   
+
     this.updateColorsFromHues();
     this.updateNColorsFromHues();
 
@@ -80,7 +80,7 @@ this.hues = normalizedHues
   }
 
   /**
-   * ✅ Converts the object into a JSON representation
+   * Converts the object into a JSON representation
    * @returns {Object} JSON-friendly object
    */
   toJSON() {
@@ -95,5 +95,5 @@ this.hues = normalizedHues
       n_colors: Number(this.n_colors)
     };
   }
-  
+
 }

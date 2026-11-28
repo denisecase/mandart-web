@@ -5,13 +5,13 @@ import { getFileState, setCurrentFilename, updateFileState } from "./state-file.
 let selectedFileUrl = null;
 
 /**
- * ✅ Initialize dropdown file selection handling.
+ * Initialize dropdown file selection handling.
  * This function subscribes to file state changes so that when a file is loaded from
  * the catalog (source === 'catalog'), the internal selectedFileUrl is updated.
  */
 export function initDropdownFileSelect() {
     console.log("🔄 DROPDOWN: Initializing dropdown file selection...");
-    
+
     // Listen for file state changes
     eventBus.subscribe('file-state-changed', () => {
         const state = getFileState();
@@ -24,7 +24,7 @@ export function initDropdownFileSelect() {
             console.log("📂 DROPDOWN: File state not from catalog; resetting selection.");
         }
     });
-    
+
     // (Optional) You can also add a change listener for user selections:
     const fileSelect = document.getElementById('fileSelect');
     if (fileSelect) {
@@ -45,7 +45,7 @@ export function initDropdownFileSelect() {
 }
 
 /**
- * ✅ Get the currently selected catalog item URL.
+ * Get the currently selected catalog item URL.
  * @returns {string|null} The selected file URL or null if none selected.
  */
 export function getCatalogSelection() {
@@ -53,7 +53,7 @@ export function getCatalogSelection() {
 }
 
 /**
- * ✅ Set the selected catalog item.
+ * Set the selected catalog item.
  * @param {string|null} fileUrl - The URL of the selected file or null to reset.
  */
 export function setCatalogSelection(fileUrl) {
@@ -63,7 +63,7 @@ export function setCatalogSelection(fileUrl) {
 }
 
 /**
- * ✅ Reset dropdown selection state.
+ * Reset dropdown selection state.
  */
 export function resetDropdownSelection() {
     console.log("🔄 DROPDOWN: Resetting selection");
@@ -72,7 +72,7 @@ export function resetDropdownSelection() {
 }
 
 /**
- * ✅ Subscribe to catalog selection changes.
+ * Subscribe to catalog selection changes.
  * @param {Function} callback - Function to call when selection changes.
  * @returns {Function} Unsubscribe function.
  */
@@ -81,7 +81,7 @@ export function subscribeToDropdownSelection(callback) {
 }
 
 /**
- * ✅ Returns the label to display in the dropdown.
+ * Returns the label to display in the dropdown.
  * If a catalog file is selected, it returns the filename (without extension);
  * otherwise, it returns a placeholder "(Select File)".
  *

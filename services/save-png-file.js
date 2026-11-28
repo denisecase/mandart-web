@@ -1,10 +1,16 @@
+// services/save-png-file.js
+// Handles saving the current canvas as a PNG file.
+// REQ: Preserve image dimensions and orientation during PNG export.
+// REF: https://github.com/denisecase/mandart-engine-rust/blob/main/ARCH.md
+
+
 import { getState } from '../state/state-all.js';
 import { getUIElement } from '../globals.js';
 import FileState from '../models/FileState.js';
 import { getFileLabel, getCurrentFilename} from '../state/state-file.js';
 
 /**
- * ✅ Save the current canvas as a PNG file
+ * Save the current canvas as a PNG file
  * @returns {Promise<boolean>} Success status
  */
 export async function savePngFile() {
@@ -27,7 +33,7 @@ export async function savePngFile() {
 
         // Compose filename: label_timestamp.png
         const filename = `${label}_${timestamp}.png`;
-        
+
         // Convert the canvas content to a Blob (PNG)
         canvas.toBlob((blob) => {
             if (!blob) {
@@ -48,12 +54,12 @@ export async function savePngFile() {
             // Clean up the URL object
             URL.revokeObjectURL(url);
 
-            console.log(`✅ FILE: Saved PNG file: ${filename}`);
+            console.log(`FILE: Saved PNG file: ${filename}`);
         }, 'image/png');
 
         return true;
 
-      
+
     } catch (error) {
         console.error("❌ FILE: Error saving PNG file:", error);
         return false;

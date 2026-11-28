@@ -1,5 +1,5 @@
 // wiring/wiring-file-select-open.js
-// ✅ Handles event wiring for the file selection dropdown.
+// Handles event wiring for the file selection dropdown.
 
 import { eventBus } from '../state/state-all.js';
 import { getUIElement } from '../globals.js';
@@ -7,7 +7,7 @@ import { updateFileState, getFileState } from '../state/state-file.js';
 import { getMandartJsonStringFromUrl} from '../services/get-mandart-json-string-from-url.js';
 
 /**
- * ✅ Initialize wiring for the file selection dropdown.
+ * Initialize wiring for the file selection dropdown.
  * @param {HTMLElement} [fileSelect] - The dropdown element.
  * @returns {Function} Cleanup function to unsubscribe all listeners.
  */
@@ -50,7 +50,7 @@ export async function initFileSelectOpenWiring(fileSelect) {
 }
 
 /**
- * ✅ Updates the dropdown based on the latest catalog state.
+ * Updates the dropdown based on the latest catalog state.
  * @param {HTMLElement} fileSelect - The dropdown element.
  */
 function updateDropdown(fileSelect) {
@@ -88,7 +88,7 @@ function updateDropdown(fileSelect) {
 }
 
 /**
- * ✅ Syncs dropdown selection when an item is selected from the catalog modal.
+ * Syncs dropdown selection when an item is selected from the catalog modal.
  * @param {HTMLElement} fileSelect - The dropdown element.
  * @param {string} selectedItemName - The name (or identifier) of the selected catalog item.
  */
@@ -102,7 +102,7 @@ function syncDropdownSelection(fileSelect, selectedItemName) {
 }
 
 /**
- * ✅ Resets the dropdown when a file is loaded externally (e.g., from URL or local file).
+ * Resets the dropdown when a file is loaded externally (e.g., from URL or local file).
  * @param {HTMLElement} fileSelect - The dropdown element.
  */
 function resetDropdown(fileSelect) {

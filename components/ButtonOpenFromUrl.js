@@ -1,5 +1,5 @@
 // components/ButtonOpenFromUrl.js
-// ✅ Button that prompts for a URL and fetches a MandArt file.
+// Button that prompts for a URL and fetches a MandArt file.
 
 import { getUIElement } from '../globals.js';
 import { initButtonOpenFromUrlWiring } from '../wiring/wiring-button-open-from-url.js';

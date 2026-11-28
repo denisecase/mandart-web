@@ -1,13 +1,13 @@
 // render/render-catalog.js (updated)
-// ✅ Handles catalog UI updates (dropdown & modal)
+// Handles catalog UI updates (dropdown & modal)
 
 import { getCatalogState } from '../state/state-catalog.js';
 import { getUIElement } from '../globals.js';
 import { INPUT_PATH } from '../constants.js';
-import { eventBus } from '../state/state-all.js'; 
+import { eventBus } from '../state/state-all.js';
 
 /**
- * ✅ **Initialize Catalog Rendering**
+ * **Initialize Catalog Rendering**
  * - Retrieves static catalog data.
  * - Renders dropdown and thumbnails.
  */
@@ -21,7 +21,7 @@ export function initRenderCatalog() {
 }
 
 /**
- * ✅ **Render the catalog UI**
+ * **Render the catalog UI**
  * - Updates dropdown and thumbnail grid
  */
 export function renderCatalogUI() {
@@ -39,7 +39,7 @@ export function renderCatalogUI() {
     // 🔄 Update file dropdown
     fileSelect.innerHTML = ''; // Clear previous options
 
-    // ✅ Populate dropdown with catalog items
+    // Populate dropdown with catalog items
     const dropdownFragment = document.createDocumentFragment();
     catalog.forEach(item => {
         const option = document.createElement('option');
@@ -49,7 +49,7 @@ export function renderCatalogUI() {
     });
     fileSelect.appendChild(dropdownFragment);
 
-    // ✅ Disable dropdown if empty
+    // Disable dropdown if empty
     fileSelect.disabled = catalog.length === 0;
 
     // 🔄 Update catalog thumbnails
@@ -65,19 +65,19 @@ export function renderCatalogUI() {
         const img = document.createElement('img');
         img.src = `${INPUT_PATH}${item.name}.png`;
         img.alt = item.name;
-        
+
         img.onerror = () => {
             img.style.display = 'none';
             div.textContent = item.name;
         };
 
         div.appendChild(img);
-        
+
         // Add name display
         const nameSpan = document.createElement('span');
         nameSpan.textContent = item.name;
         div.appendChild(nameSpan);
-        
+
         catalogFragment.appendChild(div);
     });
 
@@ -87,12 +87,12 @@ export function renderCatalogUI() {
 }
 
 /**
- * ✅ **Render loading state in catalog modal**
+ * **Render loading state in catalog modal**
  */
 export function renderCatalogLoading() {
     const catalogContainer = getUIElement('mandartList');
     if (!catalogContainer) return;
-    
+
     catalogContainer.innerHTML = '';
     const loadingEl = document.createElement('div');
     loadingEl.textContent = 'Loading catalog...';
@@ -101,13 +101,13 @@ export function renderCatalogLoading() {
 }
 
 /**
- * ✅ **Render error state in catalog modal**
+ * **Render error state in catalog modal**
  * @param {string} message - Error message to display
  */
 export function renderCatalogError(message = 'Error loading catalog.') {
     const catalogContainer = getUIElement('mandartList');
     if (!catalogContainer) return;
-    
+
     catalogContainer.innerHTML = '';
     const errorEl = document.createElement('div');
     errorEl.textContent = message;

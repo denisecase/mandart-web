@@ -23,7 +23,7 @@ export async function getMandartJsonStringFromCatalog(itemName) {
         if (!jsonString) {
             throw new Error(`❌ PROCESS-CATALOG: Failed to fetch data from URL: ${fileUrl}`);
         }
-        console.log(`✅ PROCESS-CATALOG: Successfully loaded "${itemName}"`);
+        console.log(`PROCESS-CATALOG: Successfully loaded "${itemName}"`);
         return jsonString;
     } catch (error) {
         console.error("❌ PROCESS-CATALOG: Error processing file from catalog:", error.message);

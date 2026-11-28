@@ -33,8 +33,8 @@ export async function getInputsFromPicdefString(jsonString) {
 
         const [shapeInputs, colorInputs] = result;
 
-        console.log("✅ Extracted shapeInputs:", shapeInputs);
-        console.log("✅ Extracted colorInputs:", colorInputs);
+        console.log("Extracted shapeInputs:", shapeInputs);
+        console.log("Extracted colorInputs:", colorInputs);
 
         if (!shapeInputs || typeof shapeInputs !== 'object') {
             console.error("❌ Invalid shapeInputs from WASM:", shapeInputs);
@@ -46,7 +46,7 @@ export async function getInputsFromPicdefString(jsonString) {
             return [null, null];
         }
 
-        // ✅ Return the extracted inputs (let caller handle state updates)
+        // Return the extracted inputs (let caller handle state updates)
         return [shapeInputs, colorInputs];
 
     } catch (error) {

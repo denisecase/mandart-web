@@ -1,5 +1,5 @@
 // models/CatalogSelection.js
-// ✅ Represents a selected catalog item (selected file)
+// Represents a selected catalog item (selected file)
 
 export default class CatalogSelection {
     constructor({ selectedFile = null }) {

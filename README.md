@@ -1,48 +1,98 @@
 # mandart-web
 
-Web interface for MandArt
+[![Live App](https://img.shields.io/badge/Live%20App-MandArt-blue)](https://denisecase.github.io/mandart-web/)
+[![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[![CSS](https://img.shields.io/badge/CSS-663399?logo=css&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![WebAssembly](https://img.shields.io/badge/WebAssembly-WASM-654FF0?logo=webassembly&logoColor=white)](https://webassembly.org/)
+[![Rust Engine](https://img.shields.io/badge/Engine-Rust-000000?logo=rust&logoColor=white)](https://github.com/denisecase/mandart-engine-rust)
+[![Node.js](https://img.shields.io/badge/Node.js-LTS-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-App: <https://denisecase.github.io/mandart-web/>
+[![Pre-release Web](https://github.com/denisecase/mandart-web/actions/workflows/pre-release-web.yml/badge.svg)](https://github.com/denisecase/mandart-web/actions/workflows/pre-release-web.yml)
+[![Links](https://github.com/denisecase/mandart-web/actions/workflows/links.yml/badge.svg)](https://github.com/denisecase/mandart-web/actions/workflows/links.yml)
+[![SBOM](https://github.com/denisecase/mandart-web/actions/workflows/sbom.yml/badge.svg)](https://github.com/denisecase/mandart-web/actions/workflows/sbom.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/denisecase/mandart-web)](https://github.com/denisecase/mandart-web/releases/latest)
 
-Repo: <https://github.com/denisecase/mandart-web>
+An interactive web application for exploring and recoloring fractal art.
 
-## Serve Locally With Python
-
-Use Python HTTP server on Windows or Linux/Mac.
-
-```zsh
-py -m http.server 8000
-python3 -m http.server 8000
-```
-
-Open browser to [http://localhost:8000](http://localhost:8000)
-
-CRTL c to terminate the server
-
-## Online
-
-[https://denisecase.github.io/mandart-web/](https://denisecase.github.io/mandart-web/)
+**Launch MandArt:** <https://denisecase.github.io/mandart-web/>
 
 ## Purpose
 
-Finding interesting locations in the Mandelbrot set can be time-consuming. 
-For that, there's the MandArt SwiftUI app. 
+Finding interesting locations in the Mandelbrot set can be time-consuming.
+MandArt separates the discovery of fractal geometry from the creative process of coloring it.
 
-This app allows you to open an existing MandArt drawing and recolor it (a relatively quick calculation).
-The app calculate the grid of fractional iterations (using Rust for speed) and then applies your new coloring to the existing grid.
+The application calculates a grid of fractional iterations using a Rust computational engine compiled to WebAssembly.
+The same grid can be reused with different color palettes, enabling responsive recoloring without recalculating the geometry.
 
-Specifically:
+## Features
 
-The web interface that opens a .mandart file 4 ways (from file, url, catalog with images, and dropdown list. 
-It stores the original file, calcs a grid and colors it. 
-The web interface allows users to edit color inputs and recolor the grid. 
-
-The shape inputs remain the same (same grid). 
-Users can save the recolored inputs as .mandart, save the grid as csv, save a bitmap, or save png image. 
-
-The web app uses a wasm rust engine for the calculations. 
+- Open existing `.mandart` picture definitions from a local file, URL, catalog, or dropdown list.
+- Explore different color palettes while preserving fractal geometry.
+- Adjust color spacing and interior colors.
+- Save recolored picture definitions as `.mandart` files.
+- Export artwork as PNG images.
 
 ## Examples
 
-![bright](examples/bright.jpg)
-![navy](examples/navy.jpg)
+![Bright MandArt](examples/bright.jpg)
+![Navy MandArt](examples/navy.jpg)
+
+## Run Locally
+
+From the repository root, start a local HTTP server.
+
+Windows:
+
+```powershell
+py -m http.server 8000
+```
+
+macOS or Linux:
+
+```bash
+python3 -m http.server 8000
+```
+
+Open <http://localhost:8000>.
+
+Press Ctrl+C to stop the server.
+
+## Development
+
+Run JavaScript tests:
+
+```bash
+npm test
+```
+
+The application uses native JavaScript ES modules and the Node.js test runner.
+No bundler or external JavaScript framework is required.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["Picture Definition (.mandart)"] --> B[Shape Inputs]
+    A --> C[Color Inputs]
+    B --> D["Rust/WASM Engine"]
+    D --> E[Fractional Iteration Grid]
+    E --> F[Color Mapping]
+    C --> F
+    F --> G[Canvas]
+    G --> H[PNG Export]
+    C --> I["Picture Definition Export"]
+    B --> I
+```
+
+The computational engine is maintained separately in
+[mandart-engine-rust](https://github.com/denisecase/mandart-engine-rust).
+
+- [Web Application Architecture](PLAN_ARCH.md)
+- [Drag and Drop Plan](PLAN_DRAG_DROP.md)
+- [Engine Architecture and Grid Representation Contract](https://github.com/denisecase/mandart-engine-rust/blob/main/ARCH.md)
+
+## Related Projects
+
+- [MandArt Rust Engine](https://github.com/denisecase/mandart-engine-rust)
+- [MandArt Discoveries](https://github.com/denisecase/MandArt-Discoveries)

@@ -1,5 +1,5 @@
 // wiring/wiring-all.js
-// ✅ Initializes all event handlers for MandArt Web
+// Initializes all event handlers for MandArt Web
 import { initBackgroundLoadWiring } from './wiring-background-load.js';
 
 import { initButtonOpenFromCatalogWiring } from './wiring-button-open-from-catalog.js';
@@ -21,7 +21,7 @@ import { initSavePng } from './wiring-save-png.js';
 
 
 /**
- * ✅ Initialize all event wiring
+ * Initialize all event wiring
  */
 export function initWiring() {
     console.log("🔗 Initializing all event wiring...");
@@ -51,5 +51,5 @@ export function initWiring() {
     initSaveMandart();
     initSavePng();
 
-    console.log("✅ All event wiring initialized.");
+    console.log("All event wiring initialized.");
 }

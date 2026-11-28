@@ -1,5 +1,5 @@
 // wiring/wiring-color-editor.js IMPORTANT KEEP THIS LINE
-// ✅ Wiring: Handles Color Editor events and interactions
+// Wiring: Handles Color Editor events and interactions
 
 import { getUIElement } from "../globals.js";
 import { eventBus } from "../state/state-all.js";
@@ -62,7 +62,7 @@ export function initColorEditorWiring() {
         console.log("🔥 Add Color Clicked! Firing event ONCE.");
         handleAddColor();
       });
-      window.hasAddColorListener = true; // ✅ Prevent duplicate listeners
+      window.hasAddColorListener = true; // Prevent duplicate listeners
     }
   } else {
     console.warn("⚠️ Wiring: 'addColorBtn' not found.");
@@ -81,7 +81,7 @@ export function initColorEditorWiring() {
 
 
 /**
- * ✅ Subscribe to the "add-color" event to update the color state.
+ * Subscribe to the "add-color" event to update the color state.
  * Ensures only one subscription exists.
  */
 if (!window.hasSubscribedToAddColor) {
@@ -92,7 +92,7 @@ if (!window.hasSubscribedToAddColor) {
 
     const currentState = getColorState();
     const newIndex = currentState.hues.length;
-    const newHue = [newIndex, 0, 0, 0];  
+    const newHue = [newIndex, 0, 0, 0];
 
     updateColorState({ hues: [...currentState.hues, newHue] });
   });
