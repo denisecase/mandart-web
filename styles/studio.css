@@ -1,0 +1,555 @@
+/* ============================================================
+   styles/studio.css
+   ============================================================ */
+
+/*
+ * WHAT: MandArt artistic workspace presentation.
+ * WHY: Keep the artwork visually dominant while providing
+ *      consistent, accessible creative controls.
+ *
+ * REQ: Preserve the existing artwork palette and color mapping.
+ * REQ: Use neutral interface surfaces.
+ * REQ: Use lime green as the primary interactive accent.
+ * REQ: Support mouse, keyboard, and touch interaction.
+ * REQ: Preserve all existing functional DOM identifiers.
+ */
+
+@media screen {
+
+  /* ==========================================================
+     EXISTING THEME INTEGRATION
+     ========================================================== */
+
+  :root {
+    color-scheme: dark;
+
+    --primary-color: var(--ui-accent);
+    --primary-hover: var(--ui-accent-hover);
+    --secondary-color: var(--ui-accent);
+    --accent-color: var(--ui-accent);
+
+    --background-color: var(--ui-background);
+    --surface-color: var(--ui-surface);
+    --header-bg: var(--ui-surface);
+    --text-color: var(--ui-text);
+    --text-light: var(--ui-text);
+    --border-color: var(--ui-border);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  button,
+  select,
+  input[type="color"] {
+    touch-action: manipulation;
+  }
+
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 3px;
+  }
+
+  a {
+    color: var(--ui-text-secondary);
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    color: var(--ui-accent);
+  }
+
+  /* ==========================================================
+     APPLICATION HEADER
+     ========================================================== */
+
+  header {
+    gap: var(--ui-space-md);
+    padding: var(--ui-space-md) var(--ui-space-lg);
+  }
+
+  header #appTitle {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  #controlsContainer {
+    gap: var(--ui-space-sm);
+    width: 100%;
+  }
+
+  .header-btn {
+    min-height: 40px;
+    padding: var(--ui-space-sm) var(--ui-space-md);
+
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+
+    font-size: 0.875rem;
+  }
+
+  .header-btn:hover {
+    background: var(--ui-border);
+  }
+
+  /* Primary discovery action. */
+
+  #openCatalogBtn {
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+    border-color: var(--ui-accent);
+    font-weight: 600;
+  }
+
+  #openCatalogBtn:hover {
+    background: var(--ui-accent-hover);
+  }
+
+  .select-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-sm);
+    min-width: 0;
+  }
+
+  #fileSelect {
+    min-height: 40px;
+    min-width: 0;
+    max-width: 100%;
+
+    background-color: var(--ui-surface-raised);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-text);
+  }
+
+  /* ==========================================================
+     ARTWORK CANVAS
+     ========================================================== */
+
+  #canvasSection {
+    gap: var(--ui-space-sm);
+    background: transparent;
+  }
+
+  #canvasSection h2 {
+    width: 100%;
+    margin: 0;
+    padding-block: var(--ui-space-xs);
+
+    color: var(--ui-text-secondary);
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  #canvasContainer {
+    background: var(--ui-canvas-background);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  /*
+   * REQ: Display scaling must preserve the canvas aspect ratio.
+   * REQ: Do not modify intrinsic computational dimensions.
+   */
+
+  #canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  #drawingName {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--ui-text-secondary);
+  }
+
+  #download-container,
+  #download-container-mandart {
+    min-height: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #download-container:empty,
+  #download-container-mandart:empty {
+    display: none;
+  }
+
+  /* ==========================================================
+     COLOR EDITOR
+     ========================================================== */
+
+  #colorEditor {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+
+    gap: var(--ui-space-md);
+    padding: var(--ui-space-lg);
+  }
+
+  #colorEditor h2 {
+    margin: 0;
+
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  #mandColorContainer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin: 0;
+    padding-block: var(--ui-space-sm);
+    border-bottom: 1px solid var(--ui-border);
+  }
+
+  #mandColorPicker,
+  .color-picker {
+    width: 44px;
+    height: 44px;
+
+    padding: 2px;
+    border: 1px solid var(--ui-border-strong);
+    border-radius: var(--ui-radius-sm);
+
+    background: transparent;
+    flex-shrink: 0;
+  }
+
+  .color-picker:hover {
+    transform: none !important;
+  }
+
+  #addColorBtn {
+    width: 100%;
+    max-width: none;
+    min-height: 44px;
+    margin: 0;
+
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+
+    font-weight: 600;
+    border-radius: var(--ui-radius-sm);
+  }
+
+  #addColorBtn:hover {
+    background: var(--ui-accent-hover);
+    opacity: 1;
+  }
+
+  #hueList {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .hue-row {
+    display: flex;
+    align-items: center;
+
+    gap: var(--ui-space-md);
+    margin: 0;
+    padding: var(--ui-space-sm);
+
+    background: var(--ui-surface);
+    border-bottom: 1px solid var(--ui-border);
+  }
+
+  .hue-row:hover {
+    background: var(--ui-surface-raised);
+  }
+
+  .hue-row .color-picker {
+    flex: 1;
+    min-width: 44px;
+    width: auto;
+  }
+
+  .drag-handle {
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    min-width: 36px;
+    height: 44px;
+
+    margin: 0;
+    opacity: 1;
+  }
+
+  .grip-line {
+    background: var(--ui-text-muted);
+  }
+
+  .delete-btn {
+    width: 44px;
+    max-width: none;
+    height: 44px;
+    margin: 0;
+
+    background: var(--ui-surface-raised) !important;
+    color: var(--ui-text-secondary) !important;
+
+    border: 1px solid var(--ui-border);
+    flex-shrink: 0;
+  }
+
+  .delete-btn:hover {
+    background: var(--ui-border) !important;
+    color: var(--ui-text) !important;
+  }
+
+  /* ==========================================================
+     PALETTE REORDERING
+     ========================================================== */
+
+  /*
+   * WHY: Override temporary debugging colors in the legacy
+   *      stylesheet while preserving the existing behavior.
+   */
+
+  .hue-row.dragging {
+    opacity: 0.7;
+    transform: none;
+
+    background: var(--ui-surface-raised) !important;
+    outline: 2px solid var(--ui-accent) !important;
+    border-color: var(--ui-accent);
+  }
+
+  .hue-row.drop-target {
+    outline: 1px dashed var(--ui-accent) !important;
+  }
+
+  .hue-row.keyboard-drag-mode {
+    background: var(--ui-surface-raised);
+    box-shadow: 0 0 0 2px var(--ui-accent);
+  }
+
+  .insert-marker:hover,
+  .insert-marker.active,
+  .insert-marker.active::before {
+    background: var(--ui-accent);
+  }
+
+  /* ==========================================================
+     ADVANCED COLOR SETTINGS
+     ========================================================== */
+
+  #colorSettings {
+    min-width: 0;
+    margin: 0;
+    padding: var(--ui-space-md);
+
+    color: var(--ui-text-secondary);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  #colorSettings legend {
+    padding-inline: var(--ui-space-sm);
+    font-size: 0.875rem;
+    text-align: left;
+  }
+
+  #colorSettingsControls label {
+    font-size: 0.875rem;
+  }
+
+  #colorSettingsControls input[type="range"] {
+    display: block;
+    width: 100%;
+    margin-block: var(--ui-space-sm) var(--ui-space-lg);
+    accent-color: var(--ui-accent);
+  }
+
+  input:checked + .slider {
+    background: var(--ui-accent);
+  }
+
+  .slider {
+    background: var(--ui-border-strong);
+  }
+
+  .switch:focus-within {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 3px;
+  }
+
+  /* ==========================================================
+     EXISTING DIALOG CONTROLS
+     ========================================================== */
+
+  .url-modal {
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    border: 1px solid var(--ui-border-strong);
+  }
+
+  .url-input {
+    background: var(--ui-background);
+    color: var(--ui-text);
+    border-color: var(--ui-border);
+  }
+
+  .url-input:focus {
+    border-color: var(--ui-accent);
+    box-shadow: none;
+  }
+
+  .btn-primary {
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+  }
+
+  .btn-primary:hover {
+    background: var(--ui-accent-hover);
+  }
+
+  .btn-secondary {
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+  }
+
+  .btn-secondary:hover {
+    background: var(--ui-border);
+  }
+
+  /* ==========================================================
+     PROJECT ATTRIBUTION AND HELP
+     ========================================================== */
+
+  #appFooter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ui-space-sm);
+
+    padding: var(--ui-space-xl);
+    border-top: 1px solid var(--ui-border);
+
+    color: var(--ui-text-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  #appFooter p {
+    margin: 0;
+  }
+
+  #appFooter nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--ui-space-lg);
+  }
+
+  #appFooter #githubIcon {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+
+    /*
+     * OBS: Existing GitHub image is dark on a light background.
+     * WHY: Preserve the existing asset while adapting it
+     *      to the dark interface.
+     */
+
+    filter: grayscale(1) invert(1);
+  }
+
+  /* ==========================================================
+     SMALL SCREENS
+     ========================================================== */
+
+  @media (max-width: 600px) {
+
+    header {
+      position: static;
+      padding: var(--ui-space-sm);
+    }
+
+    header #appTitle {
+      font-size: 1.25rem;
+    }
+
+    #controlsContainer {
+      gap: var(--ui-space-xs);
+    }
+
+    .header-btn {
+      min-height: 44px;
+      font-size: 0.8125rem;
+    }
+
+    .select-wrapper {
+      width: 100%;
+    }
+
+    #fileSelect {
+      flex: 1;
+      min-height: 44px;
+    }
+
+    #colorEditor {
+      padding: var(--ui-space-md);
+    }
+
+  }
+
+  /* ==========================================================
+     TOUCH DEVICES
+     ========================================================== */
+
+  @media (pointer: coarse) {
+
+    .header-btn,
+    #fileSelect,
+    .btn,
+    .modal-close-btn {
+      min-height: 44px;
+    }
+
+    .drag-handle {
+      min-width: 44px;
+    }
+
+  }
+
+  /* ==========================================================
+     REDUCED MOTION
+     ========================================================== */
+
+  @media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+
+  }
+
+}

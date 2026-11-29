@@ -3,49 +3,61 @@
 
 import { eventBus } from '../state/state-all.js';
 import { getUIElement } from '../globals.js';
-import { updateFileState, getFileState } from '../state/state-file.js';
-import { getMandartJsonStringFromUrl} from '../services/get-mandart-json-string-from-url.js';
+import { getFileState } from '../state/state-file.js';
+import { getCatalogState } from '../state/state-catalog.js';
 
 /**
  * Initialize wiring for the file selection dropdown.
+ *
+ * REQ: Dropdown option values are artwork URLs, not labels.
+ * REQ: Preserve synchronization with loaded artwork.
+ * REQ: Do not initiate duplicate artwork loading operations.
+ *
+ * OBS: User-initiated loading is handled by
+ *      wiring-modal-catalog.js.
+ *
  * @param {HTMLElement} [fileSelect] - The dropdown element.
- * @returns {Function} Cleanup function to unsubscribe all listeners.
+ * @returns {Function} Cleanup function to unsubscribe listeners.
  */
 export async function initFileSelectOpenWiring(fileSelect) {
     fileSelect = fileSelect || getUIElement('fileSelect');
+
     if (!fileSelect) {
         console.error("ERROR Wiring: 'fileSelect' dropdown not found.");
         return () => {};
     }
+
     console.log("Wiring: Initializing file selection dropdown...");
-    console.log("Wiring: FILE: ", fileSelect.value);
 
-    const unsubscribe = eventBus.subscribe("file-state-changed", () => {
+    const synchronizeSelection = () => {
         const state = getFileState();
-        // If the file comes from catalog, update dropdown value; else use placeholder.
-        fileSelect.value = (state.source === "catalog" && state.label) ? state.label : "(Select File)";
-    });
 
-    fileSelect.addEventListener('change', async ()  => {
-        const selectedValue = fileSelect.value;
-        if (!selectedValue || selectedValue === "") {
-            console.warn("⚠️ Wiring: Placeholder selected. Ignoring...");
+        if (state.source !== 'catalog') {
+            fileSelect.value = '';
             return;
         }
-        updateFileState({
-            currentFilename: selectedValue,
-            source: 'catalog'
-        });
-        console.log("Wiring: File selected from dropdown.", selectedValue);
-        const jsonString = await getMandartJsonStringFromUrl(selectedValue);
-        console.log("Wiring: File selected from dropdown. JSON string:", jsonString);
-        eventBus.emit('file-selection-changed', { fileUrl: selectedValue });
-        eventBus.emit('file-clean');
-    });
+
+        // WHY: File metadata may contain the filename stem
+        //      while catalog option values contain full URLs.
+        const matches = getCatalogState().filter(item =>
+            item.mandart_url === state.currentFilename ||
+            item.name === state.currentFilename
+        );
+
+        // REQ: Do not select an ambiguous filename match.
+        fileSelect.value =
+            matches.length === 1 ? matches[0].mandart_url : '';
+    };
+
+    const unsubscribe = eventBus.subscribe(
+        'file-state-changed',
+        synchronizeSelection
+    );
+
+    synchronizeSelection();
 
     return () => {
         unsubscribe();
-        fileSelect.removeEventListener('change', () => {});
     };
 }
 

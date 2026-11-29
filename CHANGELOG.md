@@ -11,6 +11,33 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Added
+
+- Shared interface design tokens for consistent artistic presentation.
+- Responsive studio layout for desktop, tablet, and mobile devices.
+- Dedicated studio and gallery stylesheets.
+- Links to MandArt Discoveries, documentation, and the native macOS
+  application.
+- Device safe-area styling for future installed PWA experiences.
+
+### Changed
+
+- Establish a neutral grayscale interface with lime-green interactive
+  accents.
+- Prioritize artwork in document order and responsive workspace layout.
+- Expand the existing discovery catalog into a responsive artwork gallery.
+- Improve color editor presentation and touch target sizes.
+- Move project links and historical attribution outside the color editor.
+- Preserve existing default palettes, mathematical geometry, rendering
+  behavior, and import and export functionality.
+
+### Fixed
+
+- Synchronize the artwork dropdown with the currently loaded discovery.
+- Use a shared artwork loading pathway for gallery and dropdown selections.
+- Prevent redundant dropdown loading requests.
+- Preserve the current selection when rebuilding the discovery catalog.
+
 ---
 
 ## [0.1.0] - 2026-11-28

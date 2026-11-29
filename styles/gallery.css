@@ -1,0 +1,194 @@
+/* ============================================================
+   styles/gallery.css
+   ============================================================ */
+
+/*
+ * WHAT: Responsive presentation of the MandArt discovery catalog.
+ * WHY: Let existing artwork dominate the discovery experience.
+ *
+ * REQ: Preserve original artwork colors and aspect ratios.
+ * REQ: Support desktop, tablet, and mobile screens.
+ * REQ: Preserve existing catalog identifiers and event wiring.
+ *
+ * OBS: The existing catalog is presented as a modal.
+ *      These styles also establish the foundation for
+ *      a permanent Discover workspace.
+ */
+
+@media screen {
+
+  /* ==========================================================
+     DISCOVERY GALLERY
+     ========================================================== */
+
+  #catalogModal {
+    position: fixed;
+
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: min(96vw, 1400px);
+    max-width: none;
+
+    max-height: 90vh;
+    max-height: 90dvh;
+
+    padding: var(--ui-space-xl);
+
+    background: var(--ui-background);
+    color: var(--ui-text);
+
+    border: 1px solid var(--ui-border-strong);
+    border-radius: var(--ui-radius-md);
+
+    box-shadow: 0 12px 64px rgb(0 0 0 / 60%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  #catalogModal .modal-content {
+    padding-top: var(--ui-space-md);
+  }
+
+  #catalogModal h2 {
+    margin: 0 44px var(--ui-space-xl);
+
+    font-size: clamp(1.25rem, 3vw, 2rem);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  #catalogCloseBtn {
+    top: 0;
+    right: 0;
+
+    width: 44px;
+    height: 44px;
+
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+
+    border-radius: var(--ui-radius-sm);
+  }
+
+  #catalogCloseBtn:hover {
+    background: var(--ui-border);
+    color: var(--ui-accent);
+  }
+
+  /* ==========================================================
+     RESPONSIVE ARTWORK GRID
+     ========================================================== */
+
+  #mandartList {
+    display: grid;
+
+    grid-template-columns:
+      repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+
+    align-items: start;
+    gap: var(--ui-space-lg);
+    padding: 0;
+  }
+
+  .mandart-item {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+
+    padding: var(--ui-space-xs);
+
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+
+    box-shadow: none;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .mandart-item:hover {
+    transform: none;
+    border-color: var(--ui-accent);
+    box-shadow: none;
+  }
+
+  /*
+   * REQ: Never crop or recolor original discovery thumbnails.
+   */
+
+  .mandart-item img {
+    display: block;
+
+    width: 100%;
+    max-width: none;
+    height: auto;
+
+    aspect-ratio: 1;
+    object-fit: contain;
+
+    background: var(--ui-canvas-background);
+    border-radius: 0;
+  }
+
+  .mandart-item span {
+    margin: 0;
+    padding: var(--ui-space-sm);
+
+    background: transparent;
+    color: var(--ui-text-secondary);
+
+    font-size: 0.875rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .catalog-loading,
+  .catalog-error {
+    grid-column: 1 / -1;
+
+    padding: var(--ui-space-xl);
+    color: var(--ui-text-secondary);
+    text-align: center;
+  }
+
+  /* ==========================================================
+     TABLET AND PHONE
+     ========================================================== */
+
+  @media (max-width: 900px) {
+
+    #mandartList {
+      grid-template-columns:
+        repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+    }
+
+  }
+
+  @media (max-width: 600px) {
+
+    #catalogModal {
+      width: calc(100vw - 16px);
+      padding: var(--ui-space-md);
+    }
+
+    #catalogModal h2 {
+      font-size: 1.25rem;
+    }
+
+    #mandartList {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--ui-space-sm);
+    }
+
+    .mandart-item span {
+      font-size: 0.75rem;
+    }
+
+  }
+
+}

@@ -1,0 +1,56 @@
+/* ============================================================
+   styles/tokens.css
+   ============================================================ */
+
+/*
+ * WHAT: Shared MandArt interface design tokens.
+ * WHY: Provide a consistent visual identity across desktop,
+ *      tablet, mobile, and installed PWA experiences.
+ *
+ * REQ: Interface surfaces MUST use neutral grayscale colors.
+ * REQ: Lime green is the primary interactive accent.
+ * REQ: Interface colors MUST NOT modify artwork colors,
+ *      default palettes, or mathematical inputs.
+ */
+
+:root {
+  /* Neutral surfaces */
+  --ui-background: #181818;
+  --ui-surface: #242424;
+  --ui-surface-raised: #303030;
+  --ui-canvas-background: #000000;
+
+  /* Text */
+  --ui-text: #ffffff;
+  --ui-text-secondary: #cccccc;
+  --ui-text-muted: #aaaaaa;
+
+  /* Borders */
+  --ui-border: #454545;
+  --ui-border-strong: #777777;
+
+  /* Interactive accent */
+  --ui-accent: #a3e635;
+  --ui-accent-hover: #bef264;
+  --ui-accent-text: #000000;
+
+  /* Typography */
+  --ui-font-family: system-ui, -apple-system, sans-serif;
+
+  /* Spacing */
+  --ui-space-xs: 4px;
+  --ui-space-sm: 8px;
+  --ui-space-md: 12px;
+  --ui-space-lg: 16px;
+  --ui-space-xl: 24px;
+
+  /* Corners */
+  --ui-radius-sm: 4px;
+  --ui-radius-md: 8px;
+
+  /* Interaction */
+  --ui-target-size: 44px;
+
+  /* Workspace */
+  --ui-editor-width: 320px;
+}

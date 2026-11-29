@@ -8,6 +8,23 @@ import { getMandartJsonStringFromUrl } from '../services/get-mandart-json-string
 import { renderCatalogUI, renderCatalogLoading, renderCatalogError } from '../render/render-catalog.js';
 
 /**
+ * Load artwork selected through the discovery catalog.
+ *
+ * REQ: Gallery and dropdown selection use the same loading service.
+ * REQ: Preserve mathematical inputs and original artwork colors.
+ *
+ * @param {string} url - Selected artwork URL.
+ * @returns {Promise<string|null>} Loaded MandArt definition.
+ */
+async function loadCatalogArtwork(url) {
+    if (!url) {
+        return null;
+    }
+
+    return await getMandartJsonStringFromUrl(url);
+}
+
+/**
  * **Initialize wiring for the Catalog Modal**
  */
 export function initModalCatalogWiring() {
@@ -76,7 +93,7 @@ export function initModalCatalogWiring() {
     }
     console.log(`Catalog Modal: Selected item: ${name}`);
     catalogModal.style.display = 'none';
-    const jsonString = await getMandartJsonStringFromUrl(url);
+    const jsonString = await loadCatalogArtwork(url);
 
     if (!jsonString) {
       console.error(`ERROR Catalog Modal: Failed to load ${name}`);
@@ -96,7 +113,7 @@ export function initModalCatalogWiring() {
         return;
       }
       // Load the selected file from its URL
-      const jsonString = await getMandartJsonStringFromUrl(selectedValue);
+      const jsonString = await loadCatalogArtwork(selectedValue);
       if (!jsonString) {
         console.error("ERROR Dropdown: Failed to load file from dropdown selection.");
       }

@@ -96,6 +96,9 @@ The computational engine is maintained separately in
 
 - [MandArt Rust Engine](https://github.com/denisecase/mandart-engine-rust)
 - [MandArt Discoveries](https://github.com/denisecase/MandArt-Discoveries)
+- [MandArt Documentation](https://denisecase.github.io/MandArt-Docs/documentation/mandart/)
+- [MandArt Documentation Repository](https://github.com/denisecase/MandArt-Docs)
+- [MandArt for macOS](https://apps.apple.com/us/app/mandart/id6445924588?mt=12)
 
 ## Annotations
 
