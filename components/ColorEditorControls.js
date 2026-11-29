@@ -15,11 +15,24 @@ import {
 } from "../services/palette-actions.js";
 
 import { loadColorInputsFromState } from "../services/load-color-inputs-from-state.js";
+import {
+  initColorHistory,
+  canUndoColor,
+  canRedoColor,
+  undoColor,
+  redoColor,
+  subscribeToColorHistory,
+} from "../state/state-color-history.js";
+
+import { renderColorEditor } from "../render/render-color-editor.js";
 
 export function initColorEditorControls() {
+  // Creative palette experimentation.
+  initPaletteActions();
 
-    // Creative palette experimentation.
-    initPaletteActions();
+  // Reversible artistic experimentation.
+  initColorHistory();
+  initColorHistoryControls();
   const mandColorPicker = getUIElement("mandColorPicker");
   const addColorBtn = getUIElement("addColorBtn");
   const nBlocks = getUIElement("nBlocks");
@@ -95,45 +108,87 @@ export function initColorEditorControls() {
  * REQ: Reuse existing color-state rendering subscriptions.
  */
 function initPaletteActions() {
-    const surpriseButton =
-        document.getElementById("colorSurpriseBtn");
+  const surpriseButton = document.getElementById("colorSurpriseBtn");
 
-    const restoreButton =
-        document.getElementById("restoreOriginalColorsBtn");
+  const restoreButton = document.getElementById("restoreOriginalColorsBtn");
 
-    if (!surpriseButton || !restoreButton) {
-        return;
+  if (!surpriseButton || !restoreButton) {
+    return;
+  }
+
+  /**
+   * Update action availability after application state changes.
+   */
+  function updateActionAvailability() {
+    const color = getColorState();
+    const original = getOriginalColorInputs();
+
+    surpriseButton.disabled = !original || color.hues.length === 0;
+
+    restoreButton.disabled = !original;
+  }
+
+  surpriseButton.addEventListener("click", () => {
+    randomizePalette();
+  });
+
+  restoreButton.addEventListener("click", () => {
+    if (restoreOriginalColors()) {
+      // WHY: Synchronize the existing advanced color
+      //      controls with the restored artistic inputs.
+      loadColorInputsFromState(getColorState());
     }
+  });
 
-    /**
-     * Update action availability after application state changes.
-     */
-    function updateActionAvailability() {
-        const color = getColorState();
-        const original = getOriginalColorInputs();
+  // WHY: Newly loaded artwork establishes a new original
+  //      palette and enables creative experimentation.
+  subscribeToStateChanges(updateActionAvailability);
 
-        surpriseButton.disabled =
-            !original || color.hues.length === 0;
+  updateActionAvailability();
+}
 
-        restoreButton.disabled = !original;
+/**
+ * Initialize accessible artistic history controls.
+ *
+ * REQ: History operations update color state only.
+ * REQ: Preserve the current artwork geometry.
+ * REQ: Keep controls synchronized with history availability.
+ */
+function initColorHistoryControls() {
+  const undoButton = document.getElementById("undoColorBtn");
+
+  const redoButton = document.getElementById("redoColorBtn");
+
+  if (!undoButton || !redoButton) {
+    return;
+  }
+
+  function updateAvailability() {
+    undoButton.disabled = !canUndoColor();
+    redoButton.disabled = !canRedoColor();
+  }
+
+  function synchronizeControls() {
+    loadColorInputsFromState(getColorState());
+
+    // WHY: Restore palette lock indicators even when
+    //      artistic RGB values did not change.
+    renderColorEditor();
+  }
+
+  undoButton.addEventListener("click", () => {
+    if (undoColor()) {
+      synchronizeControls();
     }
+  });
 
-    surpriseButton.addEventListener("click", () => {
-        randomizePalette();
-    });
+  redoButton.addEventListener("click", () => {
+    if (redoColor()) {
+      synchronizeControls();
+    }
+  });
 
-    restoreButton.addEventListener("click", () => {
-        if (restoreOriginalColors()) {
+  subscribeToColorHistory(updateAvailability);
 
-            // WHY: Synchronize the existing advanced color
-            //      controls with the restored artistic inputs.
-            loadColorInputsFromState(getColorState());
-        }
-    });
-
-    // WHY: Newly loaded artwork establishes a new original
-    //      palette and enables creative experimentation.
-    subscribeToStateChanges(updateActionAvailability);
-
-    updateActionAvailability();
+  updateAvailability();
 }

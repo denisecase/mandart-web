@@ -7,6 +7,13 @@ import {
   getColorState,
   updateColorState,
 } from "../state/state-color-inputs.js";
+import {
+  isColorLocked,
+  toggleColorLock,
+  moveColorLock,
+  removeColorLock,
+} from "../state/state-palette-locks.js";
+import { synchronizeHistoryLocks } from "../state/state-color-history.js";
 
 /**
  * Class representing a color editor row
@@ -57,6 +64,45 @@ export class ColorEditorRow {
     colorPicker.className = "color-picker";
     colorPicker.value = rgbToHex(this.hue[1], this.hue[2], this.hue[3]); // Correct color display
 
+    // Create palette lock button.
+    //
+    // WHY: Protect selected colors during randomization.
+    // REQ: Use native accessible button semantics.
+
+    const lockBtn = document.createElement("button");
+
+    lockBtn.type = "button";
+    lockBtn.className = "color-lock-btn";
+
+    lockBtn.setAttribute(
+      "aria-label",
+      `Lock palette color ${this.index + 1} during randomization`,
+    );
+
+    function renderLockButton(locked) {
+      lockBtn.setAttribute("aria-pressed", String(locked));
+
+      lockBtn.title = locked
+        ? "Unlock color"
+        : "Lock color during randomization";
+
+      lockBtn.innerHTML = locked
+        ? '<i class="fas fa-lock" aria-hidden="true"></i>'
+        : '<i class="fas fa-lock-open" aria-hidden="true"></i>';
+    }
+
+    renderLockButton(isColorLocked(this.index));
+
+    lockBtn.addEventListener("click", () => {
+      const locked = toggleColorLock(this.index);
+
+      // WHY: Locking is editing metadata, not a new
+      //      artistic interpretation requiring an Undo step.
+      synchronizeHistoryLocks();
+
+      renderLockButton(locked);
+    });
+
     // Create delete button
     const deleteBtn = document.createElement("button");
     deleteBtn.className = "delete-btn fas fa-trash";
@@ -78,6 +124,11 @@ export class ColorEditorRow {
       if (confirm(`Are you sure you want to delete this color?`)) {
         console.log(`🗑️ Deleting color at index ${this.index}`);
         const colorState = getColorState();
+
+        // WHY: Remove the corresponding editing metadata
+        //      before committing the shorter palette.
+        removeColorLock(this.index);
+
         colorState.hues.splice(this.index, 1);
         colorState.colors.splice(this.index, 1);
         updateColorState({ hues: colorState.hues });
@@ -87,6 +138,7 @@ export class ColorEditorRow {
     // Add elements to row
     row.appendChild(dragHandle);
     row.appendChild(colorPicker);
+    row.appendChild(lockBtn);
     row.appendChild(deleteBtn);
 
     return row;
@@ -138,6 +190,9 @@ export class ColorEditorRow {
           const colorState = getColorState();
           const movedItem = colorState.hues.splice(fromIndex, 1)[0];
           colorState.hues.splice(toIndex, 0, movedItem);
+
+          // REQ: The lock follows the moved palette entry.
+          moveColorLock(fromIndex, toIndex);
           // Recalculate hue numbers so they are sequential starting at 1.
           const updatedHues = colorState.hues.map((hue, index) => [
             index + 1,
@@ -223,6 +278,9 @@ export function enhanceDragAndDrop() {
       if (fromIndex !== 0) {
         const movedItem = colorState.hues.splice(fromIndex, 1)[0];
         colorState.hues.unshift(movedItem);
+
+        // REQ: Preserve the lock when moving a color to the top.
+        moveColorLock(fromIndex, 0);
         // Recalculate hue numbers.
         const updatedHues = colorState.hues.map((hue, index) => [
           index + 1,

@@ -22,11 +22,12 @@
 // ============================================================
 
 import {
-    getColorState,
-    updateColorState,
+  getColorState,
+  updateColorState,
 } from "../state/state-color-inputs.js";
 
 import { getFileState } from "../state/state-file.js";
+import { getPaletteLocks } from "../state/state-palette-locks.js";
 
 /**
  * Retrieve the original artistic inputs for the current artwork.
@@ -34,22 +35,22 @@ import { getFileState } from "../state/state-file.js";
  * @returns {Object|null} Original color inputs, if available.
  */
 export function getOriginalColorInputs() {
-    const file = getFileState();
-    const original = file.lastLoaded;
+  const file = getFileState();
+  const original = file.lastLoaded;
 
-    // REQ: Never restore a previous artwork's palette
-    //      while another artwork is being loaded.
+  // REQ: Never restore a previous artwork's palette
+  //      while another artwork is being loaded.
 
-    if (
-        !original ||
-        original.filename !== file.currentFilename ||
-        !Array.isArray(original.colorInputs?.hues) ||
-        original.colorInputs.hues.length === 0
-    ) {
-        return null;
-    }
+  if (
+    !original ||
+    original.filename !== file.currentFilename ||
+    !Array.isArray(original.colorInputs?.hues) ||
+    original.colorInputs.hues.length === 0
+  ) {
+    return null;
+  }
 
-    return original.colorInputs;
+  return original.colorInputs;
 }
 
 /**
@@ -59,28 +60,33 @@ export function getOriginalColorInputs() {
  * @returns {boolean} Success status.
  */
 export function randomizePalette(random = Math.random) {
-    const color = getColorState();
+  const color = getColorState();
 
-    if (color.hues.length === 0) {
-        return false;
-    }
+  if (color.hues.length === 0) {
+    return false;
+  }
 
-    const randomChannel = () => Math.floor(random() * 256);
+  const randomChannel = () => Math.floor(random() * 256);
 
-    // REQ: Preserve hue numbering, ordering, and count.
-    // WHY: Only the artistic RGB components are randomized.
+  // REQ: Preserve hue numbering, ordering, and count.
+  // WHY: Only the artistic RGB components are randomized.
 
-    const hues = color.hues.map(([num]) => [
-        num,
-        randomChannel(),
-        randomChannel(),
-        randomChannel(),
-    ]);
+  const locks = getPaletteLocks();
 
-    // REQ: Partial update preserves all other color parameters.
-    // REQ: State subscribers handle rendering automatically.
+  // REQ: Preserve locked palette entries exactly.
+  // WHY: Let users retain selected colors while
+  //      experimenting with the remaining palette.
 
-    return updateColorState({ hues });
+  const hues = color.hues.map((hue, index) =>
+    locks[index]
+      ? [...hue]
+      : [hue[0], randomChannel(), randomChannel(), randomChannel()],
+  );
+
+  // REQ: Partial update preserves all other color parameters.
+  // REQ: State subscribers handle rendering automatically.
+
+  return updateColorState({ hues });
 }
 
 /**
@@ -89,15 +95,15 @@ export function randomizePalette(random = Math.random) {
  * @returns {boolean} Success status.
  */
 export function restoreOriginalColors() {
-    const original = getOriginalColorInputs();
+  const original = getOriginalColorInputs();
 
-    if (!original) {
-        return false;
-    }
+  if (!original) {
+    return false;
+  }
 
-    // REQ: Restore only color inputs.
-    // WHY: Reloading the picture definition would unnecessarily
-    //      replace mathematical inputs and file state.
+  // REQ: Restore only color inputs.
+  // WHY: Reloading the picture definition would unnecessarily
+  //      replace mathematical inputs and file state.
 
-    return updateColorState(original);
+  return updateColorState(original);
 }

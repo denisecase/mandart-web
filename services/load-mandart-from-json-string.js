@@ -4,6 +4,9 @@
 import { getInputsFromPicdefString } from "./wasm-get-inputs-from-picdef-string.js";
 import { getState, updateState } from "../state/state-all.js";
 import { loadColorInputsFromState } from "./load-color-inputs-from-state.js";
+import { resetPaletteLocks } from "../state/state-palette-locks.js";
+
+import { resetColorHistory } from "../state/state-color-history.js";
 
 let lastLoadedId = null;
 /**
@@ -47,6 +50,9 @@ export async function loadMandartFromJsonString(jsonString) {
       colorInputs: colorInputsCopy,
     });
 
+    // REQ: Newly loaded artwork starts with unlocked colors.
+    resetPaletteLocks();
+
     // Update state using deep copies
     updateState({
       shape: shapeInputsCopy,
@@ -60,6 +66,10 @@ export async function loadMandartFromJsonString(jsonString) {
         },
       },
     });
+
+    // REQ: Establish an independent artistic history
+    //      for the newly loaded artwork.
+    resetColorHistory();
 
     // update controls
     loadColorInputsFromState(colorInputsCopy);

@@ -15,7 +15,6 @@
  */
 
 @media screen {
-
   /* ==========================================================
      EXISTING THEME INTEGRATION
      ========================================================== */
@@ -484,7 +483,6 @@
      ========================================================== */
 
   @media (max-width: 600px) {
-
     header {
       position: static;
       padding: var(--ui-space-sm);
@@ -515,7 +513,6 @@
     #colorEditor {
       padding: var(--ui-space-md);
     }
-
   }
 
   /* ==========================================================
@@ -523,7 +520,6 @@
      ========================================================== */
 
   @media (pointer: coarse) {
-
     .header-btn,
     #fileSelect,
     .btn,
@@ -534,7 +530,6 @@
     .drag-handle {
       min-width: 44px;
     }
-
   }
 
   /* ==========================================================
@@ -542,16 +537,13 @@
      ========================================================== */
 
   @media (prefers-reduced-motion: reduce) {
-
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }
-
   }
-
 }
 
 /* ============================================================
@@ -566,7 +558,6 @@
  */
 
 @media screen {
-
   .artwork-heading {
     display: flex;
     align-items: center;
@@ -614,7 +605,6 @@
   }
 
   @keyframes artwork-progress {
-
     from {
       transform: translateX(-100%);
     }
@@ -622,27 +612,21 @@
     to {
       transform: translateX(290%);
     }
-
   }
 
   @media (prefers-reduced-motion: reduce) {
-
     #artworkProgress span {
       width: 100%;
       animation: none;
     }
-
   }
-
 }
 
 @media print {
-
   #artworkStatus,
   #artworkProgress {
     display: none !important;
   }
-
 }
 
 /* ============================================================
@@ -657,7 +641,6 @@
  */
 
 @media screen {
-
   #paletteActions {
     display: flex;
     flex-direction: column;
@@ -705,5 +688,67 @@
   #paletteActions button i {
     margin-inline-end: var(--ui-space-xs);
   }
+}
+/* ============================================================
+   INDIVIDUAL PALETTE LOCKS
+   ============================================================ */
 
+/*
+ * WHAT: Accessible palette lock controls.
+ * WHY: Protect selected colors during artistic randomization.
+ * REQ: Distinguish lock state using both icon and color.
+ * REQ: Maintain adequate touch target dimensions.
+ */
+
+@media screen {
+  .color-lock-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: var(--ui-target-size);
+    min-width: var(--ui-target-size);
+    height: var(--ui-target-size);
+
+    padding: 0;
+    margin: 0;
+    flex-shrink: 0;
+
+    background: var(--ui-surface-raised);
+    color: var(--ui-text-secondary);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  .color-lock-btn:hover {
+    background: var(--ui-border);
+    color: var(--ui-text);
+  }
+
+  .color-lock-btn[aria-pressed="true"] {
+    color: var(--ui-accent);
+    border-color: var(--ui-accent);
+  }
+}
+
+/* ============================================================
+   ARTISTIC HISTORY CONTROLS
+   ============================================================ */
+
+@media screen {
+  #colorHistoryActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ui-space-sm);
+  }
+
+  #colorHistoryActions button {
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+  }
+
+  #colorHistoryActions button:not(:disabled):hover {
+    background: var(--ui-border);
+  }
 }

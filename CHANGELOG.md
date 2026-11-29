@@ -36,6 +36,14 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Accessible creative palette controls.
 - 20 additional tests for palette randomization,
   restoration, geometry preservation, and snapshot integrity.
+- Individual exterior palette color locks.
+- Preserve locked colors during palette randomization.
+- Preserve palette locks during color reordering and deletion.
+- Artistic Undo and Redo with bounded session-local history.
+- Preserve mathematical geometry during history operations.
+- Reset artistic history and locks when loading new artwork.
+- Accessible palette lock and history controls.
+- 22 additional tests for palette locks and artistic history.
   
 ### Changed
 
