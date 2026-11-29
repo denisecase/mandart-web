@@ -10,7 +10,7 @@ export default class ShapeInputs {
    * @param {number} data.scale - Scale factor
    * @param {number} data.x_center - X coordinate of center
    * @param {number} data.y_center - Y coordinate of center
-   * @param {number} data.theta - Rotation in radians
+   * @param {number} data.theta - Picture rotation in degrees
    * @param {number} data.r_sq_limit - Escape radius squared
    * @param {number} data.mand_power_real - Power of Mandelbrot equation (integer)
    * @param {number} data.d_f_iter_min - Minimum iteration threshold

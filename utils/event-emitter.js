@@ -5,7 +5,9 @@
  * @returns {Object} An event emitter with `on` and `emit` methods.
  */
 export function createEventEmitter() {
-    const events = {};
+    // WHY: Map avoids collisions with inherited object properties
+    //      such as constructor, toString, and __proto__.
+    const events = new Map();
 
     return {
         /**
@@ -15,13 +17,39 @@ export function createEventEmitter() {
          * @returns {Function} Unsubscribe function.
          */
         on(event, listener) {
-            if (!events[event]) {
-                events[event] = [];
+            // REQ: Reject invalid listeners at subscription time.
+            if (typeof listener !== 'function') {
+                throw new TypeError('Event listener must be a function');
             }
-            events[event].push(listener);
+
+            if (!events.has(event)) {
+                events.set(event, []);
+            }
+
+            // WHY: Each registration has its own identity, even
+            //      when the same listener is registered multiple times.
+            const subscription = { listener };
+            events.get(event).push(subscription);
+
             // Return an unsubscribe function.
             return () => {
-                events[event] = events[event].filter(l => l !== listener);
+                const subscriptions = events.get(event);
+
+                if (!subscriptions) {
+                    return;
+                }
+
+                // REQ: Remove only this specific subscription.
+                const index = subscriptions.indexOf(subscription);
+
+                if (index !== -1) {
+                    subscriptions.splice(index, 1);
+                }
+
+                // WHY: Remove unused event entries.
+                if (subscriptions.length === 0) {
+                    events.delete(event);
+                }
             };
         },
 
@@ -31,8 +59,17 @@ export function createEventEmitter() {
          * @param  {...any} args - Arguments to pass to the event listeners.
          */
         emit(event, ...args) {
-            if (events[event]) {
-                events[event].forEach(listener => listener(...args));
+            const subscriptions = events.get(event);
+
+            if (!subscriptions) {
+                return;
+            }
+
+            // WHY: Use a snapshot so subscription changes during
+            //      emission do not disrupt current event delivery.
+            // REQ: Preserve listener registration order.
+            for (const { listener } of [...subscriptions]) {
+                listener(...args);
             }
         }
     };

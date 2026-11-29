@@ -14,11 +14,11 @@ import { getMandartJsonStringFromUrl} from '../services/get-mandart-json-string-
 export async function initFileSelectOpenWiring(fileSelect) {
     fileSelect = fileSelect || getUIElement('fileSelect');
     if (!fileSelect) {
-        console.error("❌ Wiring: 'fileSelect' dropdown not found.");
+        console.error("ERROR Wiring: 'fileSelect' dropdown not found.");
         return () => {};
     }
-    console.log("📂 Wiring: Initializing file selection dropdown...");
-    console.log("📂 Wiring: FILE: ", fileSelect.value);
+    console.log("Wiring: Initializing file selection dropdown...");
+    console.log("Wiring: FILE: ", fileSelect.value);
 
     const unsubscribe = eventBus.subscribe("file-state-changed", () => {
         const state = getFileState();
@@ -36,9 +36,9 @@ export async function initFileSelectOpenWiring(fileSelect) {
             currentFilename: selectedValue,
             source: 'catalog'
         });
-        console.log("📂 Wiring: File selected from dropdown.", selectedValue);
+        console.log("Wiring: File selected from dropdown.", selectedValue);
         const jsonString = await getMandartJsonStringFromUrl(selectedValue);
-        console.log("📂 Wiring: File selected from dropdown. JSON string:", jsonString);
+        console.log("Wiring: File selected from dropdown. JSON string:", jsonString);
         eventBus.emit('file-selection-changed', { fileUrl: selectedValue });
         eventBus.emit('file-clean');
     });
@@ -80,11 +80,11 @@ function updateDropdown(fileSelect) {
         const matchingItem = catalog.find(item => item.mandart_url === defaultFileUrlStem || item.name === defaultFileUrlStem);
         if (matchingItem) {
             syncDropdownSelection(fileSelect, matchingItem.name);
-            console.log(`📂 Wiring: Dropdown synced with default selection - ${matchingItem.name}`);
+            console.log(`Wiring: Dropdown synced with default selection - ${matchingItem.name}`);
         }
     }
 
-    console.log("📂 Wiring: Dropdown updated with catalog items.");
+    console.log("Wiring: Dropdown updated with catalog items.");
 }
 
 /**
@@ -96,7 +96,7 @@ function syncDropdownSelection(fileSelect, selectedItemName) {
     Array.from(fileSelect.options).forEach((option, index) => {
         if (option.textContent === selectedItemName) {
             fileSelect.selectedIndex = index;
-            console.log(`📂 Wiring: Dropdown synced with catalog selection - ${selectedItemName}`);
+            console.log(`Wiring: Dropdown synced with catalog selection - ${selectedItemName}`);
         }
     });
 }

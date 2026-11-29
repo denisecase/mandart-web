@@ -16,7 +16,7 @@ export async function loadMandartFromJsonString(jsonString) {
     try {
         console.log("LOAD Starting Load from MandArt JSON String");
         if (!jsonString || jsonString.trim() === "") {
-            console.error("❌ FROM URL: JSON string is empty or undefined.");
+            console.error("ERROR FROM URL: JSON string is empty or undefined.");
             return null;
         }
 
@@ -33,7 +33,7 @@ export async function loadMandartFromJsonString(jsonString) {
         // Extract inputs from WASM
         const [shapeInputs, colorInputs] = await getInputsFromPicdefString(jsonString);
         if (!shapeInputs || !colorInputs) {
-            throw new Error("❌ Invalid inputs extracted from JSON");
+            throw new Error("ERROR Invalid inputs extracted from JSON");
         }
 
         // Deep copy to prevent unintended mutations
@@ -65,11 +65,11 @@ export async function loadMandartFromJsonString(jsonString) {
             JSON.parse(JSON.stringify(colorInputsCopy))
         );
 
-        if (!image) throw new Error("❌ Image generation failed");
+        if (!image) throw new Error("ERROR Image generation failed");
 
         console.log("LOAD Extracted Image:", image);
         console.log("LOAD SUCCESS: Done Loading MandArt complete.");
     } catch (error) {
-        console.error(`❌ Error loading MandArt data: ${error.message}`, error);
+        console.error(`ERROR Error loading MandArt data: ${error.message}`, error);
     }
 }

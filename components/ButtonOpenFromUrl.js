@@ -8,7 +8,7 @@ export default class ButtonOpenFromUrl {
     constructor() {
         this.button = getUIElement('openUrlBtn');
         if (!this.button) {
-            console.error("❌ ButtonOpenFromUrl: 'openUrlBtn' not found in globals.");
+            console.error("ERROR ButtonOpenFromUrl: 'openUrlBtn' not found in globals.");
             return;
         }
         initButtonOpenFromUrlWiring(this.button);

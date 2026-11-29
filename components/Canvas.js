@@ -17,7 +17,7 @@ export default class Canvas {
         this.ctx = this.canvas?.getContext('2d');
 
         if (!this.canvas || !this.ctx) {
-            console.error("❌ Canvas: Unable to initialize canvas.");
+            console.error("ERROR Canvas: Unable to initialize canvas.");
             return;
         }
 
@@ -65,7 +65,7 @@ export function initCanvas() {
     const canvasInstance = new Canvas();
     canvasInstance.clearCanvas();
     if (!canvasInstance.canvas || !canvasInstance.ctx) {
-        console.error("❌ initCanvas: Canvas initialization failed.");
+        console.error("ERROR initCanvas: Canvas initialization failed.");
     } else {
         console.log("initCanvas: Canvas instance created.");
     }

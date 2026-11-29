@@ -45,6 +45,32 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 Follow these steps when creating a new release.
 
+### Task 0. Update MandArt WASM engine (as needed)
+
+The MandArt Rust engine is independently developed, verified,
+versioned, and released.
+
+- Repository: <https://github.com/denisecase/mandart-engine-rust>
+- Releases: <https://github.com/denisecase/mandart-engine-rust/releases>
+
+#### 0.A Update the engine
+
+From the MandArt Web repository root, run in PowerShell.
+Replace the version with the desired engine release version.
+
+```powershell
+./update-engine.ps1 -Version 0.2.0
+```
+
+#### 0.B Verify compatibility
+
+```powershell
+npm test
+
+git status
+git diff --stat
+```
+
 ### Task 1. Update release metadata
 
 1. Update `CHANGELOG.md`: move from unreleased, add entry, update links

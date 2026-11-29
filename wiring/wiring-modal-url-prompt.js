@@ -45,7 +45,7 @@ export function initModalUrlPromptWiring() {
       const jsonString = await getMandartJsonStringFromUrl(url);
 
       if (!jsonString) {
-        console.error("❌ URL Modal: Failed to load from URL");
+        console.error("ERROR URL Modal: Failed to load from URL");
         // Optional: Show error message to user
       }
     } else {
@@ -69,7 +69,7 @@ export function initModalUrlPromptWiring() {
         const jsonString = await getMandartJsonStringFromUrl(url);
 
         if (!jsonString) {
-          console.error("❌ URL Modal: Failed to load from URL");
+          console.error("ERROR URL Modal: Failed to load from URL");
           // Optional: Show error message to user
         }
       }

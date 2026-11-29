@@ -1,39 +1,76 @@
 // services/wasm-initializer.js
+// Manages initialization of the MandArt WASM engine.
+//
+// Contract:
+// - Load and initialize the WASM module only once.
+// - Share initialization across concurrent requests.
+// - Expose only successfully initialized modules.
+// - Allow retry after unsuccessful initialization.
 
-import { WASM_JS_PATH } from '../constants.js';
+import { WASM_JS_PATH } from "../constants.js";
 
-let wasmModule = null; // Store WASM module locally to avoid global pollution
+// Store WASM module locally to avoid global pollution.
+let wasmModule = null;
+
+// WHY: Concurrent callers must share one initialization operation.
+let initializationPromise = null;
 
 /**
  * Initialize the WASM module.
+ * @param {Function} loadModule - Optional module loader.
  * @returns {Promise<Object|null>} The initialized WASM module, or null if failed.
  */
-export async function initWasmService() {
-    console.log("🛠 WASM: Initializing service");
-
+export async function initWasmService(
+    loadModule = (path) => import(path)
+) {
     if (wasmModule) {
-        console.log("WASM module already initialized");
         return wasmModule;
     }
 
-    try {
-        console.log(`🔄 Loading WASM module from: ${WASM_JS_PATH}`);
-        const module = await import(WASM_JS_PATH);
+    // REQ: Share an initialization operation already underway.
+    if (initializationPromise) {
+        return initializationPromise;
+    }
 
-        // If the module has a default function, call it to initialize
-        if (module.default && typeof module.default === 'function') {
-            await module.default();
+    // WHY: Defer execution until the promise has been assigned.
+    //      This also handles synchronous loader failures safely.
+    initializationPromise = Promise.resolve().then(async () => {
+        try {
+            // WHY: Explicit loader dependency supports isolated tests.
+            //      Production continues using dynamic import by default.
+            const module = await loadModule(WASM_JS_PATH);
+
+            // REQ: Reject invalid module representations.
+            if (
+                !module ||
+                typeof module !== "object" ||
+                Array.isArray(module)
+            ) {
+                throw new TypeError("Invalid WASM module.");
+            }
+
+            // If the module has a default function, call it to initialize.
+            if (typeof module.default === "function") {
+                await module.default();
+            }
+
+            // REQ: Publish the module only after successful initialization.
+            wasmModule = module;
+
+            console.log("WASM module loaded successfully");
+
+            return wasmModule;
+        } catch (error) {
+            console.error("ERROR WASM: Error loading module:", error);
+
+            return null;
+        } finally {
+            // REQ: Allow a later retry following unsuccessful initialization.
+            initializationPromise = null;
         }
+    });
 
-        wasmModule = module; // Store locally
-        console.log("WASM module loaded successfully");
-        console.log("🔍 Available WASM functions:", Object.keys(module));
-
-        return wasmModule;
-    } catch (error) {
-        console.error("❌ WASM: Error loading module:", error.message);
-        return null;
-    }
+    return initializationPromise;
 }
 
 /**

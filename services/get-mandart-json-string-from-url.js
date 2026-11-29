@@ -18,7 +18,7 @@ export async function getMandartJsonStringFromUrl(url) {
 
         const jsonString = await response.text();
         if (!jsonString || jsonString.trim() === "") {
-            throw new Error("❌ FROM URL Received an empty JSON string.");
+            throw new Error("ERROR FROM URL Received an empty JSON string.");
         }
 
         // Attempt to parse and validate the JSON.
@@ -68,7 +68,7 @@ export async function getMandartJsonStringFromUrl(url) {
 
         return jsonString;
     } catch (error) {
-        console.error("❌ FROM URL Error fetching JSON:", error);
+        console.error("ERROR FROM URL Error fetching JSON:", error);
         return null;
     }
 }

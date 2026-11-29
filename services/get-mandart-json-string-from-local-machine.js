@@ -12,7 +12,7 @@ import { loadColorInputsFromState } from './load-color-inputs-from-state.js';
  * @returns {Promise<string>} JSON string of the file.
  */
 export async function getMandartJsonStringFromLocalMachine() {
-    console.log("📂 CLICK OPEN FROM LOCAL FILE: Opening local file dialog...");
+    console.log("CLICK OPEN FROM LOCAL FILE: Opening local file dialog...");
     return new Promise((resolve, reject) => {
         const fileInput = document.createElement('input');
         fileInput.type = 'file';
@@ -23,23 +23,23 @@ export async function getMandartJsonStringFromLocalMachine() {
             const file = event.target.files?.[0];
 
             if (!file) {
-                reject(new Error("❌ No file selected"));
+                reject(new Error("ERROR No file selected"));
                 document.body.removeChild(fileInput);
                 return;
             }
 
-            console.log("📂 CLICK OPEN FROM LOCAL FILE: File selected:", file.name);
+            console.log("CLICK OPEN FROM LOCAL FILE: File selected:", file.name);
 
             try {
-                console.log("📂 CLICK OPEN FROM LOCAL FILE:Reading from local file..., file: ", file);
+                console.log("CLICK OPEN FROM LOCAL FILE:Reading from local file..., file: ", file);
                 const jsonString = await readFileToJsonString(file);
-                console.log(`📂 CLICK OPENED LOCAL FILE: ${jsonString}`);
+                console.log(`CLICK OPENED LOCAL FILE: ${jsonString}`);
                 let jsonData;
                 try {
                     jsonData = JSON.parse(jsonString);
                 } catch (parseError) {
                     alert("Invalid JSON format in the file.");
-                    console.error("❌ Parsing error:", parseError);
+                    console.error("ERROR Parsing error:", parseError);
                     reject(new Error("Invalid JSON format"));
                     document.body.removeChild(fileInput);
                     return;
@@ -48,8 +48,8 @@ export async function getMandartJsonStringFromLocalMachine() {
                 if (!validateMandArtState(jsonData)) {
                     alert("Invalid MandArt JSON data. Please select a file with the correct format.");
 
-                    console.error("❌ Invalid MandArt JSON data");
-                    reject(new Error("❌ Invalid MandArt JSON data"));
+                    console.error("ERROR Invalid MandArt JSON data");
+                    reject(new Error("ERROR Invalid MandArt JSON data"));
                     document.body.removeChild(fileInput);
                     return;
                 }
@@ -80,7 +80,7 @@ export async function getMandartJsonStringFromLocalMachine() {
                 // Resolve with JSON string
                 resolve(jsonString);
             } catch (error) {
-                console.error("❌ Error processing local file:", error.message);
+                console.error("ERROR Error processing local file:", error.message);
                 reject(error);
             } finally {
                 document.body.removeChild(fileInput);
@@ -101,7 +101,7 @@ function readFileToJsonString(file) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (event) => resolve(event.target.result); // Return raw JSON string
-        reader.onerror = () => reject(new Error("❌ Failed to read file"));
+        reader.onerror = () => reject(new Error("ERROR Failed to read file"));
         reader.readAsText(file);
     });
 }

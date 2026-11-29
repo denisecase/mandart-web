@@ -13,12 +13,12 @@ export function initButtonOpenFromCatalogWiring(button) {
         button = getUIElement('openCatalogBtn');
     }
     if (!button) {
-        console.error("❌ Wiring: Open Catalog button not found.");
+        console.error("ERROR Wiring: Open Catalog button not found.");
         return;
     }
-    console.log("📂 Wiring: Initializing 'Open from Catalog' button...");
+    console.log("Wiring: Initializing 'Open from Catalog' button...");
     button.addEventListener('click', () => {
-        console.log("📂 Wiring: Requesting catalog modal open...");
+        console.log("Wiring: Requesting catalog modal open...");
         eventBus.emit('request-catalog');
     });
 }

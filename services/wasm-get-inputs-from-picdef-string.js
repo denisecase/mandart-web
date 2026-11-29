@@ -20,7 +20,7 @@ export async function getInputsFromPicdefString(jsonString) {
 
     // Validate WASM module and function
     if (!wasmModule || !wasmModule.api_get_inputs_from_picdef_string) {
-        console.error("❌ WASM module unavailable or missing required function.");
+        console.error("ERROR WASM module unavailable or missing required function.");
         return [null, null];
     }
 
@@ -28,7 +28,7 @@ export async function getInputsFromPicdefString(jsonString) {
         const result = wasmModule.api_get_inputs_from_picdef_string(jsonString);
 
         if (!Array.isArray(result) || result.length !== 2) {
-            throw new Error("❌ WASM returned unexpected result format.");
+            throw new Error("ERROR WASM returned unexpected result format.");
         }
 
         const [shapeInputs, colorInputs] = result;
@@ -37,12 +37,12 @@ export async function getInputsFromPicdefString(jsonString) {
         console.log("Extracted colorInputs:", colorInputs);
 
         if (!shapeInputs || typeof shapeInputs !== 'object') {
-            console.error("❌ Invalid shapeInputs from WASM:", shapeInputs);
+            console.error("ERROR Invalid shapeInputs from WASM:", shapeInputs);
             return [null, null];
         }
 
         if (!colorInputs || typeof colorInputs !== 'object') {
-            console.error("❌ Invalid colorInputs from WASM:", colorInputs);
+            console.error("ERROR Invalid colorInputs from WASM:", colorInputs);
             return [null, null];
         }
 
@@ -50,7 +50,7 @@ export async function getInputsFromPicdefString(jsonString) {
         return [shapeInputs, colorInputs];
 
     } catch (error) {
-        console.error("❌ Error extracting inputs from WASM:", error.message);
+        console.error("ERROR Error extracting inputs from WASM:", error.message);
         return [null, null];
     }
 }

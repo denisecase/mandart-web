@@ -1,0 +1,24 @@
+MandArt Web
+
+Copyright 2026 Denise M. Case.
+
+Based on the original MandArt software:
+Copyright 1990-2024 Bruce H. Johnson.
+
+The original MandArt computational software was developed
+by Bruce H. Johnson, with implementation contributions
+from Denise M. Case.
+
+MandArt Web was developed by Denise M. Case as a
+browser-based application continuing the development
+of the original MandArt artistic and computational system.
+
+The application uses the independently maintained
+MandArt Engine Rust through WebAssembly.
+
+The software is licensed under the Apache License,
+Version 2.0.
+
+Original MandArt artwork and artistic picture definitions
+are excluded from this software license unless explicitly
+licensed otherwise.

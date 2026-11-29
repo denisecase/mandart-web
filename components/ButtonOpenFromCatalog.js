@@ -8,7 +8,7 @@ export default class ButtonOpenFromCatalog {
     constructor() {
         this.button = getUIElement('openCatalogBtn');
         if (!this.button) {
-            console.error("❌ ButtonOpenFromCatalog: 'openCatalogBtn' not found in globals.");
+            console.error("ERROR ButtonOpenFromCatalog: 'openCatalogBtn' not found in globals.");
             return;
         }
         initButtonOpenFromCatalogWiring(this.button);

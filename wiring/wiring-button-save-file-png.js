@@ -10,7 +10,7 @@ export function initButtonSaveFilePngWiring(button) {
         button = getUIElement('savePngBtn');
     }
     if (!button) {
-        console.error("❌ Wiring: Save PNG button not found.");
+        console.error("ERROR Wiring: Save PNG button not found.");
         return;
     }
     console.log("💾 Wiring: Initializing 'Save PNG File' button...");

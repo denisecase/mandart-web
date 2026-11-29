@@ -25,19 +25,19 @@ const handleFileClean = async () => {
     }
 
     if (!lastJsonString || lastJsonString.trim() === "") {
-       // console.error("❌ Wiring Background Load: 'file-clean' triggered but JSON is missing.");
+       // console.error("ERROR Wiring Background Load: 'file-clean' triggered but JSON is missing.");
         return;
     }
 
     isProcessing = true; // 🚨 Mark as processing to prevent loops.
 
-    console.log("📂 Wiring Background Load: 'file-clean' event received. Processing JSON...");
+    console.log("Wiring Background Load: 'file-clean' event received. Processing JSON...");
 
     try {
         await loadMandartFromJsonString(lastJsonString);
         console.log("Wiring Background Load: MandArt JSON successfully loaded.");
     } catch (error) {
-        console.error("❌ Wiring Background Load: Error processing MandArt JSON.", error);
+        console.error("ERROR Wiring Background Load: Error processing MandArt JSON.", error);
     }
 
     setTimeout(() => { isProcessing = false; }, 500); // 🔄 Reset after 500ms

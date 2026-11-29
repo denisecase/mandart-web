@@ -48,7 +48,7 @@ export async function saveMandartFile(customFilename) {
         console.log(`FILE: Saved MandArt file: ${filename}.mandart`);
         return true;
     } catch (error) {
-        console.error("❌ FILE: Error saving MandArt file:", error);
+        console.error("ERROR FILE: Error saving MandArt file:", error);
         return false;
     }
 }
@@ -62,7 +62,7 @@ export async function savePngFile() {
         // Use the reactive architecture helper to get the canvas element
         const canvas = getUIElement('canvas');
         if (!canvas) {
-            console.error("❌ FILE: Canvas not found");
+            console.error("ERROR FILE: Canvas not found");
             return false;
         }
 
@@ -86,7 +86,7 @@ export async function savePngFile() {
         console.log(`FILE: Saved PNG file: ${filename}`);
         return true;
     } catch (error) {
-        console.error("❌ FILE: Error saving PNG file:", error);
+        console.error("ERROR FILE: Error saving PNG file:", error);
         return false;
     }
 }

@@ -21,7 +21,7 @@ export async function savePngFile() {
         // Use the reactive architecture helper to get the canvas element
         const canvas = getUIElement('canvas');
         if (!canvas) {
-            console.error("❌ FILE: Canvas not found");
+            console.error("ERROR FILE: Canvas not found");
             return false;
         }
         console.log("💾 FILE: Saving PNG file...", FileState);
@@ -37,7 +37,7 @@ export async function savePngFile() {
         // Convert the canvas content to a Blob (PNG)
         canvas.toBlob((blob) => {
             if (!blob) {
-                console.error("❌ FILE: Failed to create blob from canvas");
+                console.error("ERROR FILE: Failed to create blob from canvas");
                 return;
             }
             // Create a temporary URL for the blob
@@ -61,7 +61,7 @@ export async function savePngFile() {
 
 
     } catch (error) {
-        console.error("❌ FILE: Error saving PNG file:", error);
+        console.error("ERROR FILE: Error saving PNG file:", error);
         return false;
     }
 }

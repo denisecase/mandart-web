@@ -1,117 +1,250 @@
+// render/render-canvas.js
 // Handles image generation & applies updates to Canvas.js.
 // REQ: Follow the MandArt engine grid representation contract.
 // REF: https://github.com/denisecase/mandart-engine-rust/blob/main/ARCH.md
 // REQ: Preserve row-major pixel ordering.
 // REQ: Preserve image width, height, and orientation.
+//
+// Contract:
+// - Generate images using current shape and color inputs.
+// - Do not submit empty palettes to the mathematical engine.
+// - Preserve the engine's RGBA representation.
+// - Prevent outdated rendering requests from overwriting newer ones.
+// - Render each accepted image once.
+// - Report rendering success only after drawing completes.
+// - Leave automatic rendering subscriptions to the wiring module.
 
-import { getImageFromInputs } from '../services/wasm-get-image-from-inputs.js';
-import { getShapeState, subscribeToShapeState } from '../state/state-shape-inputs.js';
-import { getColorState, subscribeToColorState } from '../state/state-color-inputs.js';
-import { subscribeToFileState } from '../state/state-file.js'; // Add this import
-import { initCanvas } from '../components/Canvas.js';
-import { getUIElement } from '../globals.js';
-import { eventBus } from '../state/state-all.js';
+import {
+    getImageFromInputs,
+} from "../services/wasm-get-image-from-inputs.js";
+
+import {
+    getShapeState,
+} from "../state/state-shape-inputs.js";
+
+import {
+    getColorState,
+} from "../state/state-color-inputs.js";
+
+import { initCanvas } from "../components/Canvas.js";
+import { getUIElement } from "../globals.js";
 
 let canvasInstance = null;
+
+// WHY: Asynchronous rendering requests may finish out of order.
+//      Only the most recent request may update the canvas.
+let latestRenderRequest = 0;
 
 /**
  * Initializes the canvas instance.
  * Call this after initGlobals() has been executed.
+ * @returns {Object|null} Initialized canvas instance.
  */
 export function initRenderCanvas() {
+    // REQ: Avoid duplicate Canvas instances and subscriptions.
+    if (
+        canvasInstance &&
+        canvasInstance.canvas &&
+        canvasInstance.ctx
+    ) {
+        return canvasInstance;
+    }
+
+    const canvasElement = getUIElement("canvas");
+
+    if (!canvasElement) {
+        console.error(
+            "ERROR initRenderCanvas: Canvas element not found."
+        );
+
+        return null;
+    }
+
     canvasInstance = initCanvas();
 
-    // Subscribe to relevant state changes
-    subscribeToShapeState(renderCanvas);
-    subscribeToColorState(renderCanvas);
-    subscribeToFileState(onFileStateChanged);
+    if (
+        !canvasInstance ||
+        !canvasInstance.canvas ||
+        !canvasInstance.ctx
+    ) {
+        console.error(
+            "ERROR initRenderCanvas: Canvas initialization failed."
+        );
 
+        canvasInstance = null;
+    }
 
+    return canvasInstance;
 }
 
 /**
- * Handles file state changes
+ * Determine whether inputs are ready for image generation.
+ * @param {Object} shapeInputs - Mathematical shape inputs.
+ * @param {Object} colorInputs - Artistic color inputs.
+ * @returns {boolean} Whether rendering may proceed.
  */
-function onFileStateChanged(newFileState) {
-    console.log("📂 RENDER: File state changed, triggering canvas update...");
-    // Delay rendering to ensure other states (shape, color) are updated first
-    setTimeout(() => {
-        renderCanvas();
-    }, 200);
+function areRenderInputsReady(shapeInputs, colorInputs) {
+    if (!shapeInputs || !colorInputs) {
+        return false;
+    }
+
+    // OBS: Empty palettes are permitted in application state.
+    // REQ: Do not submit empty palettes to the Rust engine.
+    return (
+        Number.isInteger(colorInputs.n_colors) &&
+        colorInputs.n_colors > 0 &&
+        Array.isArray(colorInputs.colors) &&
+        colorInputs.colors.length === colorInputs.n_colors
+    );
+}
+
+/**
+ * Validate the returned image representation.
+ * @param {Object} imageData - Image returned by the WASM service.
+ * @param {Object} shapeInputs - Requested mathematical shape.
+ * @returns {boolean} Whether the image matches the contract.
+ */
+function isValidImageData(imageData, shapeInputs) {
+    if (!imageData || typeof imageData !== "object") {
+        return false;
+    }
+
+    const { width, height, data } = imageData;
+
+    // REQ: Preserve requested image dimensions and orientation.
+    if (
+        !Number.isInteger(width) ||
+        !Number.isInteger(height) ||
+        width < 1 ||
+        height < 1 ||
+        width !== shapeInputs.image_width ||
+        height !== shapeInputs.image_height
+    ) {
+        return false;
+    }
+
+    // REQ: Canvas ImageData contains four components per pixel.
+    // REQ: Flat RGBA index = (y * width + x) * 4 + channel.
+    const expectedLength = width * height * 4;
+
+    return (
+        Number.isSafeInteger(expectedLength) &&
+        (
+            Array.isArray(data) ||
+            ArrayBuffer.isView(data)
+        ) &&
+        data.length === expectedLength
+    );
 }
 
 /**
  * Renders the current state to the canvas.
+ * @param {Object} options - Optional dependency overrides.
+ * @param {Function} options.generateImage - Function to generate image from inputs.
+ * @param {Function} options.getElement - Function to get UI elements.
+ * @param {Function} options.initializeCanvas - Function to initialize the canvas.
+ * @param {Function} options.createImageData - Function to create ImageData objects.
+ * @param {Function} options.scheduleFrame - Function to schedule animation frames.
  * @returns {Promise<boolean>} Success status.
  */
-export async function renderCanvas() {
-    console.log("🖌️ Rendering canvas...");
+export async function renderCanvas({
+    generateImage = getImageFromInputs,
+    getElement = getUIElement,
+    initializeCanvas = initRenderCanvas,
+    createImageData = (data, width, height) =>
+        new ImageData(data, width, height),
+    scheduleFrame = (callback) =>
+        requestAnimationFrame(callback),
+} = {}) {
+    // REQ: Invalidate earlier requests even when the current
+    //      state is not ready for rendering.
+    const requestId = ++latestRenderRequest;
 
     try {
-        // Ensure the UI canvas is available
-        const canvasElement = getUIElement('canvas');
+        // Ensure the UI canvas is available.
+        const canvasElement = getElement("canvas");
+
         if (!canvasElement) {
-            console.error("❌ renderCanvas: Canvas element not found in the DOM.");
+            console.error(
+                "ERROR renderCanvas: Canvas element not found in the DOM."
+            );
+
             return false;
         }
 
         const shapeInputs = getShapeState();
         const colorInputs = getColorState();
-        console.log("RENDER: ColorInputs:", { colorInputs });
 
-        if (!shapeInputs || !colorInputs) {
-            console.error("❌ renderCanvas: Invalid inputs.", { shapeInputs, colorInputs });
+        if (!areRenderInputsReady(shapeInputs, colorInputs)) {
+            // OBS: An empty palette is a valid intermediate
+            //      application state, but is not renderable.
             return false;
         }
 
-        // Fetch image data before rendering
-        const imageData = await getImageFromInputs(shapeInputs, colorInputs);
+        // Ensure we have a valid canvas instance before rendering.
+        const canvas = initializeCanvas();
 
-        console.log("🖌️ RENDER: Image Data Received:", imageData); // 🔍 Debugging log
-
-        if (!imageData) {
-            console.error("❌ renderCanvas: Failed to generate image.");
+        if (!canvas) {
             return false;
         }
 
-        if (!imageData) {
-            console.error("❌ renderCanvas: Failed to generate image.");
+        // Fetch image data before rendering.
+        const imageData = await generateImage(
+            shapeInputs,
+            colorInputs
+        );
+
+        // REQ: Discard outdated asynchronous results.
+        if (requestId !== latestRenderRequest) {
+            return false;
+        }
+
+        if (!isValidImageData(imageData, shapeInputs)) {
+            console.error(
+                "ERROR renderCanvas: Invalid generated image."
+            );
+
             return false;
         }
 
         // Format the image data into an ImageData object.
-        const formattedImageData = new ImageData(
+        // REQ: Preserve the existing row-major RGBA ordering.
+        const formattedImageData = createImageData(
             new Uint8ClampedArray(imageData.data),
             imageData.width,
             imageData.height
         );
 
+        // REQ: Report success after the canvas has been updated.
+        return await new Promise((resolve, reject) => {
+            scheduleFrame(() => {
+                try {
+                    // WHY: Another render may have been requested
+                    //      while waiting for the animation frame.
+                    if (requestId !== latestRenderRequest) {
+                        resolve(false);
+                        return;
+                    }
 
-        // Ensure we have a valid canvas instance before rendering
-        if (!canvasInstance) {
-            console.warn("⚠️ Canvas instance is not initialized. Initializing now...");
-            canvasInstance = initCanvas();
-            canvasInstance.clearCanvas(); // 🔥 Ensure old image is cleared
-            canvasInstance.renderCanvas(formattedImageData);
+                    canvas.setCanvasDimensions(
+                        imageData.width,
+                        imageData.height
+                    );
 
-        }
+                    canvas.renderCanvas(formattedImageData);
 
-        if (!canvasInstance) {
-            console.error("❌ renderCanvas: Canvas instance is not initialized.");
-            return false;
-        }
-
-        requestAnimationFrame(() => {
-            canvasInstance.setCanvasDimensions(imageData.width, imageData.height);
-            canvasInstance.renderCanvas(formattedImageData);
-            console.log("Canvas successfully updated.");
+                    resolve(true);
+                } catch (error) {
+                    reject(error);
+                }
+            });
         });
-
-        return true;
     } catch (error) {
-        console.error("❌ renderCanvas: Error rendering image.", error);
+        console.error(
+            "ERROR renderCanvas: Error rendering image.",
+            error
+        );
+
         return false;
     }
 }
-subscribeToShapeState(renderCanvas);
-subscribeToColorState(renderCanvas);

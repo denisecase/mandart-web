@@ -17,7 +17,7 @@ export default class ModalCatalog {
         this.catalogContainer = getUIElement('mandartList');
 
         if (!this.element || !this.catalogContainer) {
-            console.error("❌ ModalCatalog: Missing required UI elements.");
+            console.error("ERROR ModalCatalog: Missing required UI elements.");
             return;
         }
 

@@ -24,7 +24,7 @@ export function initModalCatalogWiring() {
 
   // Listen for 'request-catalog' event
   eventBus.subscribe('request-catalog', async () => {
-    console.log("📂 Catalog Modal: Received request-catalog event");
+    console.log("Catalog Modal: Received request-catalog event");
 
     // Show the modal
     catalogModal.style.display = 'block';
@@ -41,14 +41,14 @@ export function initModalCatalogWiring() {
       renderCatalogUI();
 
     } catch (error) {
-      console.error('❌ Catalog Modal: Error loading catalog:', error);
+      console.error('ERROR Catalog Modal: Error loading catalog:', error);
       renderCatalogError('Error loading catalog.');
     }
   });
 
   // Close button event
   catalogCloseBtn.addEventListener('click', () => {
-    console.log("📂 Catalog Modal: Close button clicked");
+    console.log("Catalog Modal: Close button clicked");
     catalogModal.style.display = 'none';
   });
 
@@ -71,15 +71,15 @@ export function initModalCatalogWiring() {
     const url = target.dataset.url;
     const name = target.dataset.name;
     if (!url) {
-      console.error(`❌ Catalog Modal: No URL for selected item`);
+      console.error(`ERROR Catalog Modal: No URL for selected item`);
       return;
     }
-    console.log(`📂 Catalog Modal: Selected item: ${name}`);
+    console.log(`Catalog Modal: Selected item: ${name}`);
     catalogModal.style.display = 'none';
     const jsonString = await getMandartJsonStringFromUrl(url);
 
     if (!jsonString) {
-      console.error(`❌ Catalog Modal: Failed to load ${name}`);
+      console.error(`ERROR Catalog Modal: Failed to load ${name}`);
       // Show error message to user
     }
   });
@@ -90,15 +90,15 @@ export function initModalCatalogWiring() {
   if (fileSelect) {
     fileSelect.addEventListener('change', async (event) => {
       const selectedValue = fileSelect.value;
-      console.log(`📂 Dropdown: Selection changed: ${selectedValue}`);
+      console.log(`Dropdown: Selection changed: ${selectedValue}`);
       if (!selectedValue) {
-        console.log("📂 Dropdown: No file selected. (Placeholder displayed)");
+        console.log("Dropdown: No file selected. (Placeholder displayed)");
         return;
       }
       // Load the selected file from its URL
       const jsonString = await getMandartJsonStringFromUrl(selectedValue);
       if (!jsonString) {
-        console.error("❌ Dropdown: Failed to load file from dropdown selection.");
+        console.error("ERROR Dropdown: Failed to load file from dropdown selection.");
       }
     });
   }

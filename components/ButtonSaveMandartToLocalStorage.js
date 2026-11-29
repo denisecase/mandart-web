@@ -15,7 +15,7 @@ export default class ButtonSaveMandartToLocalStorage {
         this.button = getUIElement('saveMandartBtn');
 
         if (!this.button) {
-            console.error("❌ ButtonSaveMandartToLocalStorage: 'saveMandartBtn' not found in globals.");
+            console.error("ERROR ButtonSaveMandartToLocalStorage: 'saveMandartBtn' not found in globals.");
             return;
         }
 

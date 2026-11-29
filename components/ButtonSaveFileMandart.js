@@ -11,7 +11,7 @@ export default class ButtonSaveFileMandart {
             button = getUIElement('saveMandartBtn');
         }
         if (!this.button) {
-            console.error("❌ Wiring: Save MandArt button not found.");
+            console.error("ERROR Wiring: Save MandArt button not found.");
             return;
         }
         this.button.addEventListener('click', () => {

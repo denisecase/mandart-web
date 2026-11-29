@@ -10,7 +10,7 @@ export function initButtonOpenFromUrlWiring(button) {
         button = getUIElement('openUrlBtn');
     }
     if (!button) {
-        console.error("❌ Wiring: Open URL button not found.");
+        console.error("ERROR Wiring: Open URL button not found.");
         return;
     }
     console.log("🌍 Wiring: Initializing 'Open from URL' button...");

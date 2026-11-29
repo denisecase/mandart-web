@@ -10,7 +10,7 @@ export default class FileSelectOpenFromDropdown {
     constructor() {
         this.fileSelect = getUIElement('fileSelect');
         if (!this.fileSelect) {
-            console.error("❌ FileSelectOpenFromDropdown: 'fileSelect' not found in globals.");
+            console.error("ERROR FileSelectOpenFromDropdown: 'fileSelect' not found in globals.");
             return;
         }
 
@@ -71,7 +71,7 @@ export default class FileSelectOpenFromDropdown {
 export function initFileSelectOpenFromDropdown() {
     const instance = new FileSelectOpenFromDropdown();
     if (!instance.fileSelect) {
-        console.error("❌ initFileSelectOpenFromDropdown: Initialization failed.");
+        console.error("ERROR initFileSelectOpenFromDropdown: Initialization failed.");
     } else {
         console.log("initFileSelectOpenFromDropdown: Instance created.");
     }

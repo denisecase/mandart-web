@@ -1,7 +1,11 @@
 // constants.js - Application-wide constants
 
 /** Detect if running on GitHub Pages */
-export const IS_GITHUB_PAGES = window.location.hostname.includes("github.io");
+// REQ: Support both browser execution and Node.js testing.
+// WHY: Node.js does not provide the browser window object.
+export const IS_GITHUB_PAGES =
+    typeof window !== "undefined" &&
+    window.location.hostname.includes("github.io");
 
 /** Base Paths */
 export const LOCAL_BASE_PATH = "../";

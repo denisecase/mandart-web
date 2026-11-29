@@ -13,7 +13,7 @@ let isCatalogLoaded = false;
  * @returns {Array<Catalog>} The current catalog
  */
 export function getCatalogState() {
-    console.log("📂 CATALOG-STATE: Getting catalog state...");
+    console.log("CATALOG-STATE: Getting catalog state...");
     return catalog.map(item => new Catalog(item)); // Deep copy to prevent mutation
 }
 
@@ -23,18 +23,18 @@ export function getCatalogState() {
  * @returns {boolean} Success status
  */
 export function setCatalogState(newCatalog) {
-    console.log("📂 CATALOG-STATE: Setting catalog state...");
+    console.log("CATALOG-STATE: Setting catalog state...");
     if (isCatalogLoaded) {
         console.warn("⚠️ CATALOG-STATE: Catalog already loaded. Ignoring duplicate call.");
         return false;
     }
 
     if (!Array.isArray(newCatalog)) {
-        console.error("❌ CATALOG-STATE: Invalid catalog data. Expected an array.");
+        console.error("ERROR CATALOG-STATE: Invalid catalog data. Expected an array.");
         return false;
     }
 
-    console.log(`📂 CATALOG-STATE: Loaded ${newCatalog.length} items.`);
+    console.log(`CATALOG-STATE: Loaded ${newCatalog.length} items.`);
     catalog = newCatalog.map(item => new Catalog(item)); // Store a deep copy
 
     // Mark catalog as loaded

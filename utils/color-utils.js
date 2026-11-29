@@ -13,7 +13,7 @@ export function rgbToHex(r, g, b) {
     r = Math.max(0, Math.min(255, Math.round(r)));
     g = Math.max(0, Math.min(255, Math.round(g)));
     b = Math.max(0, Math.min(255, Math.round(b)));
-    
+
     // Convert to hex
     return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
 }
@@ -24,14 +24,20 @@ export function rgbToHex(r, g, b) {
  * @returns {Object} RGB components { r, g, b }
  */
 export function hexToRgb(hex) {
+    // REQ: Accept exactly six hexadecimal digits with an optional #.
+    // WHY: Prevent malformed input from producing invalid RGB components.
+    if (typeof hex !== 'string' || !/^#?[0-9a-fA-F]{6}$/.test(hex)) {
+        throw new Error('Invalid hexadecimal color');
+    }
+
     // Remove # if present
     hex = hex.replace(/^#/, '');
-    
+
     // Parse RGB values
     const r = parseInt(hex.substring(0, 2), 16);
     const g = parseInt(hex.substring(2, 4), 16);
     const b = parseInt(hex.substring(4, 6), 16);
-    
+
     return { r, g, b };
 }
 
@@ -44,7 +50,7 @@ export function createColorInterpolator(colors) {
     if (!colors || colors.length < 2) {
         throw new Error('At least two colors are required for interpolation');
     }
-    
+
     /**
      * Interpolate between colors based on a value
      * @param {number} t - Value between 0 and 1
@@ -53,28 +59,30 @@ export function createColorInterpolator(colors) {
     return function(t) {
         // Ensure t is between 0 and 1
         t = Math.max(0, Math.min(1, t));
-        
+
         // Calculate which segment to use
         const segment = t * (colors.length - 1);
         const index = Math.floor(segment);
-        
+
         // Handle edge case
+        // WHY: Return an independent RGB array rather than exposing
+        //      a mutable reference to the original palette.
         if (index >= colors.length - 1) {
-            return colors[colors.length - 1];
+            return [...colors[colors.length - 1]];
         }
-        
+
         // Get the two colors to interpolate between
         const color1 = colors[index];
         const color2 = colors[index + 1];
-        
+
         // Calculate the weight
         const weight = segment - index;
-        
+
         // Interpolate RGB values
         const r = Math.round(color1[0] + weight * (color2[0] - color1[0]));
         const g = Math.round(color1[1] + weight * (color2[1] - color1[1]));
         const b = Math.round(color1[2] + weight * (color2[2] - color1[2]));
-        
+
         return [r, g, b];
     };
 }
@@ -86,23 +94,40 @@ export function createColorInterpolator(colors) {
  * @returns {Array} Array of colors in format [r, g, b]
  */
 export function generatePalette(hues, steps = 256) {
-    if (!hues || hues.length === 0) {
-        return Array(steps).fill([0, 0, 0]);
+    // REQ: Palette size must be a nonnegative integer.
+    if (!Number.isInteger(steps) || steps < 0) {
+        throw new RangeError('Palette steps must be a nonnegative integer');
     }
-    
+
+    // WHY: An empty palette should contain independently editable colors.
+    if (!hues || hues.length === 0) {
+        return Array.from({ length: steps }, () => [0, 0, 0]);
+    }
+
     // Extract RGB values from hues
     const colors = hues.map(hue => [hue.r, hue.g, hue.b]);
-    
+
+    // WHY: A single hue produces a uniform palette.
+    if (colors.length === 1) {
+        return Array.from({ length: steps }, () => [...colors[0]]);
+    }
+
+    // WHY: A single output color uses the first palette color.
+    //      This also avoids division by zero during interpolation.
+    if (steps === 1) {
+        return [[...colors[0]]];
+    }
+
     // Create interpolator
     const interpolate = createColorInterpolator(colors);
-    
+
     // Generate palette
     const palette = [];
     for (let i = 0; i < steps; i++) {
         const t = i / (steps - 1);
         palette.push(interpolate(t));
     }
-    
+
     return palette;
 }
 
@@ -116,10 +141,10 @@ export function calculateContrastRatio(color1, color2) {
     // Calculate luminance for each color
     const l1 = calculateLuminance(color1);
     const l2 = calculateLuminance(color2);
-    
+
     // Calculate contrast ratio
     const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-    
+
     return ratio;
 }
 
@@ -136,7 +161,7 @@ function calculateLuminance(color) {
             ? value / 12.92
             : Math.pow((value + 0.055) / 1.055, 2.4);
     });
-    
+
     // Calculate luminance
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }

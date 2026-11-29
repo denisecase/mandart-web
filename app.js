@@ -33,7 +33,7 @@ export async function initApp() {
 
         // Initialize WASM
         await initWasm();
-        if (!getWasmModule()) throw new Error("❌ Failed to initialize WASM module");
+        if (!getWasmModule()) throw new Error("ERROR Failed to initialize WASM module");
         console.log("APP INIT 5 WASM initialized");
 
         // Fetch MandArt Catalog first
@@ -65,7 +65,7 @@ export async function initApp() {
         console.log("APP INIT MandArt Web application initialized successfully");
         return true;
     } catch (error) {
-        console.error("❌ APP INIT Error initializing application:", error);
+        console.error("ERROR APP INIT Error initializing application:", error);
         return false;
     }
 }

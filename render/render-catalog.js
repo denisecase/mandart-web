@@ -12,12 +12,12 @@ import { eventBus } from '../state/state-all.js';
  * - Renders dropdown and thumbnails.
  */
 export function initRenderCatalog() {
-    console.log("📂 RENDER: Initializing catalog rendering...");
+    console.log("RENDER: Initializing catalog rendering...");
 
     // Perform initial render using static catalog data.
     renderCatalogUI();
 
-    console.log("📂 RENDER: Catalog rendering initialized.");
+    console.log("RENDER: Catalog rendering initialized.");
 }
 
 /**
@@ -25,14 +25,14 @@ export function initRenderCatalog() {
  * - Updates dropdown and thumbnail grid
  */
 export function renderCatalogUI() {
-    console.log("📂 RENDER: Updating catalog UI...");
+    console.log("RENDER: Updating catalog UI...");
 
     const catalog = getCatalogState();
     const fileSelect = getUIElement('fileSelect');
     const catalogContainer = getUIElement('mandartList');
 
     if (!fileSelect || !catalogContainer) {
-        console.error("❌ RENDER: Catalog UI elements not found.");
+        console.error("ERROR RENDER: Catalog UI elements not found.");
         return;
     }
 
@@ -83,7 +83,7 @@ export function renderCatalogUI() {
 
     catalogContainer.appendChild(catalogFragment);
 
-    console.log(`📂 RENDER: Updated UI with ${catalog.length} catalog items.`);
+    console.log(`RENDER: Updated UI with ${catalog.length} catalog items.`);
 }
 
 /**

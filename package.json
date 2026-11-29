@@ -5,5 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test"
+  },
+  "dependencies": {
+    "@denisecase/mandart-wasm": "0.2.0"
   }
 }

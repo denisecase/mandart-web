@@ -10,7 +10,7 @@ export function initButtonSaveFileMandartWiring(button) {
         button = getUIElement('saveMandartBtn');
     }
     if (!button) {
-        console.error("❌ Wiring: Save MandArt button not found.");
+        console.error("ERROR Wiring: Save MandArt button not found.");
         return;
     }
     console.log("💾 Wiring: Initializing 'Save Mandart File' button...");

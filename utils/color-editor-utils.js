@@ -9,7 +9,7 @@ export function rgbToHex(r, g, b) {
       const hex = Math.max(0, Math.min(255, Math.round(n))).toString(16);
       return hex.length === 1 ? '0' + hex : hex;
     };
-    
+
     return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
   }
 
@@ -19,7 +19,7 @@ export function rgbToHex(r, g, b) {
  */
 export function hexToRgb(hex) {
     if (typeof hex !== "string") {
-        throw new Error("❌ hexToRgb() expects a string input.");
+        throw new Error("ERROR hexToRgb() expects a string input.");
     }
 
     hex = hex.trim().toUpperCase();
@@ -30,7 +30,7 @@ export function hexToRgb(hex) {
     }
 
     if (!/^#([0-9A-F]{6})$/.test(hex)) {
-        throw new Error(`❌ Invalid hex color format: ${hex}`);
+        throw new Error(`ERROR Invalid hex color format: ${hex}`);
     }
 
     let bigint = parseInt(hex.substring(1), 16);

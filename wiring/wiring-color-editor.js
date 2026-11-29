@@ -12,7 +12,7 @@ import { updateColorState, getColorState } from "../state/state-color-inputs.js"
 function handleColorInput() {
   const colorPicker = getUIElement("mandColorPicker");
   if (!colorPicker) {
-    console.error("❌ Wiring: 'mandColorPicker' not found.");
+    console.error("ERROR Wiring: 'mandColorPicker' not found.");
     return;
   }
   const newColor = colorPicker.value;

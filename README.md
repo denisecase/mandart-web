@@ -96,3 +96,28 @@ The computational engine is maintained separately in
 
 - [MandArt Rust Engine](https://github.com/denisecase/mandart-engine-rust)
 - [MandArt Discoveries](https://github.com/denisecase/MandArt-Discoveries)
+
+## Annotations
+
+[.annotations/annotations.md](https://github.com/denisecase/mandart-web/blob/main/.annotations/annotations.md)
+
+## Application
+
+- [Application](https://denisecase.github.io/mandart-web/)
+
+## Changelog
+
+[CHANGELOG.md](https://github.com/denisecase/mandart-web/blob/main/CHANGELOG.md)
+
+## Citation
+
+[CITATION.cff](https://github.com/denisecase/mandart-web/blob/main/CITATION.cff)
+
+## License
+
+[Apache 2.0](https://github.com/denisecase/mandart-web/blob/main/LICENSE)
+
+## Releases
+
+- [GitHub Releases](https://github.com/denisecase/mandart-web/releases)
+- [npm](https://pypi.org)

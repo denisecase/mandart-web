@@ -1,0 +1,69 @@
+# ============================================================
+# CITATION.cff (How to cite this project)
+# ============================================================
+# REQ: Professional open projects SHOULD include this file.
+# USAGE: See https://citation-file-format.github.io/ for details.
+# check with:
+# uvx cffconvert --validate
+
+cff-version: "1.2.0"
+message: "If you use this project, please cite it using the information in CITATION.cff."
+type: software
+
+title: "MandArt Web"
+version: "0.2.0"
+date-released: "2026-11-28"
+
+authors:
+  - family-names: Case
+    given-names: Denise M.
+    orcid: "https://orcid.org/0000-0001-6165-7389"
+    affiliation: "Northwest Missouri State University, USA"
+  - family-names: Johnson
+    given-names: Bruce H.
+    affiliation: "Applied Physics Engineering"
+
+repository-code: "https://github.com/denisecase/mandart-web"
+url: "https://github.com/denisecase/mandart-web"
+license: Apache-2.0
+
+abstract: |
+  MandArt Web is an open-source web application for interactive
+  fractal art creation, exploration, and recoloring.
+
+  The project continues the development of the original MandArt
+  artistic and computational system developed by Bruce H. Johnson,
+  with implementation contributions from Denise M. Case.
+
+  The application uses the independently maintained MandArt
+  Engine Rust through WebAssembly, separating the artistic
+  interface from the underlying mathematical computation.
+
+  Users can explore existing fractal discoveries, preserve
+  mathematical geometry while experimenting with artistic
+  color mappings, and optionally explore new mathematical
+  structures.
+
+  The application supports interactive color palettes,
+  configurable color spacing, reusable picture definitions,
+  and image export using native web technologies.
+
+  The project emphasizes accessible creative computing,
+  preservation of mathematical discoveries, reproducible
+  artistic exploration, and local-first operation.
+
+keywords:
+  - mandart
+  - fractal-art
+  - mandelbrot
+  - fractals
+  - mathematical-art
+  - generative-art
+  - creative-computing
+  - interactive-visualization
+  - javascript
+  - webassembly
+  - html
+  - css
+  - local-first
+  - open-source

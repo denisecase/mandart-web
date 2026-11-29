@@ -19,7 +19,7 @@ export default class ModalUrlPrompt {
     this.titlebar = this.element?.querySelector('.url-modal-titlebar');
 
     if (!this.element || !this.urlInput || !this.loadButton || !this.cancelButton) {
-      console.error("❌ ModalUrlPrompt: Missing UI elements.");
+      console.error("ERROR ModalUrlPrompt: Missing UI elements.");
       return;
     }
 

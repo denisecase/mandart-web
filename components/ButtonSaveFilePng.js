@@ -8,7 +8,7 @@ export default class ButtonSaveFilePng {
     constructor() {
         this.button = getUIElement('savePngBtn');
         if (!this.button) {
-            console.error("❌ ButtonSaveFilePng: 'savePngBtn' not found in globals.");
+            console.error("ERROR ButtonSaveFilePng: 'savePngBtn' not found in globals.");
             return;
         }
         initButtonSaveFilePngWiring(this.button);

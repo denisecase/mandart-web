@@ -44,7 +44,7 @@ export async function saveMandArtFile(customFilename) {
         console.log(`FILE: Saved MandArt file: ${filename}.mandart`);
         return true;
     } catch (error) {
-        console.error("❌ FILE: Error saving MandArt file:", error);
+        console.error("ERROR FILE: Error saving MandArt file:", error);
         return false;
     }
 }

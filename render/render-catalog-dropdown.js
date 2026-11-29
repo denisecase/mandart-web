@@ -4,7 +4,7 @@ import { getUIElement } from '../globals.js';
 import { setCatalogSelection } from '../state/state-dropdown-file-select.js';
 
 export function initRenderCatalogDropdown() {
-    console.log("📂 Render: Initializing catalog dropdown rendering...");
+    console.log("Render: Initializing catalog dropdown rendering...");
 
     // Subscribe to all state changes
     subscribeToStateChanges(renderCatalogDropdown);
@@ -16,7 +16,7 @@ export function initRenderCatalogDropdown() {
 }
 
 function renderCatalogDropdown() {
-    console.log("📂 Render: Updating dropdown...");
+    console.log("Render: Updating dropdown...");
 
     const fileSelect = getUIElement('fileSelect');
     if (!fileSelect) {
@@ -51,7 +51,7 @@ function renderCatalogDropdown() {
     if (fileState && fileState.currentFilename) {
         // Extract stem (remove extension if present)
         currentFileStem = fileState.currentFilename.split('.')[0];
-        console.log(`📂 Render: Current file stem: ${currentFileStem}`);
+        console.log(`Render: Current file stem: ${currentFileStem}`);
     }
 
     // If we have a file from local machine (not in catalog)
@@ -62,7 +62,7 @@ function renderCatalogDropdown() {
         customOption.selected = true;
         fileSelect.appendChild(customOption);
         selectionMade = true;
-        console.log(`📂 Render: Selected local file: ${fileState.currentFilename}`);
+        console.log(`Render: Selected local file: ${fileState.currentFilename}`);
     }
 
     // Add catalog items
@@ -78,13 +78,13 @@ function renderCatalogDropdown() {
         if (selectedFile === item.mandart_url) {
             option.selected = true;
             selectionMade = true;
-            console.log(`📂 Render: Selected catalog item by URL: ${item.name}`);
+            console.log(`Render: Selected catalog item by URL: ${item.name}`);
         } else if (currentFileStem && itemStem === currentFileStem) {
             option.selected = true;
             selectionMade = true;
             // Update the catalog selection state to reflect this selection
             setCatalogSelection(itemStem);
-            console.log(`📂 Render: Selected catalog item by stem match: ${item.name}`);
+            console.log(`Render: Selected catalog item by stem match: ${item.name}`);
         }
 
         fileSelect.appendChild(option);
@@ -93,8 +93,8 @@ function renderCatalogDropdown() {
     // If no selection was made, select the placeholder
     if (!selectionMade) {
         placeholderOption.selected = true;
-        console.log(`📂 Render: No matching catalog item found for ${currentFileStem}, showing placeholder`);
+        console.log(`Render: No matching catalog item found for ${currentFileStem}, showing placeholder`);
     }
 
-    console.log(`📂 Render: Dropdown updated with ${catalog.length} items, selection made: ${selectionMade}`);
+    console.log(`Render: Dropdown updated with ${catalog.length} items, selection made: ${selectionMade}`);
 }
