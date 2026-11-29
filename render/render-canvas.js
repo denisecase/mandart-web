@@ -15,13 +15,11 @@
 // - Leave automatic rendering subscriptions to the wiring module.
 
 import { getImageFromWorker } from "../services/render-worker-client.js";
-
 import { getShapeState } from "../state/state-shape-inputs.js";
-
 import { getColorState } from "../state/state-color-inputs.js";
-
 import { initCanvas } from "../components/Canvas.js";
 import { getUIElement } from "../globals.js";
+import { renderArtworkStatus } from "./render-artwork-status.js";
 
 let canvasInstance = null;
 
@@ -164,6 +162,10 @@ export async function renderCanvas({
       return false;
     }
 
+    // WHY: Image generation can take several seconds.
+    //      Keep users informed while the worker computes.
+    renderArtworkStatus(true);
+
     // Fetch image data before rendering.
     const imageData = await generateImage(shapeInputs, colorInputs);
 
@@ -218,5 +220,11 @@ export async function renderCanvas({
     console.error("ERROR renderCanvas: Error rendering image.", error);
 
     return false;
+  } finally {
+    // REQ: An outdated rendering request MUST NOT hide
+    //      the progress indicator for a newer request.
+    if (requestId === latestRenderRequest) {
+      renderArtworkStatus(false);
+    }
   }
 }

@@ -16,7 +16,6 @@
  */
 
 @media screen {
-
   /* ==========================================================
      DISCOVERY GALLERY
      ========================================================== */
@@ -84,8 +83,7 @@
   #mandartList {
     display: grid;
 
-    grid-template-columns:
-      repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
 
     align-items: start;
     gap: var(--ui-space-lg);
@@ -161,16 +159,12 @@
      ========================================================== */
 
   @media (max-width: 900px) {
-
     #mandartList {
-      grid-template-columns:
-        repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
     }
-
   }
 
   @media (max-width: 600px) {
-
     #catalogModal {
       width: calc(100vw - 16px);
       padding: var(--ui-space-md);
@@ -188,7 +182,43 @@
     .mandart-item span {
       font-size: 0.75rem;
     }
+  }
+}
 
+/* ============================================================
+   DISCOVERY GALLERY TOOLBAR
+   ============================================================ */
+
+@media screen {
+  .gallery-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: var(--ui-space-md);
+    margin-bottom: var(--ui-space-xl);
   }
 
+  .gallery-toolbar p {
+    margin: 0;
+    color: var(--ui-text-secondary);
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+
+  #gallerySurpriseBtn {
+    min-height: var(--ui-target-size);
+    padding: var(--ui-space-sm) var(--ui-space-xl);
+
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+
+    border-radius: var(--ui-radius-sm);
+    font-weight: 600;
+  }
+
+  #gallerySurpriseBtn:hover {
+    background: var(--ui-accent-hover);
+  }
 }

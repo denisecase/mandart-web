@@ -14,7 +14,7 @@ const handleFileJsonFetched = (jsonString) => {
         return;
     }
     lastJsonString = jsonString;
-    console.log("🔄 Wiring Background Load: Stored JSON string for processing.");
+    console.log("Wiring Background Load: Stored JSON string for processing.");
 };
 
 // When "file-clean" is emitted, trigger loading.
@@ -40,7 +40,7 @@ const handleFileClean = async () => {
         console.error("ERROR Wiring Background Load: Error processing MandArt JSON.", error);
     }
 
-    setTimeout(() => { isProcessing = false; }, 500); // 🔄 Reset after 500ms
+    setTimeout(() => { isProcessing = false; }, 500); // Reset after 500ms
 };
 
 /**
@@ -48,7 +48,7 @@ const handleFileClean = async () => {
  * @returns {Function} Cleanup function to unsubscribe from events.
  */
 export function initBackgroundLoadWiring() {
-    console.log("🔄 Wiring Background Load: Initializing event listeners...");
+    console.log("Wiring Background Load: Initializing event listeners...");
 
     eventBus.subscribe("file-json-fetched", handleFileJsonFetched);
     eventBus.subscribe("file-clean", handleFileClean);
@@ -56,7 +56,7 @@ export function initBackgroundLoadWiring() {
     return () => {
         eventBus.unsubscribe("file-json-fetched", handleFileJsonFetched);
         eventBus.unsubscribe("file-clean", handleFileClean);
-        console.log("🔄 Wiring Background Load: Event listeners cleaned up.");
+        console.log("Wiring Background Load: Event listeners cleaned up.");
     };
 }
 

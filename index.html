@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./styles/layout.css">
   <link rel="stylesheet" href="./styles/studio.css">
   <link rel="stylesheet" href="./styles/gallery.css">
+  <link rel="stylesheet" href="./styles/workspaces.css">
 
   <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" as="style"
     onload="this.onload=null;this.rel='stylesheet'">
@@ -28,10 +29,37 @@
 <body>
   <header>
     <h1 id="appTitle">MandArt</h1>
-    <div id="controlsContainer">
-      <button id="openCatalogBtn" class="header-btn" title="Open from Mandart Catalog">
-        <i class="fas fa-folder-open"></i> Discover
+
+    <!--
+  WHAT: Primary creative workspace navigation.
+  WHY: Separate artistic interpretation from mathematical
+       exploration and personal artwork management.
+  REQ: Preserve the shared artwork canvas.
+-->
+    <nav id="workspaceNav" aria-label="Creative workspaces">
+
+      <button type="button" id="openCatalogBtn" aria-controls="catalogModal" title="Open the MandArt discovery gallery">
+        Gallery
       </button>
+
+      <button type="button" id="workspaceColor" aria-pressed="true" aria-controls="colorEditor"
+        title="Color the current artwork">
+        Color
+      </button>
+
+      <button type="button" id="workspaceExplore" aria-pressed="false" aria-controls="exploreEditor"
+        title="Explore mathematical structures">
+        Explore
+      </button>
+
+      <button type="button" id="workspaceCollection" aria-pressed="false" aria-controls="collectionEditor"
+        title="Manage your personal artwork collection">
+        Collection
+      </button>
+
+    </nav>
+
+    <div id="controlsContainer">
       <button id="openUrlBtn" class="header-btn" title="Open from a web address (url)">
         <i class="fas fa-folder-open"></i> Open URL
       </button>
@@ -64,7 +92,20 @@
             REQ: Preserve intrinsic computational dimensions.
         -->
     <section id="canvasSection">
-      <h2>Your artwork</h2>
+      <div class="artwork-heading">
+        <h2>Your artwork</h2>
+
+        <!--
+    WHAT: Accessible artwork rendering status.
+    WHY: Provide feedback during background computation.
+    REQ: Keep the current artwork visible.
+  -->
+        <div id="artworkStatus" role="status" aria-atomic="true"></div>
+      </div>
+
+      <div id="artworkProgress" aria-hidden="true" hidden>
+        <span></span>
+      </div>
       <div id="canvasContainer">
         <canvas id="canvas" width="1100" height="1000">
         </canvas>
@@ -127,7 +168,49 @@
 
     </aside>
 
+    <!--
+  WHAT: Optional mathematical exploration workspace.
+  WHY: Keep mathematical computation controls separate
+       from the default artistic coloring experience.
+-->
+    <aside id="exploreEditor" class="workspace-panel" hidden>
+      <h2>Explore</h2>
 
+      <p class="workspace-description">
+        Discover new mathematical structures.
+        Changing the site requires recalculating the artwork.
+      </p>
+
+      <fieldset>
+        <legend>Site definition</legend>
+
+        <p>Mathematical site controls will be available here.</p>
+      </fieldset>
+    </aside>
+
+    <!--
+  WHAT: Personal artwork collection workspace.
+  WHY: Preserve artistic interpretations independently
+       of their original mathematical discoveries.
+-->
+    <aside id="collectionEditor" class="workspace-panel" hidden>
+      <h2>Collection</h2>
+
+      <p class="workspace-description">
+        Make each discovery your own.
+      </p>
+
+      <fieldset>
+        <legend>Your creations</legend>
+
+        <p>Personal artwork storage will be available here.</p>
+
+        <p>
+          For now, use Save MandArt to preserve your current
+          creation or Export PNG to save its image.
+        </p>
+      </fieldset>
+    </aside>
 
 
 
@@ -137,6 +220,15 @@
         <button type="button" id="catalogCloseBtn" class="modal-close-btn"
           aria-label="Close discovery gallery">&times;</button>
         <h2>Discover MandArt</h2>
+
+        <div class="gallery-toolbar">
+          <p>Choose a mathematical discovery to make your own.</p>
+
+          <button type="button" id="gallerySurpriseBtn">
+            Surprise me
+          </button>
+        </div>
+
         <div id="mandartList" class="grid-container"></div>
       </div>
     </aside>

@@ -19,6 +19,15 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Links to MandArt Discoveries, documentation, and the native macOS
   application.
 - Device safe-area styling for future installed PWA experiences.
+- Creative workspace navigation for Gallery, Color,
+  Explore, and Collection.
+- Dedicated mathematical exploration and collection
+  workspace foundations.
+- Random artwork discovery through Gallery Surprise me.
+- Accessible animated artwork computation indicator.
+- Reduced-motion support for artwork loading feedback.
+- Preserve the current artwork and palette during background
+  image computation.
 
 ### Changed
 
@@ -33,6 +42,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Defer loading and decoding of offscreen discovery thumbnails.
 - Improve accessible names for artistic controls.
 - Provide keyboard-accessible discovery gallery dismissal.
+- Preserve the shared artwork canvas when switching
+  editing workspaces.
+- Improve gallery artwork selection accessibility
+  using native interactive controls.
 
 ### Fixed
 

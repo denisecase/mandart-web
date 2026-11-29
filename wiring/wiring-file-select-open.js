@@ -118,7 +118,7 @@ function syncDropdownSelection(fileSelect, selectedItemName) {
  * @param {HTMLElement} fileSelect - The dropdown element.
  */
 function resetDropdown(fileSelect) {
-    console.log("🔄 Wiring: Resetting file selection dropdown.");
+    console.log("Wiring: Resetting file selection dropdown.");
     // Reset to the default option.
     fileSelect.selectedIndex = 0;
 }

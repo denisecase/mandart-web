@@ -109,13 +109,13 @@ export class ColorEditorRow {
       e.dataTransfer.effectAllowed = "move";
       row.classList.add("dragging");
       row.setAttribute("aria-grabbed", "true");
-      console.log(`🔄 Started dragging color #${this.index + 1}`);
+      console.log(`Started dragging color #${this.index + 1}`);
     });
 
     row.addEventListener("dragend", () => {
       row.classList.remove("dragging");
       row.setAttribute("aria-grabbed", "false");
-      console.log("🔄 Drag ended");
+      console.log("Drag ended");
     });
 
     row.addEventListener("dragover", (e) => {
@@ -130,7 +130,7 @@ export class ColorEditorRow {
         let toIndex = this.index;
 
         if (fromIndex !== toIndex) {
-          console.log(`🔄 Moving color from ${fromIndex} to ${toIndex}`);
+          console.log(`Moving color from ${fromIndex} to ${toIndex}`);
           eventBus.emit("color-reordered", { fromIndex, toIndex });
           eventBus.emit("color-state-changed");
 

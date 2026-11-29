@@ -45,7 +45,7 @@ const globals = {
  * Initialize UI elements when DOM is loaded.
  */
 export function initGlobals() {
-    console.log("🔄 Initializing global UI references");
+    console.log("Initializing global UI references");
 
     return new Promise((resolve) => {
 

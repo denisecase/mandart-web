@@ -1,0 +1,171 @@
+/* ============================================================
+   styles/workspaces.css
+   ============================================================ */
+
+/*
+ * WHAT: Creative workspace navigation and editor panels.
+ * WHY: Separate discovery, artistic interpretation,
+ *      mathematical exploration, and collection management.
+ *
+ * REQ: Preserve existing MandArt design tokens.
+ * REQ: Preserve one shared artwork canvas.
+ * REQ: Support mouse, keyboard, and touch interaction.
+ * REQ: Hidden workspace panels MUST NOT occupy layout space.
+ * REQ: Artwork MUST remain visually dominant.
+ */
+
+@media screen {
+
+  /* ==========================================================
+     WORKSPACE NAVIGATION
+     ========================================================== */
+
+  #workspaceNav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+
+    gap: var(--ui-space-xs);
+    padding: var(--ui-space-xs);
+
+    background: var(--ui-background);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-md);
+  }
+
+  #workspaceNav button {
+    min-height: var(--ui-target-size);
+    padding: var(--ui-space-sm) var(--ui-space-lg);
+
+    background: transparent;
+    color: var(--ui-text-secondary);
+
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-sm);
+
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  #workspaceNav button:hover {
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+  }
+
+  #workspaceNav button[aria-pressed="true"] {
+    background: var(--ui-surface-raised);
+    color: var(--ui-accent);
+    border-color: var(--ui-border);
+  }
+
+  /* ==========================================================
+     SHARED WORKSPACE PANELS
+     ========================================================== */
+
+  .workspace-panel {
+    grid-column: 2;
+    grid-row: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: var(--ui-space-lg);
+    min-width: 0;
+    padding: var(--ui-space-lg);
+
+    background: var(--ui-surface);
+    color: var(--ui-text);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-md);
+  }
+
+  /*
+   * WHY: Existing editor styles explicitly set display:flex.
+   *      The hidden attribute must take precedence.
+   */
+
+  #colorEditor[hidden],
+  .workspace-panel[hidden] {
+    display: none !important;
+  }
+
+  .workspace-panel h2 {
+    margin: 0;
+
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .workspace-description {
+    margin: 0;
+
+    color: var(--ui-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  .workspace-panel fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: var(--ui-space-md);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  .workspace-panel legend {
+    padding-inline: var(--ui-space-sm);
+    color: var(--ui-text-secondary);
+  }
+
+  .workspace-panel fieldset p {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--ui-text-secondary);
+  }
+
+  /* ==========================================================
+     RESPONSIVE WORKSPACES
+     ========================================================== */
+
+  @media (max-width: 900px) {
+
+    .workspace-panel {
+      grid-column: 1;
+      grid-row: 2;
+      width: 100%;
+    }
+
+  }
+
+  @media (max-width: 600px) {
+
+    #workspaceNav {
+      width: 100%;
+
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    #workspaceNav button {
+      min-width: 0;
+      padding-inline: var(--ui-space-xs);
+      font-size: 0.8125rem;
+    }
+
+  }
+
+}
+
+@media print {
+
+  #workspaceNav,
+  .workspace-panel {
+    display: none !important;
+  }
+
+}

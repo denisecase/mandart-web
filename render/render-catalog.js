@@ -37,7 +37,7 @@ export function renderCatalogUI() {
     return;
   }
 
-  // 🔄 Update file dropdown
+  // Update file dropdown
   fileSelect.innerHTML = ""; // Clear previous options
 
   // Populate dropdown with catalog items
@@ -76,13 +76,17 @@ export function renderCatalogUI() {
   // Disable dropdown if empty
   fileSelect.disabled = catalog.length === 0;
 
-  // 🔄 Update catalog thumbnails
+  // Update catalog thumbnails
   catalogContainer.innerHTML = ""; // Clear previous items
   const catalogFragment = document.createDocumentFragment();
 
   catalog.forEach((item) => {
-    const div = document.createElement("div");
+    // WHY: Artwork cards are interactive controls.
+    //      Native buttons support keyboard and touch activation.
+    const div = document.createElement("button");
+    div.type = "button";
     div.className = "mandart-item";
+    div.setAttribute("aria-label", `Open artwork: ${item.name}`);
     div.dataset.url = item.mandart_url;
     div.dataset.name = item.name;
 

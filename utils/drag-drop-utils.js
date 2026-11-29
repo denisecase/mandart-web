@@ -18,7 +18,7 @@ export function setupDragEvents(row, index) {
     row.addEventListener('dragend', () => {
         row.classList.remove('dragging');
         row.setAttribute('aria-grabbed', 'false');
-        console.log('🔄 Drag ended');
+        console.log('Drag ended');
 
     });
 

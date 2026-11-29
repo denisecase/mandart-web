@@ -1,11 +1,15 @@
 // wiring/wiring-modal-catalog.js
 // Handles event wiring for the catalog modal.
 
-import { getUIElement } from '../globals.js';
-import { eventBus } from '../state/state-all.js';
-import { fetchCatalog } from '../services/catalog-fetcher.js';
-import { getMandartJsonStringFromUrl } from '../services/get-mandart-json-string-from-url.js';
-import { renderCatalogUI, renderCatalogLoading, renderCatalogError } from '../render/render-catalog.js';
+import { getUIElement } from "../globals.js";
+import { eventBus } from "../state/state-all.js";
+import { fetchCatalog } from "../services/catalog-fetcher.js";
+import { getMandartJsonStringFromUrl } from "../services/get-mandart-json-string-from-url.js";
+import {
+  renderCatalogUI,
+  renderCatalogLoading,
+  renderCatalogError,
+} from "../render/render-catalog.js";
 
 /**
  * Load artwork selected through the discovery catalog.
@@ -17,11 +21,11 @@ import { renderCatalogUI, renderCatalogLoading, renderCatalogError } from '../re
  * @returns {Promise<string|null>} Loaded MandArt definition.
  */
 async function loadCatalogArtwork(url) {
-    if (!url) {
-        return null;
-    }
+  if (!url) {
+    return null;
+  }
 
-    return await getMandartJsonStringFromUrl(url);
+  return await getMandartJsonStringFromUrl(url);
 }
 
 /**
@@ -30,9 +34,9 @@ async function loadCatalogArtwork(url) {
 export function initModalCatalogWiring() {
   console.log("🔗 Wiring: Initializing catalog modal events...");
 
-  const catalogModal = getUIElement('catalogModal');
-  const catalogCloseBtn = getUIElement('catalogCloseBtn');
-  const mandartList = getUIElement('mandartList');
+  const catalogModal = getUIElement("catalogModal");
+  const catalogCloseBtn = getUIElement("catalogCloseBtn");
+  const mandartList = getUIElement("mandartList");
 
   if (!catalogModal || !catalogCloseBtn || !mandartList) {
     console.warn("⚠️ Wiring: Missing elements for catalog modal.");
@@ -40,11 +44,11 @@ export function initModalCatalogWiring() {
   }
 
   // Listen for 'request-catalog' event
-  eventBus.subscribe('request-catalog', async () => {
+  eventBus.subscribe("request-catalog", async () => {
     console.log("Catalog Modal: Received request-catalog event");
 
     // Show the modal
-    catalogModal.style.display = 'block';
+    catalogModal.style.display = "block";
 
     // Fetch and render catalog entries
     try {
@@ -56,31 +60,50 @@ export function initModalCatalogWiring() {
 
       // Let the render function handle updating the UI
       renderCatalogUI();
-
     } catch (error) {
-      console.error('ERROR Catalog Modal: Error loading catalog:', error);
-      renderCatalogError('Error loading catalog.');
+      console.error("ERROR Catalog Modal: Error loading catalog:", error);
+      renderCatalogError("Error loading catalog.");
     }
   });
 
+  // WHY: Discover a random artwork without changing its
+  //      original mathematical or artistic definition.
+
+  const surpriseButton = document.getElementById("gallerySurpriseBtn");
+
+  if (surpriseButton) {
+    surpriseButton.addEventListener("click", () => {
+      const items = mandartList.querySelectorAll(".mandart-item[data-url]");
+
+      if (items.length === 0) {
+        return;
+      }
+
+      const index = Math.floor(Math.random() * items.length);
+
+      // REQ: Reuse the existing artwork selection handler.
+      items[index].click();
+    });
+  }
+
   // Close button event
-  catalogCloseBtn.addEventListener('click', () => {
+  catalogCloseBtn.addEventListener("click", () => {
     console.log("Catalog Modal: Close button clicked");
-    catalogModal.style.display = 'none';
+    catalogModal.style.display = "none";
   });
 
   // Click outside to close
-  catalogModal.addEventListener('click', (event) => {
+  catalogModal.addEventListener("click", (event) => {
     if (event.target === catalogModal) {
-      catalogModal.style.display = 'none';
+      catalogModal.style.display = "none";
     }
   });
 
-  mandartList.addEventListener('click', async (event) => {
+  mandartList.addEventListener("click", async (event) => {
     let target = event.target;
 
     // Find the mandart-item element if we clicked on a child
-    while (target && !target.classList.contains('mandart-item')) {
+    while (target && !target.classList.contains("mandart-item")) {
       if (target === mandartList) return; // Clicked outside an item
       target = target.parentElement;
     }
@@ -92,7 +115,7 @@ export function initModalCatalogWiring() {
       return;
     }
     console.log(`Catalog Modal: Selected item: ${name}`);
-    catalogModal.style.display = 'none';
+    catalogModal.style.display = "none";
     const jsonString = await loadCatalogArtwork(url);
 
     if (!jsonString) {
@@ -101,11 +124,9 @@ export function initModalCatalogWiring() {
     }
   });
 
-
-
-  const fileSelect = getUIElement('fileSelect');
+  const fileSelect = getUIElement("fileSelect");
   if (fileSelect) {
-    fileSelect.addEventListener('change', async (event) => {
+    fileSelect.addEventListener("change", async (event) => {
       const selectedValue = fileSelect.value;
       console.log(`Dropdown: Selection changed: ${selectedValue}`);
       if (!selectedValue) {
@@ -115,12 +136,12 @@ export function initModalCatalogWiring() {
       // Load the selected file from its URL
       const jsonString = await loadCatalogArtwork(selectedValue);
       if (!jsonString) {
-        console.error("ERROR Dropdown: Failed to load file from dropdown selection.");
+        console.error(
+          "ERROR Dropdown: Failed to load file from dropdown selection.",
+        );
       }
     });
   }
 
-
   console.log("Catalog Modal: Wiring initialized");
 }
-

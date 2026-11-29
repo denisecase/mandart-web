@@ -14,7 +14,7 @@ export async function getInputsFromPicdefString(jsonString) {
     // Ensure WASM is loaded
     let wasmModule = getWasmModule();
     if (!wasmModule) {
-        console.log("🔄 WASM module not initialized, initializing...");
+        console.log("WASM module not initialized, initializing...");
         wasmModule = await initWasmService();
     }
 
