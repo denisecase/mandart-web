@@ -58,7 +58,23 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Apply color spacing parameters as one artistic transaction.
 - 31 additional tests for HSV conversion, artistic adjustments,
   color spacing, numerical preservation, and history integration.
-
+- Preserve Bruce H. Johnson's original MandArt Map
+  as a local application resource.
+- Reusable mathematical region definitions covering
+  all 1920 mapped regions.
+- Mathematical coordinate-to-region transformations.
+- Region boundary and center calculations.
+- Reversible transformations between mathematical
+  coordinates and original map image coordinates.
+- Region overlay rectangle calculations.
+- Responsive client-to-image coordinate transformations
+  for mouse and touch navigation.
+- Explicit mathematical map boundary ownership policies.
+- 44 additional tests for mathematical regions,
+  map coordinates, and responsive transformations.
+- Exhaustive round-trip verification of all 1920
+  mathematical region centers and image overlays.
+  
 ### Changed
 
 - Establish a neutral grayscale interface with lime-green interactive
