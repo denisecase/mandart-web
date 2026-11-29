@@ -28,6 +28,8 @@ import {
 
 import { getFileState } from "../state/state-file.js";
 import { getPaletteLocks } from "../state/state-palette-locks.js";
+import { CURATED_PALETTES } from "../data/curated-palettes.js";
+import { hexToRgb } from "../utils/color-utils.js";
 
 /**
  * Retrieve the original artistic inputs for the current artwork.
@@ -106,4 +108,99 @@ export function restoreOriginalColors() {
   //      replace mathematical inputs and file state.
 
   return updateColorState(original);
+}
+
+/**
+ * Sample an ordered RGB palette at a normalized position.
+ *
+ * WHY: Adapt curated palettes to the current artwork's
+ *      palette size without adding or deleting colors.
+ *
+ * REQ: Preserve exact palette endpoints.
+ * REQ: Interpolate between adjacent color stops.
+ * REQ: Return integer RGB components.
+ *
+ * @param {string[]} colors - Ordered hexadecimal color stops.
+ * @param {number} position - Normalized position in [0, 1].
+ * @returns {number[]} Sampled RGB components.
+ */
+export function sampleCuratedPalette(colors, position) {
+    const scaled = position * (colors.length - 1);
+
+    const leftIndex = Math.floor(scaled);
+
+    const rightIndex = Math.min(
+        leftIndex + 1,
+        colors.length - 1,
+    );
+
+    const fraction = scaled - leftIndex;
+
+    const left = hexToRgb(colors[leftIndex]);
+    const right = hexToRgb(colors[rightIndex]);
+
+    return ["r", "g", "b"].map((channel) =>
+        Math.round(
+            left[channel] +
+            fraction * (right[channel] - left[channel]),
+        ),
+    );
+}
+
+/**
+ * Apply a curated exterior palette to the current artwork.
+ *
+ * REQ: Preserve mathematical geometry.
+ * REQ: Preserve palette size and ordering.
+ * REQ: Preserve locked palette entries exactly.
+ * REQ: Preserve Mand interior color and color spacing.
+ * REQ: Commit the entire palette as one artistic edit.
+ *
+ * @param {string} paletteId - Stable curated palette identifier.
+ * @returns {boolean} Success status.
+ */
+export function applyCuratedPalette(paletteId) {
+    const palette = CURATED_PALETTES.find(
+        (item) => item.id === paletteId,
+    );
+
+    if (!palette) {
+        return false;
+    }
+
+    const color = getColorState();
+
+    const count = color.hues.length;
+
+    if (count === 0) {
+        return false;
+    }
+
+    const locks = getPaletteLocks();
+
+    const hues = color.hues.map((hue, index) => {
+        if (locks[index]) {
+            return [...hue];
+        }
+
+        // WHY: A single-color artwork receives the
+        //      middle color of the curated palette.
+
+        const position = count === 1
+            ? 0.5
+            : index / (count - 1);
+
+        return [
+            hue[0],
+            ...sampleCuratedPalette(
+                palette.colors,
+                position,
+            ),
+        ];
+    });
+
+    // REQ: One validated state update creates at most
+    //      one history entry and one rendering request.
+
+    return updateColorState({ hues });
 }

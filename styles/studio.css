@@ -752,3 +752,110 @@
     background: var(--ui-border);
   }
 }
+/* ============================================================
+   CURATED ARTISTIC PALETTES
+   ============================================================ */
+
+/*
+ * WHAT: Accessible curated palette previews.
+ * WHY: Encourage artistic experimentation while keeping
+ *      the artwork and active palette visible.
+ *
+ * REQ: Preserve actual palette preview colors.
+ * REQ: Preserve neutral interface surfaces.
+ * REQ: Use the existing lime-green interaction accent.
+ * REQ: Bound the gallery height to avoid displacing the
+ *      primary artistic controls.
+ */
+
+@media screen {
+  #curatedPaletteSection {
+    min-width: 0;
+    padding: var(--ui-space-md);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  #curatedPaletteSection summary {
+    min-height: var(--ui-target-size);
+    padding-block: var(--ui-space-sm);
+
+    cursor: pointer;
+    color: var(--ui-text);
+
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  #curatedPaletteSection summary:hover {
+    color: var(--ui-accent);
+  }
+
+  #curatedPaletteSection summary:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 3px;
+  }
+
+  #curatedPaletteList {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--ui-space-xs);
+
+    max-height: min(280px, 35vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .curated-palette-btn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+
+    gap: var(--ui-space-sm);
+
+    width: 100%;
+    min-height: var(--ui-target-size);
+    padding: var(--ui-space-sm);
+
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+
+    text-align: left;
+  }
+
+  .curated-palette-btn:not(:disabled):hover {
+    border-color: var(--ui-accent);
+  }
+
+  .curated-palette-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .curated-palette-name {
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .curated-palette-swatches {
+    display: flex;
+
+    height: 28px;
+    min-width: 0;
+
+    overflow: hidden;
+
+    border: 1px solid var(--ui-border-strong);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  .curated-palette-swatch {
+    flex: 1;
+    min-width: 0;
+  }
+}

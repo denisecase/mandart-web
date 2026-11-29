@@ -44,7 +44,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Reset artistic history and locks when loading new artwork.
 - Accessible palette lock and history controls.
 - 22 additional tests for palette locks and artistic history.
-  
+
 ### Changed
 
 - Establish a neutral grayscale interface with lime-green interactive
@@ -62,7 +62,15 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   editing workspaces.
 - Improve gallery artwork selection accessibility
   using native interactive controls.
-
+- 16 curated artistic palettes with visual color previews.
+- Accessible collapsible curated palette collection.
+- Adapt curated palettes to existing artwork palette sizes.
+- Preserve locked colors, Mand color, color spacing,
+  and mathematical geometry during palette application.
+- Integrate curated palettes with artistic Undo and Redo.
+- 28 additional tests for curated palette definitions,
+  interpolation, application, and history integration.
+  
 ### Fixed
 
 - Synchronize the artwork dropdown with the currently loaded discovery.

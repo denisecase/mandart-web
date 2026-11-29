@@ -25,6 +25,7 @@ import {
 } from "../state/state-color-history.js";
 
 import { renderColorEditor } from "../render/render-color-editor.js";
+import { initCuratedPaletteControls } from "./CuratedPaletteControls.js";
 
 export function initColorEditorControls() {
   // Creative palette experimentation.
@@ -33,6 +34,9 @@ export function initColorEditorControls() {
   // Reversible artistic experimentation.
   initColorHistory();
   initColorHistoryControls();
+
+  // Curated artistic palettes.
+  initCuratedPaletteControls();
   const mandColorPicker = getUIElement("mandColorPicker");
   const addColorBtn = getUIElement("addColorBtn");
   const nBlocks = getUIElement("nBlocks");
