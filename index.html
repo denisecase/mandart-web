@@ -118,7 +118,28 @@
 
     <!-- Color Editor: Beside artwork or below on narrow screens -->
     <aside id="colorEditor">
-      <h2>Palette</h2>
+<h2>Palette</h2>
+
+<!--
+  WHAT: Creative palette experimentation.
+  WHY: Encourage artistic exploration without changing geometry.
+  REQ: Preserve access to the original artwork colors.
+-->
+<div id="paletteActions">
+  <button type="button" id="colorSurpriseBtn"
+    title="Randomize exterior colors without changing geometry"
+    disabled>
+    <i class="fas fa-shuffle" aria-hidden="true"></i>
+    Surprise me
+  </button>
+
+  <button type="button" id="restoreOriginalColorsBtn"
+    title="Restore the original colors of the loaded artwork"
+    disabled>
+    <i class="fas fa-rotate-left" aria-hidden="true"></i>
+    Restore original colors
+  </button>
+</div>
 
 
 

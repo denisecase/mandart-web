@@ -644,3 +644,66 @@
   }
 
 }
+
+/* ============================================================
+   CREATIVE PALETTE ACTIONS
+   ============================================================ */
+
+/*
+ * WHAT: Primary artistic experimentation controls.
+ * WHY: Make recoloring inviting, immediate, and reversible.
+ * REQ: Preserve neutral surfaces and lime-green accents.
+ * REQ: Provide accessible keyboard and touch controls.
+ */
+
+@media screen {
+
+  #paletteActions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-sm);
+  }
+
+  #paletteActions button {
+    width: 100%;
+    min-height: var(--ui-target-size);
+
+    padding: var(--ui-space-sm) var(--ui-space-md);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  #colorSurpriseBtn {
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+    border-color: var(--ui-accent);
+    font-weight: 600;
+  }
+
+  #colorSurpriseBtn:not(:disabled):hover {
+    background: var(--ui-accent-hover);
+  }
+
+  #restoreOriginalColorsBtn {
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+  }
+
+  #restoreOriginalColorsBtn:not(:disabled):hover {
+    background: var(--ui-border);
+  }
+
+  #paletteActions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  #paletteActions button i {
+    margin-inline-end: var(--ui-space-xs);
+  }
+
+}

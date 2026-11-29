@@ -28,7 +28,15 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Reduced-motion support for artwork loading feedback.
 - Preserve the current artwork and palette during background
   image computation.
-
+- Color Surprise me for randomized exterior palettes
+  without modifying mathematical geometry.
+- Restore original colors from the loaded artwork snapshot.
+- Preserve Mand interior color, palette size, ordering,
+  and color spacing during randomization.
+- Accessible creative palette controls.
+- 20 additional tests for palette randomization,
+  restoration, geometry preservation, and snapshot integrity.
+  
 ### Changed
 
 - Establish a neutral grayscale interface with lime-green interactive

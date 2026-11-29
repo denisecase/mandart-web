@@ -40,7 +40,9 @@ The same grid can be reused with different color palettes, enabling responsive r
 
 ## Run Locally
 
-From the repository root, start a local HTTP server.
+From the repository root, in VS Code,
+right click `index.html` and select "Open with Live Server".
+Or start a local HTTP server.
 
 Windows:
 
@@ -55,7 +57,6 @@ python3 -m http.server 8000
 ```
 
 Open <http://localhost:8000>.
-
 Press Ctrl+C to stop the server.
 
 ## Development
@@ -66,7 +67,8 @@ npm run stage:wasm
 npm test
 ```
 
-The application uses native JavaScript ES modules and the Node.js test runner.
+The application uses native JavaScript ES modules
+and the Node.js test runner.
 No bundler or external JavaScript framework is required.
 
 ## Architecture
