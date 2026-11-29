@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+  "stage:wasm": "node scripts/stage-wasm.js",
+  "test": "node --test"
   },
   "dependencies": {
     "@denisecase/mandart-wasm": "0.2.0"

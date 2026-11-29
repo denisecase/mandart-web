@@ -60,9 +60,9 @@ Press Ctrl+C to stop the server.
 
 ## Development
 
-Run JavaScript tests:
-
 ```bash
+npm ci
+npm run stage:wasm
 npm test
 ```
 

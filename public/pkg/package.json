@@ -1,15 +1,36 @@
 {
-  "name": "mandart-wasm",
+  "name": "@denisecase/mandart-wasm",
   "type": "module",
-  "version": "0.1.0",
-  "files": [
-    "mandart_wasm_bg.wasm",
-    "mandart_wasm.js",
-    "mandart_wasm.d.ts"
+  "collaborators": [
+    "Bruce H. Johnson",
+    "Denise M. Case"
   ],
+  "description": "WebAssembly interface for the MandArt fractal art engine",
+  "version": "0.2.0",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/denisecase/mandart-engine-rust.git"
+  },
   "main": "mandart_wasm.js",
+  "homepage": "https://denisecase.github.io/mandart-engine-rust/",
   "types": "mandart_wasm.d.ts",
   "sideEffects": [
     "./snippets/*"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "files": [
+    "mandart_wasm.js",
+    "mandart_wasm_bg.wasm",
+    "mandart_wasm.d.ts",
+    "mandart_wasm_bg.wasm.d.ts",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "CITATION.cff",
+    "verification/"
   ]
 }

@@ -11,6 +11,26 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Added
+
+- Apache License 2.0 and historical attribution notices.
+- Machine-readable software citation metadata using CITATION.cff.
+- JavaScript unit and integration tests using the native Node.js test runner.
+- Published MandArt WASM engine as an exact-version npm dependency.
+- Cross-platform WASM distribution staging script.
+- Automated restoration of locked npm dependencies.
+- GitHub Actions deployment workflow for the assembled static website.
+- Verified exact native Rust and WebAssembly RGBA image agreement
+  across all 17 published numerical reference fixtures.
+- Passed all 579 JavaScript tests, including 20 published-engine
+  integration and numerical agreement tests.
+
+### Changed
+
+- Restore the computational engine from npm rather than
+  committing duplicate WebAssembly distribution artifacts.
+- Verify the staged computational engine during pre-release CI.
+
 ---
 
 ## [0.1.0] - 2026-11-28
@@ -29,6 +49,14 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - GitHub Actions workflows for pre-release verification, link checking,
   SBOM generation, and release publication.
 - README technology and workflow status badges.
+
+---
+
+## [0.0.1] - 2025-03-01
+
+### Added
+
+- initial draft
 
 ---
 
@@ -52,33 +80,34 @@ versioned, and released.
 
 - Repository: <https://github.com/denisecase/mandart-engine-rust>
 - Releases: <https://github.com/denisecase/mandart-engine-rust/releases>
+- npm: <https://www.npmjs.com/package/@denisecase/mandart-wasm>
 
-#### 0.A Update the engine
-
-From the MandArt Web repository root, run in PowerShell.
+Run in **PowerShell** from the repository root.
 Replace the version with the desired engine release version.
 
 ```powershell
-./update-engine.ps1 -Version 0.2.0
-```
-
-#### 0.B Verify compatibility
-
-```powershell
+npm view @denisecase/mandart-wasm@0.2.0 --prefer-online
+npm install --save-exact @denisecase/mandart-wasm@0.2.0
+npm run stage:wasm
 npm test
-
-git status
-git diff --stat
 ```
 
 ### Task 1. Update release metadata
 
-1. Update `CHANGELOG.md`: move from unreleased, add entry, update links
-2. Update version in `package.json`.
+1. Update `CITATION.cff`: version and release date.
+2. Update `CHANGELOG.md`: move from unreleased, add entry, update links
+3. Update version in `package.json`.
+
+```powershell
+npm install --package-lock-only
+uvx cffconvert --validate
+```
 
 ### Task 2. Validate
 
 ```shell
+npm ci
+npm run stage:wasm
 npm test
 
 # recommended
@@ -105,13 +134,14 @@ git push origin vX.Y.Z
 ## Only As Needed (delete a tag)
 
 ```shell
-git tag -d vX.Z.Y
-git push origin :refs/tags/vX.Z.Y
+git tag -d vX.Y.Z
+git push origin :refs/tags/vX.Y.Z
 ```
 
 ## Links
 
-[Unreleased]: https://github.com/denisecase/mandart-engine-web/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/denisecase/mandart-engine-web/releases/tag/v0.1.0
+[Unreleased]: https://github.com/denisecase/mandart-web/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/denisecase/mandart-web/releases/tag/v0.1.0
+[0.0.1]: https://github.com/denisecase/mandart-web/releases/tag/v0.0.1
 
 <!-- markdownlint-enable MD024 -->
