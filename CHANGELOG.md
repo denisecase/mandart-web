@@ -11,26 +11,6 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
-### Added
-
-- Apache License 2.0 and historical attribution notices.
-- Machine-readable software citation metadata using CITATION.cff.
-- JavaScript unit and integration tests using the native Node.js test runner.
-- Published MandArt WASM engine as an exact-version npm dependency.
-- Cross-platform WASM distribution staging script.
-- Automated restoration of locked npm dependencies.
-- GitHub Actions deployment workflow for the assembled static website.
-- Verified exact native Rust and WebAssembly RGBA image agreement
-  across all 17 published numerical reference fixtures.
-- Passed all 579 JavaScript tests, including 20 published-engine
-  integration and numerical agreement tests.
-
-### Changed
-
-- Restore the computational engine from npm rather than
-  committing duplicate WebAssembly distribution artifacts.
-- Verify the staged computational engine during pre-release CI.
-
 ---
 
 ## [0.1.0] - 2026-11-28
@@ -49,6 +29,23 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - GitHub Actions workflows for pre-release verification, link checking,
   SBOM generation, and release publication.
 - README technology and workflow status badges.
+- Apache License 2.0 and historical attribution notices.
+- Machine-readable software citation metadata using CITATION.cff.
+- JavaScript unit and integration tests using the native Node.js test runner.
+- Published MandArt WASM engine as an exact-version npm dependency.
+- Cross-platform WASM distribution staging script.
+- Automated restoration of locked npm dependencies.
+- GitHub Actions deployment workflow for the assembled static website.
+- Verified exact native Rust and WebAssembly RGBA image agreement
+  across all 17 published numerical reference fixtures.
+- Passed all 579 JavaScript tests, including 20 published-engine
+  integration and numerical agreement tests.
+
+### Changed
+
+- Restore the computational engine from npm rather than
+  committing duplicate WebAssembly distribution artifacts.
+- Verify the staged computational engine during pre-release CI.
 
 ---
 
@@ -105,9 +102,26 @@ uvx cffconvert --validate
 
 ### Task 2. Validate
 
-```shell
+```powershell
 npm ci
 npm run stage:wasm
+
+# Check all tracked JavaScript files.
+git ls-files '*.js' | ForEach-Object {
+    Write-Host "Checking $_"
+    node --check $_
+    if ($LASTEXITCODE -ne 0) {
+        throw "Syntax check failed: $_"
+    }
+}
+
+# Check generated WASM JavaScript bindings.
+node --check public/pkg/mandart_wasm.js
+if ($LASTEXITCODE -ne 0) {
+    throw "WASM bindings syntax check failed"
+}
+
+# Run all unit, integration, and numerical agreement tests.
 npm test
 
 # recommended
