@@ -111,23 +111,31 @@ export class ColorEditorRow {
 
     // Attach event listeners
     //
-    // WHY: Updating color state rebuilds the hue list.
-    //      Wait until the user commits the selected color
-    //      to avoid destroying an active native color picker.
-    // REQ: Commit the completed color selection.
-    colorPicker.addEventListener("change", (event) => {
+    // REQ: Support continuous native color picker interaction.
+    // REQ: Preserve the current palette entry numbering.
+    // WHY: Reused DOM rows must read current state rather
+    //      than their original construction-time hue values.
+    colorPicker.addEventListener("input", (event) => {
       const newColor = event.target.value;
-      console.log(`🖍️ Color changed: ${newColor}`);
 
-      // Update state
       const colorState = getColorState();
-      colorState.hues[this.index] = [this.hue[0], ...this._hexToRgb(newColor)];
+      const currentHue = colorState.hues[this.index];
+
+      if (!currentHue) {
+        return;
+      }
+
+      colorState.hues[this.index] = [
+        currentHue[0],
+        ...this._hexToRgb(newColor),
+      ];
+
       updateColorState({ hues: colorState.hues });
     });
 
     deleteBtn.addEventListener("click", () => {
       if (confirm(`Are you sure you want to delete this color?`)) {
-        console.log(`🗑️ Deleting color at index ${this.index}`);
+        console.log(`Deleting color at index ${this.index}`);
         const colorState = getColorState();
 
         // WHY: Remove the corresponding editing metadata

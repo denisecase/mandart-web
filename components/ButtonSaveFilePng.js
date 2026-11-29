@@ -14,6 +14,6 @@ export default class ButtonSaveFilePng {
         initButtonSaveFilePngWiring(this.button);
     }
     destroy() {
-        console.log("🗑️ ButtonSaveFilePng: Destroyed.");
+        console.log("ButtonSaveFilePng: Destroyed.");
     }
 }

@@ -60,7 +60,7 @@ export default class FileSelectOpenFromDropdown {
         if (typeof this.cleanup === "function") {
             this.cleanup();
         }
-        console.log("🗑️ FileSelectOpenFromDropdown: Destroyed.");
+        console.log("FileSelectOpenFromDropdown: Destroyed.");
     }
 }
 

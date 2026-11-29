@@ -103,17 +103,13 @@ export function initColorEditorControls() {
   }
 
   if (mandColorPicker) {
-    // WHY: Commit the selected Mand interior color after
-    //      the user finishes interacting with the picker.
-    mandColorPicker.addEventListener("change", (event) => {
-      console.log(
-        "Mand color changed:!!!!!!!!!!!!!!!!!!!!!",
-        event.target.value,
-      );
+    // REQ: Support continuous Mand interior color editing.
+    // WHY: Color state subscribers request rendering.
+    //      No additional force-render event is necessary.
+    mandColorPicker.addEventListener("input", (event) => {
       const newColor = hexToRgb(event.target.value);
-      console.log("Mand color updated:", newColor);
+
       updateColorState({ mand_color: newColor });
-      eventBus.emit("force-render-canvas");
     });
   }
 

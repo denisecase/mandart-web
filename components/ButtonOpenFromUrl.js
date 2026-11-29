@@ -15,6 +15,6 @@ export default class ButtonOpenFromUrl {
     }
 
     destroy() {
-        console.log("🗑️ ButtonOpenFromUrl: Destroyed.");
+        console.log("ButtonOpenFromUrl: Destroyed.");
     }
 }

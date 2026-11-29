@@ -29,6 +29,6 @@ export default class ModalCatalog {
      * **Destroy method (if needed)**
      */
     destroy() {
-        console.log("🗑️ ModalCatalog: Destroyed.");
+        console.log("ModalCatalog: Destroyed.");
     }
 }

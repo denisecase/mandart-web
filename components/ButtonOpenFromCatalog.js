@@ -15,6 +15,6 @@ export default class ButtonOpenFromCatalog {
     }
 
     destroy() {
-        console.log("🗑️ ButtonOpenFromCatalog: Destroyed.");
+        console.log("ButtonOpenFromCatalog: Destroyed.");
     }
 }

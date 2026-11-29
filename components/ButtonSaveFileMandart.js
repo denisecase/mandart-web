@@ -21,6 +21,6 @@ export default class ButtonSaveFileMandart {
     }
 
     destroy() {
-        console.log("🗑️ ButtonSaveFileMandart: Destroyed.");
+        console.log("ButtonSaveFileMandart: Destroyed.");
     }
 }

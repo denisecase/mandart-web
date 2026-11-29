@@ -27,6 +27,6 @@ export default class ButtonSaveMandartToLocalStorage {
      * **Cleanup method to remove event listeners if needed.**
      */
     destroy() {
-        console.log("🗑️ ButtonSaveMandartToLocalStorage: Destroyed.");
+        console.log("ButtonSaveMandartToLocalStorage: Destroyed.");
     }
 }
