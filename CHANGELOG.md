@@ -97,7 +97,14 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   is committed.
 - Eliminate conflicting Mand color picker event listeners that
   reset selected colors before state updates.
-  
+- Preserve native color picker DOM elements during artistic
+  state updates.
+- Restore continuous mouse interaction for exterior palette
+  and Mand interior color pickers.
+- Synchronize existing palette controls without unnecessary
+  DOM reconstruction.
+- Avoid redundant rendering requests during Mand color editing.
+
 ---
 
 ## [0.1.0] - 2026-11-28
