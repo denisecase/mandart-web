@@ -39,7 +39,7 @@ export function initModalCatalogWiring() {
   const mandartList = getUIElement("mandartList");
 
   if (!catalogModal || !catalogCloseBtn || !mandartList) {
-    console.warn("⚠️ Wiring: Missing elements for catalog modal.");
+    console.warn("Wiring: Missing elements for catalog modal.");
     return;
   }
 

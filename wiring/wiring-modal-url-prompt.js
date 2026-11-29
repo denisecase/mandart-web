@@ -21,7 +21,7 @@ export function initModalUrlPromptWiring() {
   const cancelButton = getUIElement('cancelUrlBtn');
 
   if (!urlModal || !urlInput || !loadButton || !cancelButton) {
-    console.warn("⚠️ Wiring: Missing elements for URL modal.");
+    console.warn("Wiring: Missing elements for URL modal.");
     return;
   }
 
@@ -49,7 +49,7 @@ export function initModalUrlPromptWiring() {
         // Optional: Show error message to user
       }
     } else {
-      console.warn("⚠️ URL Modal: No URL provided");
+      console.warn("URL Modal: No URL provided");
       // Optional: Show an error message to the user
     }
   });

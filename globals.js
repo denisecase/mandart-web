@@ -94,7 +94,7 @@ export function initGlobals() {
         // Ensure all elements are found
         Object.entries(globals).forEach(([key, value]) => {
             if (!value) {
-                console.warn(`⚠️ UI element '${key}' not found in DOM`);
+                console.warn(`UI element '${key}' not found in DOM`);
             }
         });
 
@@ -111,7 +111,7 @@ export function initGlobals() {
  */
 export function getUIElement(key) {
     if (!globals[key]) {
-        console.warn(`⚠️ UI element '${key}' not initialized`);
+        console.warn(`UI element '${key}' not initialized`);
     }
     return globals[key];
 }

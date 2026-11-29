@@ -28,7 +28,7 @@ export async function loadMandartFromJsonString(jsonString) {
 
     if (lastLoadedId === currentFileName) {
       console.warn(
-        `⚠️ Skipping redundant processing for file: ${currentFileName}`,
+        `Skipping redundant processing for file: ${currentFileName}`,
       );
       return;
     }

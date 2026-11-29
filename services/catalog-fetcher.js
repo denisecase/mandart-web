@@ -15,7 +15,7 @@ export async function fetchCatalog(catalogPath = JSON_CATALOG_PATH) {
     // Ensure we only load the catalog once
     const catalogState = getCatalogState();
     if (catalogState.length > 0) {
-        console.warn("⚠️ CATALOG already loaded. Skipping fetch.");
+        console.warn("CATALOG already loaded. Skipping fetch.");
         return catalogState;
     }
 

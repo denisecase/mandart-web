@@ -10,7 +10,7 @@ let isProcessing = false;
 
 const handleFileJsonFetched = (jsonString) => {
     if (!jsonString || jsonString.trim() === "") {
-        console.warn("⚠️ Wiring Background Load: Received empty JSON string from 'file-json-fetched'.");
+        console.warn("Wiring Background Load: Received empty JSON string from 'file-json-fetched'.");
         return;
     }
     lastJsonString = jsonString;
@@ -20,7 +20,7 @@ const handleFileJsonFetched = (jsonString) => {
 // When "file-clean" is emitted, trigger loading.
 const handleFileClean = async () => {
     if (isProcessing) {
-        console.warn("⚠️ Wiring Background Load: Skipping duplicate 'file-clean' event.");
+        console.warn("Wiring Background Load: Skipping duplicate 'file-clean' event.");
         return;
     }
 

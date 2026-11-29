@@ -21,7 +21,7 @@ export default class Canvas {
             return;
         }
 
-        console.log("🎨 Canvas initialized.");
+        console.log("Canvas initialized.");
 
         // Subscribe to canvas update events
         eventBus.subscribe('canvas-update', (imageData) => this.renderCanvas(imageData));
@@ -53,7 +53,7 @@ export default class Canvas {
     renderCanvas(imageData) {
         this.clearCanvas();
         this.ctx.putImageData(imageData, 0, 0);
-        console.log("🎨 Canvas updated via render function.");
+        console.log("Canvas updated via render function.");
     }
 }
 

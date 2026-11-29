@@ -20,7 +20,7 @@ function renderCatalogDropdown() {
 
     const fileSelect = getUIElement('fileSelect');
     if (!fileSelect) {
-        console.warn("⚠️ Render: File select dropdown not found.");
+        console.warn("Render: File select dropdown not found.");
         return;
     }
 

@@ -93,7 +93,11 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Eliminate redundant RGBA image generation during artwork loading.
 - Reuse the existing canvas renderer during application initialization.
 - Synchronize Hold Fraction display with loaded color inputs.
-
+- Preserve native color picker interaction until color selection
+  is committed.
+- Eliminate conflicting Mand color picker event listeners that
+  reset selected colors before state updates.
+  
 ---
 
 ## [0.1.0] - 2026-11-28

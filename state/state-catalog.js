@@ -25,7 +25,7 @@ export function getCatalogState() {
 export function setCatalogState(newCatalog) {
     console.log("CATALOG-STATE: Setting catalog state...");
     if (isCatalogLoaded) {
-        console.warn("⚠️ CATALOG-STATE: Catalog already loaded. Ignoring duplicate call.");
+        console.warn("CATALOG-STATE: Catalog already loaded. Ignoring duplicate call.");
         return false;
     }
 
