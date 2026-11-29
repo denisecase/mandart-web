@@ -99,7 +99,7 @@
 
         <!-- Toggle switch for color settings (default: off) -->
         <label class="switch" for="toggleColorSettings">
-          <input type="checkbox" id="toggleColorSettings">
+          <input type="checkbox" id="toggleColorSettings" aria-label="Show advanced color settings">
           <span class="slider round"></span>
         </label>
         <br>
@@ -134,7 +134,8 @@
     <!-- Catalog Modal (Hidden by Default) -->
     <aside id="catalogModal" class="modal">
       <div class="modal-content">
-        <span id="catalogCloseBtn" class="modal-close-btn">&times;</span>
+        <button type="button" id="catalogCloseBtn" class="modal-close-btn"
+          aria-label="Close discovery gallery">&times;</button>
         <h2>Discover MandArt</h2>
         <div id="mandartList" class="grid-container"></div>
       </div>
@@ -145,7 +146,7 @@
     <div id="urlModal" class="url-modal" style="display: none;">
       <div class="url-modal-titlebar">Open from URL</div>
       <div class="url-modal-content">
-        <textarea id="urlInput" class="url-input" placeholder="Enter URL"
+        <textarea id="urlInput" class="url-input" placeholder="Enter URL" aria-label="MandArt picture definition URL"
           style="word-wrap: break-word; white-space: pre-wrap;"></textarea>
         <div class="modal-buttons">
           <button id="loadUrlBtn" class="btn btn-primary">Load URL</button>

@@ -30,6 +30,9 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Move project links and historical attribution outside the color editor.
 - Preserve existing default palettes, mathematical geometry, rendering
   behavior, and import and export functionality.
+- Defer loading and decoding of offscreen discovery thumbnails.
+- Improve accessible names for artistic controls.
+- Provide keyboard-accessible discovery gallery dismissal.
 
 ### Fixed
 
@@ -37,6 +40,8 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Use a shared artwork loading pathway for gallery and dropdown selections.
 - Prevent redundant dropdown loading requests.
 - Preserve the current selection when rebuilding the discovery catalog.
+- Eliminate redundant RGBA image generation during artwork loading.
+- Reuse the existing canvas renderer during application initialization.
 
 ---
 

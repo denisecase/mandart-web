@@ -5,7 +5,7 @@ import { initGlobals, getUIElement } from './globals.js';
 import { eventBus, initState } from './state/state-all.js';
 import { initWiring } from './wiring/wiring-all.js';
 import { initWasmService as initWasm, getWasmModule } from './services/wasm-initializer.js';
-import { initCanvas } from './components/Canvas.js';
+import { initRenderCanvas } from './render/render-canvas.js';
 import { initColorEditorControls } from './components/ColorEditorControls.js';
 import { initRenderColorEditor } from './render/render-color-editor.js';
 import { fetchCatalog } from './services/catalog-fetcher.js';
@@ -49,7 +49,9 @@ export async function initApp() {
         console.log("APP INIT 8 Default file loaded", jsonString);
 
         // Initialize UI Components
-        initCanvas();
+        // REQ: Reuse the renderer's existing canvas instance.
+        // WHY: Prevent duplicate canvas subscriptions and initialization.
+        initRenderCanvas();
         console.log("APP INIT 9 Canvas components initialized");
 
         initColorEditorControls();

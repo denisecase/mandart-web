@@ -87,6 +87,12 @@ export function renderCatalogUI() {
     div.dataset.name = item.name;
 
     const img = document.createElement("img");
+
+    // WHY: The discovery catalog contains many artwork thumbnails.
+    //      Defer offscreen image requests and image decoding.
+    img.loading = "lazy";
+    img.decoding = "async";
+
     img.src = `${INPUT_PATH}${item.name}.png`;
     img.alt = item.name;
 
