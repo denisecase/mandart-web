@@ -110,7 +110,12 @@ export class ColorEditorRow {
     deleteBtn.title = "Delete color";
 
     // Attach event listeners
-    colorPicker.addEventListener("input", (event) => {
+    //
+    // WHY: Updating color state rebuilds the hue list.
+    //      Wait until the user commits the selected color
+    //      to avoid destroying an active native color picker.
+    // REQ: Commit the completed color selection.
+    colorPicker.addEventListener("change", (event) => {
       const newColor = event.target.value;
       console.log(`🖍️ Color changed: ${newColor}`);
 

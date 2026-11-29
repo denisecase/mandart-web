@@ -103,8 +103,9 @@ export function initColorEditorControls() {
   }
 
   if (mandColorPicker) {
-    // When the mand color picker changes, convert hex to RGB array
-    mandColorPicker.addEventListener("input", (event) => {
+    // WHY: Commit the selected Mand interior color after
+    //      the user finishes interacting with the picker.
+    mandColorPicker.addEventListener("change", (event) => {
       console.log(
         "Mand color changed:!!!!!!!!!!!!!!!!!!!!!",
         event.target.value,
