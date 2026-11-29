@@ -76,6 +76,17 @@ jobs:
         # WHY: Record the actual JavaScript runtime
         # used during verification.
 
+      - name: A3) Restore locked npm dependencies
+        shell: bash
+        run: npm ci
+        # WHY: Restore the exact dependencies in package-lock.json.
+
+      - name: A4) Stage MandArt WASM distribution
+        shell: bash
+        run: npm run stage:wasm
+        # WHY: Restore the published computational engine
+        #      into the browser-accessible application directory.
+
       # ============================================================
       # === B) VERIFY: Application files, syntax, and tests ===
       # ============================================================
