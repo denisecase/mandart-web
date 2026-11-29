@@ -190,3 +190,129 @@ export function adjustBrightness(color, factor) {
         return Math.max(0, Math.min(255, Math.round(channel * factor)));
     });
 }
+
+// ============================================================
+// HSV COLOR TRANSFORMATIONS
+// ============================================================
+//
+// WHAT: Convert between RGB and HSV artistic color spaces.
+//
+// WHY: Enable intuitive hue, saturation, and brightness
+//      adjustments while preserving relative color relationships.
+//
+// REQ: RGB components range from 0 to 255.
+// REQ: Hue is expressed in degrees.
+// REQ: Saturation and value range from 0 to 1.
+// REQ: Preserve precision until final RGB conversion.
+// ============================================================
+
+/**
+ * Convert RGB components to HSV.
+ *
+ * @param {number[]} rgb - RGB components in [0, 255].
+ * @returns {number[]} Hue, saturation, and value.
+ */
+export function rgbToHsv([red, green, blue]) {
+    const r = red / 255;
+    const g = green / 255;
+    const b = blue / 255;
+
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const delta = max - min;
+
+    let hue = 0;
+
+    if (delta !== 0) {
+        if (max === r) {
+            hue = 60 * (((g - b) / delta) % 6);
+        } else if (max === g) {
+            hue = 60 * ((b - r) / delta + 2);
+        } else {
+            hue = 60 * ((r - g) / delta + 4);
+        }
+    }
+
+    hue = ((hue % 360) + 360) % 360;
+
+    const saturation = max === 0
+        ? 0
+        : delta / max;
+
+    return [hue, saturation, max];
+}
+
+/**
+ * Convert HSV components to RGB.
+ *
+ * @param {number[]} hsv - Hue, saturation, and value.
+ * @returns {number[]} Integer RGB components.
+ */
+export function hsvToRgb([hue, saturation, value]) {
+    const h = ((hue % 360) + 360) % 360;
+
+    const s = Math.max(0, Math.min(1, saturation));
+    const v = Math.max(0, Math.min(1, value));
+
+    const chroma = v * s;
+
+    const x = chroma *
+        (1 - Math.abs((h / 60) % 2 - 1));
+
+    const m = v - chroma;
+
+    let rgb;
+
+    if (h < 60) {
+        rgb = [chroma, x, 0];
+    } else if (h < 120) {
+        rgb = [x, chroma, 0];
+    } else if (h < 180) {
+        rgb = [0, chroma, x];
+    } else if (h < 240) {
+        rgb = [0, x, chroma];
+    } else if (h < 300) {
+        rgb = [x, 0, chroma];
+    } else {
+        rgb = [chroma, 0, x];
+    }
+
+    return rgb.map((channel) =>
+        Math.round((channel + m) * 255),
+    );
+}
+
+/**
+ * Transform an RGB color using artistic HSV adjustments.
+ *
+ * @param {number[]} rgb - Original RGB components.
+ * @param {Object} adjustments - Artistic adjustments.
+ * @returns {number[]} Adjusted RGB components.
+ */
+export function transformColorHsv(
+    rgb,
+    {
+        hueShift = 0,
+        saturationFactor = 1,
+        brightnessFactor = 1,
+    } = {},
+) {
+    // REQ: Neutral adjustments preserve original
+    //      numerical values without conversion or rounding.
+
+    if (
+        hueShift % 360 === 0 &&
+        saturationFactor === 1 &&
+        brightnessFactor === 1
+    ) {
+        return [...rgb];
+    }
+
+    const [hue, saturation, value] = rgbToHsv(rgb);
+
+    return hsvToRgb([
+        hue + hueShift,
+        saturation * saturationFactor,
+        value * brightnessFactor,
+    ]);
+}

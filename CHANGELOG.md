@@ -44,6 +44,20 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Reset artistic history and locks when loading new artwork.
 - Accessible palette lock and history controls.
 - 22 additional tests for palette locks and artistic history.
+- 16 curated artistic palettes with visual color previews.
+- Accessible collapsible curated palette collection.
+- Adapt curated palettes to existing artwork palette sizes.
+- Preserve locked colors, Mand color, color spacing,
+  and mathematical geometry during palette application.
+- Integrate curated palettes with artistic Undo and Redo.
+- 28 additional tests for curated palette definitions,
+  interpolation, application, and history integration.
+- Global HSV hue, saturation, and brightness adjustments.
+- Preserve locked colors during global artistic transformations.
+- Accessible collapsible global color adjustment controls.
+- Apply color spacing parameters as one artistic transaction.
+- 31 additional tests for HSV conversion, artistic adjustments,
+  color spacing, numerical preservation, and history integration.
 
 ### Changed
 
@@ -62,15 +76,14 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   editing workspaces.
 - Improve gallery artwork selection accessibility
   using native interactive controls.
-- 16 curated artistic palettes with visual color previews.
-- Accessible collapsible curated palette collection.
-- Adapt curated palettes to existing artwork palette sizes.
-- Preserve locked colors, Mand color, color spacing,
-  and mathematical geometry during palette application.
-- Integrate curated palettes with artistic Undo and Redo.
-- 28 additional tests for curated palette definitions,
-  interpolation, application, and history integration.
-  
+- Expose original MandArt color spacing parameters as editable
+  artistic controls.
+- Preserve fractional color spacing values using numeric inputs.
+- Avoid intermediate rendering requests while adjusting spacing.
+- Position color spacing alongside global artistic controls.
+- Replace legacy color spacing toggle with native accessible
+  disclosure controls consistent with other palette sections.
+
 ### Fixed
 
 - Synchronize the artwork dropdown with the currently loaded discovery.
@@ -79,6 +92,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Preserve the current selection when rebuilding the discovery catalog.
 - Eliminate redundant RGBA image generation during artwork loading.
 - Reuse the existing canvas renderer during application initialization.
+- Synchronize Hold Fraction display with loaded color inputs.
 
 ---
 

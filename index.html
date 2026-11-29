@@ -170,6 +170,85 @@
         <div id="curatedPaletteList" role="group" aria-label="Choose a curated palette">
         </div>
       </details>
+      <!--
+  WHAT: Global artistic palette transformations.
+  WHY: Refine existing color relationships without changing
+       the mathematical discovery.
+  REQ: Preserve locked colors and Mand interior color.
+-->
+      <details id="paletteAdjustmentSection">
+        <summary>Adjust colors</summary>
+
+        <div id="paletteAdjustmentControls">
+
+          <button type="button" id="applyPaletteAdjustmentsBtn" disabled>
+            Apply adjustments
+          </button>
+
+          <button type="button" id="resetPaletteAdjustmentsBtn">
+            Reset adjustments
+          </button>
+
+          <div class="palette-adjustment-label">
+            <label for="globalHueShift">Hue rotation</label>
+            <output id="globalHueDisplay" for="globalHueShift">0°</output>
+          </div>
+
+          <input type="range" id="globalHueShift" min="-180" max="180" step="1" value="0">
+
+          <div class="palette-adjustment-label">
+            <label for="globalSaturation">Saturation</label>
+            <output id="globalSaturationDisplay" for="globalSaturation">100%</output>
+          </div>
+
+          <input type="range" id="globalSaturation" min="0" max="200" step="1" value="100">
+
+          <div class="palette-adjustment-label">
+            <label for="globalBrightness">Brightness</label>
+            <output id="globalBrightnessDisplay" for="globalBrightness">100%</output>
+          </div>
+
+          <input type="range" id="globalBrightness" min="0" max="200" step="1" value="100">
+
+          <p class="palette-adjustment-description">
+            Locked colors remain unchanged.
+          </p>
+
+
+
+        </div>
+      </details>
+
+      <!--
+  WHAT: Artistic color distribution and spacing controls.
+  WHY: Adjust color distribution without changing geometry.
+  REQ: Preserve original MandArt numerical parameters.
+-->
+      <details id="colorSettings">
+        <summary>Color spacing</summary>
+
+        <!-- Container for color controls -->
+        <div id="colorSettingsControls">
+
+          <button type="button" id="applyColorSpacingBtn">
+            Apply spacing
+          </button>
+
+          <label for="nBlocks">Ct of Blocks:</label><span id="nBlocksDisplay"></span>
+          <input type="number" id="nBlocks" min="1" max="100" value="1" step="1">
+
+          <label for="spacingColorFar">Spacing Near Edge:</label> <span id="spacingColorFarDisplay"></span>
+          <input type="number" id="spacingColorFar" min="0.01" value="1" step="any">
+
+          <label for="spacingColorNear">Spacing Near MiniMand:</label> <span id="spacingColorNearDisplay"></span>
+          <input type="number" id="spacingColorNear" min="0.01" value="1" step="any">
+
+          <label for="yYInput">Hold Fraction:</label> <span id="yYInputDisplay"></span>
+          <input type="number" id="yYInput" min="0" max="1" step="any" value="0.0">
+
+        </div>
+      </details>
+
 
       <!-- Mand Color -->
       <div id="mandColorContainer">
@@ -183,36 +262,7 @@
       <!-- Hue List -->
       <div id="hueList" class="hue-list"></div>
 
-      <!-- Hidden Color Settings (For Future Use) -->
-      <fieldset id="colorSettings" style="display: block;">
-        <legend>More Info<br>(MandArt Needed)</legend>
 
-        <!-- Toggle switch for color settings (default: off) -->
-        <label class="switch" for="toggleColorSettings">
-          <input type="checkbox" id="toggleColorSettings" aria-label="Show advanced color settings">
-          <span class="slider round"></span>
-        </label>
-        <br>
-
-        <!-- Container for color controls -->
-        <div id="colorSettingsControls" style="display: none;">
-
-          <label for="nBlocks">Ct of Blocks:</label><span id="nBlocksDisplay"></span>
-          <input type="range" id="nBlocks" min="1" max="100" value="1" step="5" class="readonly">
-
-
-          <label for="spacingColorFar">Spacing Near Edge:</label> <span id="spacingColorFarDisplay"></span>
-          <input type="range" id="spacingColorFar" min="1" max="100" value="1" step="5" class="readonly">
-
-
-          <label for="spacingColorNear">Spacing Near MiniMand:</label> <span id="spacingColorNearDisplay"></span>
-          <input type="range" id="spacingColorNear" min="1" max="100" value="1" step="5" class="readonly">
-
-
-          <label for="yYInput">Hold Fraction:</label> <span id="yYInputDisplay"></span>
-          <input type="range" id="yYInput" min="0" max="1" step="0.10" value="0.0" class="readonly">
-        </div>
-      </fieldset>
 
 
     </aside>
@@ -350,14 +400,6 @@
       document.getElementById('yYInputDisplay').textContent = this.value;
     });
 
-    document.getElementById('toggleColorSettings').addEventListener('change', function () {
-      const controls = document.getElementById('colorSettingsControls');
-      if (this.checked) {
-        controls.style.display = 'block';
-      } else {
-        controls.style.display = 'none';
-      }
-    });
   </script>
 
 </body>

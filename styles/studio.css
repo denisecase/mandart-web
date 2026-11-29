@@ -859,3 +859,145 @@
     min-width: 0;
   }
 }
+/* ============================================================
+   GLOBAL ARTISTIC ADJUSTMENTS
+   ============================================================ */
+
+/*
+ * WHAT: Global palette and color spacing controls.
+ * WHY: Refine artistic interpretation without modifying
+ *      mathematical geometry.
+ * REQ: Preserve accessible labels and focus indicators.
+ * REQ: Preserve neutral interface surfaces.
+ * REQ: Use the existing lime-green interaction accent.
+ */
+
+@media screen {
+  #paletteAdjustmentSection,
+  #colorSettings {
+    min-width: 0;
+    padding: var(--ui-space-md);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  #paletteAdjustmentSection summary,
+  #colorSettings summary {
+    min-height: var(--ui-target-size);
+    padding-block: var(--ui-space-sm);
+
+    cursor: pointer;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  #paletteAdjustmentSection summary:hover,
+  #colorSettings summary:hover {
+    color: var(--ui-accent);
+  }
+
+  #paletteAdjustmentSection summary:focus-visible,
+  #colorSettings summary:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 3px;
+  }
+
+  #paletteAdjustmentControls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-md);
+  }
+
+  .palette-adjustment-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: var(--ui-space-sm);
+    font-size: 0.875rem;
+  }
+
+  .palette-adjustment-label output {
+    color: var(--ui-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #paletteAdjustmentControls input[type="range"] {
+    width: 100%;
+    min-height: 32px;
+    margin: 0;
+
+    accent-color: var(--ui-accent);
+  }
+
+  .palette-adjustment-description {
+    margin: 0;
+
+    color: var(--ui-text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  #applyPaletteAdjustmentsBtn,
+  #applyColorSpacingBtn,
+  #resetPaletteAdjustmentsBtn {
+    width: 100%;
+    min-height: var(--ui-target-size);
+    padding: var(--ui-space-sm);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  #applyPaletteAdjustmentsBtn,
+  #applyColorSpacingBtn {
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+  }
+
+  #applyPaletteAdjustmentsBtn:not(:disabled):hover,
+  #applyColorSpacingBtn:not(:disabled):hover {
+    background: var(--ui-accent-hover);
+  }
+
+  #resetPaletteAdjustmentsBtn {
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+  }
+
+  #resetPaletteAdjustmentsBtn:not(:disabled):hover {
+    background: var(--ui-border);
+  }
+
+  #paletteAdjustmentControls button:disabled,
+  #applyColorSpacingBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  #colorSettingsControls input[type="number"] {
+    display: block;
+
+    width: 100%;
+    min-height: var(--ui-target-size);
+
+    margin-block: var(--ui-space-sm) var(--ui-space-lg);
+
+    padding: var(--ui-space-sm);
+
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  #colorSettingsControls input:invalid {
+    border-color: var(--ui-border-strong);
+    outline: 2px dashed var(--ui-text-secondary);
+  }
+}

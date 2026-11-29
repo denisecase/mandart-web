@@ -12,6 +12,7 @@ import {
   getOriginalColorInputs,
   randomizePalette,
   restoreOriginalColors,
+  applyColorSpacing,
 } from "../services/palette-actions.js";
 
 import { loadColorInputsFromState } from "../services/load-color-inputs-from-state.js";
@@ -27,6 +28,8 @@ import {
 import { renderColorEditor } from "../render/render-color-editor.js";
 import { initCuratedPaletteControls } from "./CuratedPaletteControls.js";
 
+import { initPaletteAdjustmentControls } from "./PaletteAdjustmentControls.js";
+
 export function initColorEditorControls() {
   // Creative palette experimentation.
   initPaletteActions();
@@ -37,6 +40,9 @@ export function initColorEditorControls() {
 
   // Curated artistic palettes.
   initCuratedPaletteControls();
+
+  // Global artistic color transformations.
+  initPaletteAdjustmentControls();
   const mandColorPicker = getUIElement("mandColorPicker");
   const addColorBtn = getUIElement("addColorBtn");
   const nBlocks = getUIElement("nBlocks");
@@ -44,35 +50,56 @@ export function initColorEditorControls() {
   const spacingColorNear = getUIElement("spacingColorNear");
   const yYInput = getUIElement("yYInput");
 
-  if (nBlocks) {
-    nBlocks.addEventListener("input", (event) => {
-      console.log("nBlocks changed:", event.target.value);
-      updateColorState({ n_blocks: event.target.value });
-      eventBus.emit("force-render-canvas");
-    });
-  }
+  // Apply spacing parameters together.
+  //
+  // WHY: Avoid generating intermediate images and multiple
+  //      history entries while editing individual parameters.
 
-  if (spacingColorFar) {
-    spacingColorFar.addEventListener("input", (event) => {
-      console.log("spacingColorFar changed:", event.target.value);
-      updateColorState({ spacing_color_far: event.target.value });
-      eventBus.emit("force-render-canvas");
-    });
-  }
+  const applySpacingButton = document.getElementById("applyColorSpacingBtn");
 
-  if (spacingColorNear) {
-    spacingColorNear.addEventListener("input", (event) => {
-      console.log("spacingColorNear changed:", event.target.value);
-      updateColorState({ spacing_color_near: event.target.value });
-      eventBus.emit("force-render-canvas");
+  if (
+    applySpacingButton &&
+    nBlocks &&
+    spacingColorFar &&
+    spacingColorNear &&
+    yYInput
+  ) {
+    const spacingInputs = [nBlocks, spacingColorFar, spacingColorNear, yYInput];
+
+    function updateSpacingAvailability() {
+      const available =
+        getOriginalColorInputs() !== null && getColorState().hues.length > 0;
+
+      const valid = spacingInputs.every(
+        (input) => input.value.trim() !== "" && input.checkValidity(),
+      );
+
+      applySpacingButton.disabled = !available || !valid;
+    }
+
+    for (const input of spacingInputs) {
+      input.addEventListener("input", updateSpacingAvailability);
+    }
+
+    applySpacingButton.addEventListener("click", () => {
+      const success = applyColorSpacing({
+        n_blocks: Number(nBlocks.value),
+
+        spacing_color_far: Number(spacingColorFar.value),
+
+        spacing_color_near: Number(spacingColorNear.value),
+
+        y_y_input: Number(yYInput.value),
+      });
+
+      if (success) {
+        loadColorInputsFromState(getColorState());
+      }
     });
-  }
-  if (yYInput) {
-    yYInput.addEventListener("input", (event) => {
-      console.log("yYInput changed:", event.target.value);
-      updateColorState({ y_y_input: event.target.value });
-      eventBus.emit("force-render-canvas");
-    });
+
+    subscribeToStateChanges(updateSpacingAvailability);
+
+    updateSpacingAvailability();
   }
 
   if (mandColorPicker) {
