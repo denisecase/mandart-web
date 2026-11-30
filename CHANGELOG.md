@@ -15,7 +15,11 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 - Reserved progress indicator space to prevent artwork layout shifts
   when background computation starts or finishes.
-
+- Accepted both supported `mandColor` forms (an array of three numbers, or an
+  object with `color.red`, `color.green`, and `color.blue`) when validating
+  MandArt files, so catalog artwork no longer fails to open with
+  "Invalid MandArt JSON data."
+  
 ---
 
 ## [0.2.0] - 2026-11-30

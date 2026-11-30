@@ -24,6 +24,6 @@ export const JSON_CATALOG_PATH = "https://raw.githubusercontent.com/denisecase/M
 
 /** Defaults */
 export const DEFAULT_MANDART_FILE_STEM = "Bhj1";
-export const DEFAULT_MANDART_FILE_URL = "https://raw.githubusercontent.com/denisecase/MandArt-Discoveries/main/brucehjohnson/Examplesstashed/Bhj1.mandart"
+export const DEFAULT_MANDART_FILE_URL = "https://raw.githubusercontent.com/denisecase/MandArt-Discoveries/main/brucehjohnson/Bhj1.mandart"
 export const DEFAULT_CATALOG_SELECTION_STATE = { selectedFile: null };
 export const DEFAULT_MODAL_URL = "https://raw.githubusercontent.com/denisecase/MandArt-Discoveries/main/brucehjohnson/frame_pix/Frame54.mandart"

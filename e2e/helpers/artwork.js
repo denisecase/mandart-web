@@ -26,7 +26,7 @@ import { expect } from "@playwright/test";
 export const DISCOVERIES_URL =
   "https://raw.githubusercontent.com/denisecase/MandArt-Discoveries/main";
 
-export const DEFAULT_ARTWORK_URL = `${DISCOVERIES_URL}/brucehjohnson/Examplesstashed/Bhj1.mandart`;
+export const DEFAULT_ARTWORK_URL = `${DISCOVERIES_URL}/brucehjohnson/Bhj1.mandart`;
 
 export const CATALOG_URL = `${DISCOVERIES_URL}/generated/catalog/catalog.json`;
 
