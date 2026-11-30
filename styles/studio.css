@@ -589,7 +589,14 @@
   }
 
   #artworkProgress[hidden] {
-    display: none;
+    /* WHY: Preserve the artwork position during computation. */
+    /* REQ: Reserve progress indicator space even when idle. */
+    display: block;
+    visibility: hidden;
+  }
+
+  #artworkProgress[hidden] span {
+    animation-play-state: paused;
   }
 
   #artworkProgress span {

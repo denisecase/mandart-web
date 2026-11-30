@@ -11,6 +11,11 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Reserved progress indicator space to prevent artwork layout shifts
+  when background computation starts or finishes.
+
 ---
 
 ## [0.2.0] - 2026-11-30
