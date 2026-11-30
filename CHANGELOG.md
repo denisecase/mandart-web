@@ -11,6 +11,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+---
+
+## [0.2.0] - 2026-11-30
+
 ### Added
 
 - Shared interface design tokens for consistent artistic presentation.
@@ -96,6 +100,14 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Mathematical region and picture aspect ratio readouts.
 - Delayed numeric input commitment to avoid unnecessary grid
   recalculations while typing.
+- Playwright browser end-to-end testing with Chromium.
+- Shared deterministic artwork fixtures and canvas pixel verification utilities.
+- 22 browser regression tests covering application startup, artistic coloring,
+  undo and redo, Gallery selection and filtering, mathematical exploration,
+  workspace navigation, and external service failure recovery.
+- Interactive, headed, and HTML report modes for browser test development.
+- Conditional browser verification in the pre-release workflow when
+  the `e2e/` directory exists.
 
 ### Changed
 
@@ -134,6 +146,13 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Highlight the Clear filters action when filters are active.
 - Clarify Gallery search scope.
 - Improve the invitation to open artwork without an available preview.
+- Updated MandArt WASM dependency to version 0.3.0, incorporating
+  corrected image orientation and rotation conventions.
+- Restricted native Node.js test discovery to `tests/**/*.test.js`
+  to separate unit and integration tests from browser specifications.
+- Improved browser rendering assertions with individual diagnostic
+  results for dimensions, opacity, color, rendering status, and
+  artwork changes.
 
 ### Fixed
 
@@ -155,6 +174,11 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Synchronize existing palette controls without unnecessary
   DOM reconstruction.
 - Avoid redundant rendering requests during Mand color editing.
+- Removed an unnecessary background loading cooldown that could
+  silently discard valid artwork selections.
+- Removed a redundant background file-loading event subscription.
+- Ensured the background loading guard is released when processing
+  completes, including when an error occurs.
 
 ---
 
@@ -225,11 +249,11 @@ versioned, and released.
 - npm: <https://www.npmjs.com/package/@denisecase/mandart-wasm>
 
 Run in **PowerShell** from the repository root.
-Replace the version with the desired engine release version.
+IMPORTANT: Replace the version with the desired engine release version.
 
 ```powershell
-npm view @denisecase/mandart-wasm@0.2.0 --prefer-online
-npm install --save-exact @denisecase/mandart-wasm@0.2.0
+npm view @denisecase/mandart-wasm@0.3.0 --prefer-online
+npm install --save-exact @denisecase/mandart-wasm@0.3.0
 npm run stage:wasm
 npm test
 ```
@@ -268,6 +292,10 @@ if ($LASTEXITCODE -ne 0) {
 
 # Run all unit, integration, and numerical agreement tests.
 npm test
+npm run test:e2e
+
+# optional
+npx playwright show-report
 
 # recommended
 uvx gha-tools autoupdate --pin=all --write .github/workflows
@@ -299,7 +327,8 @@ git push origin :refs/tags/vX.Y.Z
 
 ## Links
 
-[Unreleased]: https://github.com/denisecase/mandart-web/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/denisecase/mandart-web/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/denisecase/mandart-web/releases/tag/v0.2.0
 [0.1.0]: https://github.com/denisecase/mandart-web/releases/tag/v0.1.0
 [0.0.1]: https://github.com/denisecase/mandart-web/releases/tag/v0.0.1
 

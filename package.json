@@ -1,13 +1,22 @@
 {
   "name": "mandart-web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
-  "stage:wasm": "node scripts/stage-wasm.js",
-  "test": "node --test"
+    "stage:wasm": "node scripts/stage-wasm.js",
+    "serve": "http-server . -a 127.0.0.1 -p 8080 -c-1",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:report": "playwright show-report"
   },
   "dependencies": {
-    "@denisecase/mandart-wasm": "0.2.0"
+    "@denisecase/mandart-wasm": "0.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "http-server": "14.1.1"
   }
 }

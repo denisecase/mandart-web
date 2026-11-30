@@ -1,0 +1,141 @@
+// ============================================================
+// e2e/color.spec.js (MANDART-WEB)
+// ============================================================
+// Updated: 2026-11-30
+//
+// WHAT: Verify browser-based artistic editing workflows.
+//
+// WHY: Coloring is the primary MandArt creative experience.
+//
+// REQ: Color changes MUST preserve mathematical inputs.
+// REQ: Undo and redo MUST restore prior artistic results.
+// REQ: Original artwork colors MUST remain recoverable.
+// ============================================================
+
+import { test, expect } from "@playwright/test";
+
+import {
+  openArtwork,
+  waitForArtwork,
+} from "./helpers/artwork.js";
+
+/**
+ * Read the committed mathematical inputs through the
+ * application's existing Explore controls.
+ */
+async function readShapeControls(page) {
+  await page.locator("#workspaceExplore").click();
+
+  const values = await page.locator("#exploreEditor").evaluate(
+    (editor) => {
+      const ids = [
+        "siteImageWidth",
+        "siteImageHeight",
+        "siteCenterX",
+        "siteCenterY",
+        "siteScale",
+        "siteRotation",
+        "siteIterations",
+        "siteEscapeRadiusSquared",
+        "siteExponent",
+        "siteFractionalIterationMin",
+      ];
+
+      return Object.fromEntries(
+        ids.map((id) => [
+          id,
+          editor.querySelector(`#${id}`).value,
+        ]),
+      );
+    },
+  );
+
+  await page.locator("#workspaceColor").click();
+
+  return values;
+}
+
+async function changeInteriorColor(page, color) {
+  await page.locator("#mandColorPicker").fill(color);
+}
+
+test("interior recoloring changes artwork without changing shape", async ({
+  page,
+}) => {
+  await openArtwork(page);
+
+  const before = await waitForArtwork(page);
+  const shapeBefore = await readShapeControls(page);
+
+  await changeInteriorColor(page, "#ff0000");
+
+  const after = await waitForArtwork(page, {
+    previousFingerprint: before.fingerprint,
+  });
+
+  const shapeAfter = await readShapeControls(page);
+
+  expect(after.width).toBe(before.width);
+  expect(after.height).toBe(before.height);
+  expect(after.fingerprint).not.toBe(before.fingerprint);
+  expect(after.blackPixels).toBeLessThan(before.blackPixels);
+
+  expect(shapeAfter).toEqual(shapeBefore);
+});
+
+test("undo and redo restore rendered artwork", async ({
+  page,
+}) => {
+  await openArtwork(page);
+
+  const original = await waitForArtwork(page);
+
+  await changeInteriorColor(page, "#ff0000");
+
+  const recolored = await waitForArtwork(page, {
+    previousFingerprint: original.fingerprint,
+  });
+
+  const undo = page.locator("#undoColorBtn");
+  const redo = page.locator("#redoColorBtn");
+
+  await expect(undo).toBeEnabled();
+  await undo.click();
+
+  const undone = await waitForArtwork(page, {
+    previousFingerprint: recolored.fingerprint,
+  });
+
+  expect(undone.fingerprint).toBe(original.fingerprint);
+
+  await expect(redo).toBeEnabled();
+  await redo.click();
+
+  const redone = await waitForArtwork(page, {
+    previousFingerprint: undone.fingerprint,
+  });
+
+  expect(redone.fingerprint).toBe(recolored.fingerprint);
+});
+
+test("restore original colors restores the original artwork", async ({
+  page,
+}) => {
+  await openArtwork(page);
+
+  const original = await waitForArtwork(page);
+
+  await changeInteriorColor(page, "#ffffff");
+
+  const recolored = await waitForArtwork(page, {
+    previousFingerprint: original.fingerprint,
+  });
+
+  await page.locator("#restoreOriginalColorsBtn").click();
+
+  const restored = await waitForArtwork(page, {
+    previousFingerprint: recolored.fingerprint,
+  });
+
+  expect(restored).toEqual(original);
+});

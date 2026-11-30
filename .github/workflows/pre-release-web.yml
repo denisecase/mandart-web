@@ -1,7 +1,7 @@
 # ============================================================
 # .github/workflows/pre-release-web.yml (STATIC-WEB-REPOS)
 # ============================================================
-# Updated: 2026-11-28
+# Updated: 2026-11-30 (e2e tests)
 #
 # WHAT: Verify the MandArt web application before release.
 #
@@ -14,13 +14,14 @@
 #
 # REQ: All JavaScript syntax checks MUST pass.
 # REQ: All JavaScript integration and unit tests MUST pass.
-# REQ: Required web application files MUST exist.
+# REQ: All browser end-to-end tests MUST pass when e2e/ exists.# REQ: Required web application files MUST exist.
 # REQ: Required WASM distribution files MUST exist.
 # REQ: Never create or modify Git tags automatically.
 # REQ: Never publish a GitHub Release automatically here.
 #
-# OBS: Uses the native Node.js test runner.
-# OBS: No external JavaScript testing framework is required.
+# OBS: Uses the native Node.js test runner for unit and integration tests.
+# OBS: Uses Playwright for browser end-to-end tests when e2e/ exists.
+# OBS: Repositories without e2e/ do not require Playwright.
 # OBS: The computational engine is verified independently
 #      in mandart-engine-rust.
 # OBS: Deployment is managed separately by GitHub Pages.
@@ -135,6 +136,28 @@ jobs:
           npm test
         # WHY: Verify application behavior using the native
         # Node.js test runner.
+
+      - name: B4a) Run browser end-to-end tests if available
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -d e2e ]]; then
+            echo "Installing Playwright Chromium and browser dependencies"
+            npx --no-install playwright install --with-deps chromium
+
+            echo "Running browser end-to-end tests"
+            npm run test:e2e
+          else
+            echo "SKIP: No e2e/ directory found."
+          fi
+        # WHY: Verify actual application behavior in a browser.
+        # WHY: Detect failures involving JavaScript, WASM,
+        #      Web Workers, canvas rendering, and UI interactions.
+        # REQ: Use the locked Playwright dependency restored by npm ci.
+        # REQ: Browser test failures MUST fail verification.
+        # OBS: Repositories without e2e/ skip browser verification.
+        # OBS: Playwright manages the local web server.
 
       - name: B5) Verify working tree remains unchanged
         shell: bash
