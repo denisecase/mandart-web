@@ -281,11 +281,137 @@
         Changing the site requires recalculating the artwork.
       </p>
 
-      <fieldset>
-        <legend>Site definition</legend>
+      <!--
+        WHAT: Mathematical picture definition controls.
+        WHY: Preserve the original MandArt exploration capabilities.
+        REF: SwiftUI TabFind and associated components.
+        REQ: Recalculate after a completed mathematical input change.
+        REQ: Never recalculate during incomplete numeric entry.
+      -->
 
-        <p>Mathematical site controls will be available here.</p>
-      </fieldset>
+      <details name="exploreSections" id="pictureSizeSection">
+        <summary>Set Picture Size</summary>
+
+        <div class="site-fields">
+          <label class="site-field">
+            <span>Width, px</span>
+            <input type="text" inputmode="numeric" id="siteImageWidth" autocomplete="off"
+              title="Enter the width, in pixels, of the picture.">
+          </label>
+
+          <label class="site-field">
+            <span>Height, px</span>
+            <input type="text" inputmode="numeric" id="siteImageHeight" autocomplete="off"
+              title="Enter the height, in pixels, of the picture.">
+          </label>
+        </div>
+
+        <p class="site-readout">
+          Aspect Ratio:
+          <output id="siteAspectRatio"></output>
+        </p>
+      </details>
+
+      <details name="exploreSections" id="pictureCenterSection" open>
+        <summary>Set Picture Center</summary>
+
+        <div class="site-fields">
+          <label class="site-field">
+            <span>Horizontal center (X)</span>
+            <input type="text" id="siteCenterX" autocomplete="off" spellcheck="false"
+              title="Enter the horizontal center of the picture.">
+          </label>
+
+          <label class="site-field">
+            <span>Vertical center (Y)</span>
+            <input type="text" id="siteCenterY" autocomplete="off" spellcheck="false"
+              title="Enter the vertical center of the picture.">
+          </label>
+        </div>
+
+        <p class="site-readout">
+          Region:
+          <output id="siteRegion"></output>
+        </p>
+
+        <details id="exploreMapSection">
+          <summary>Browse mathematical map</summary>
+          <div id="exploreMapContainer"></div>
+        </details>
+      </details>
+
+      <details name="exploreSections" id="magnificationSection">
+        <summary>Set Magnification</summary>
+
+        <label class="site-field">
+          <span>Magnification</span>
+          <input type="text" id="siteScale" autocomplete="off" spellcheck="false"
+            title="Enter the magnification. Calculation may take a while.">
+        </label>
+
+        <div class="site-zoom-group">
+          <span>Zoom by 2</span>
+
+          <div class="site-zoom-controls">
+            <button type="button" id="siteZoomOut" aria-label="Zoom out by 2">−</button>
+
+            <span>2</span>
+
+            <button type="button" id="siteZoomIn" aria-label="Zoom in by 2">+</button>
+          </div>
+        </div>
+
+        <div class="site-zoom-group">
+          <label for="siteZoomMultiplier">Custom Zoom</label>
+
+          <div class="site-zoom-controls">
+            <button type="button" id="siteCustomZoomOut" aria-label="Zoom out by custom multiplier">−</button>
+
+            <input type="text" id="siteZoomMultiplier" inputmode="decimal" value="5"
+              title="Enter a multiplier from 1.0001 to 10.">
+
+            <button type="button" id="siteCustomZoomIn" aria-label="Zoom in by custom multiplier">+</button>
+          </div>
+
+          <small>1.0001 to 10</small>
+        </div>
+      </details>
+
+      <details name="exploreSections" id="rotationAndMoreSection">
+        <summary>Rotation and More</summary>
+
+        <label class="site-field">
+          <span>Maximum tries</span>
+          <input type="text" id="siteIterations" autocomplete="off"
+            title="A larger value can reveal finer detail but increases calculation time.">
+        </label>
+
+        <label class="site-field">
+          <span>Rotation (degrees)</span>
+          <input type="text" id="siteRotation" autocomplete="off"
+            title="Enter the counter-clockwise rotation in degrees.">
+        </label>
+
+        <label class="site-field">
+          <span>Color smoothing limit</span>
+          <input type="text" id="siteEscapeRadiusSquared" autocomplete="off"
+            title="Enter the squared escape radius. Larger values can increase calculation time.">
+        </label>
+
+        <label class="site-field">
+          <span>Exponent</span>
+          <input type="text" inputmode="numeric" id="siteExponent" autocomplete="off"
+            title="The standard Mandelbrot set uses exponent 2.">
+        </label>
+
+        <label class="site-field">
+          <span>Fractional iteration minimum</span>
+          <input type="text" id="siteFractionalIterationMin" autocomplete="off">
+        </label>
+      </details>
+
+      <p id="siteEditorStatus" class="site-editor-status" role="status" aria-live="polite"></p>
+
     </aside>
 
     <!--

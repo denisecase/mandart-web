@@ -11,6 +11,7 @@ import { initButtonSaveFilePngWiring } from "./wiring-button-save-file-png.js";
 
 import { initCanvasWiring } from "./wiring-canvas.js";
 import { initWorkspaceWiring } from "./wiring-workspaces.js";
+import { initMathExplorerControls } from "../components/MathExplorerControls.js";
 import { initColorEditorWiring } from "./wiring-color-editor.js";
 import { initFileSelectOpenWiring } from "./wiring-file-select-open.js";
 
@@ -49,6 +50,9 @@ export function initWiring() {
 
   // Creative workspace navigation
   initWorkspaceWiring();
+
+  // Mathematical exploration controls
+  initMathExplorerControls();
 
   // Save Operations
   initSaveMandart();

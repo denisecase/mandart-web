@@ -16,23 +16,21 @@
 // OBS: Explore and Collection panels are initial UI foundations.
 // ============================================================
 
-import { eventBus } from "../state/state-all.js";
-
 const initializedNavigations = new WeakSet();
 
 const WORKSPACES = [
-    {
-        buttonId: "workspaceColor",
-        panelId: "colorEditor",
-    },
-    {
-        buttonId: "workspaceExplore",
-        panelId: "exploreEditor",
-    },
-    {
-        buttonId: "workspaceCollection",
-        panelId: "collectionEditor",
-    },
+  {
+    buttonId: "workspaceColor",
+    panelId: "colorEditor",
+  },
+  {
+    buttonId: "workspaceExplore",
+    panelId: "exploreEditor",
+  },
+  {
+    buttonId: "workspaceCollection",
+    panelId: "collectionEditor",
+  },
 ];
 
 /**
@@ -42,63 +40,48 @@ const WORKSPACES = [
  *      They must not trigger mathematical recalculation.
  */
 export function initWorkspaceWiring() {
-    const navigation = document.getElementById("workspaceNav");
+  const navigation = document.getElementById("workspaceNav");
 
-    if (!navigation || initializedNavigations.has(navigation)) {
-        return;
+  if (!navigation || initializedNavigations.has(navigation)) {
+    return;
+  }
+
+  const workspaces = WORKSPACES.map((workspace) => ({
+    button: document.getElementById(workspace.buttonId),
+    panel: document.getElementById(workspace.panelId),
+  }));
+
+  if (workspaces.some(({ button, panel }) => !button || !panel)) {
+    console.error("ERROR Workspace navigation elements missing.");
+    return;
+  }
+
+  /**
+   * Activate an editing workspace.
+   *
+   * @param {string} buttonId Selected workspace button.
+   */
+  function activateWorkspace(buttonId) {
+    for (const { button, panel } of workspaces) {
+      const active = button.id === buttonId;
+
+      button.setAttribute("aria-pressed", String(active));
+
+      panel.hidden = !active;
     }
+  }
 
-    const workspaces = WORKSPACES.map((workspace) => ({
-        button: document.getElementById(workspace.buttonId),
-        panel: document.getElementById(workspace.panelId),
-    }));
+  // Connect each editing workspace.
 
-    const galleryButton =
-        document.getElementById("workspaceGallery");
-
-    if (
-        !galleryButton ||
-        workspaces.some(({ button, panel }) => !button || !panel)
-    ) {
-        console.error("ERROR Workspace navigation elements missing.");
-        return;
-    }
-
-    /**
-     * Activate an editing workspace.
-     *
-     * @param {string} buttonId Selected workspace button.
-     */
-    function activateWorkspace(buttonId) {
-        for (const { button, panel } of workspaces) {
-            const active = button.id === buttonId;
-
-            button.setAttribute(
-                "aria-pressed",
-                String(active),
-            );
-
-            panel.hidden = !active;
-        }
-    }
-
-    // Connect each editing workspace.
-
-    for (const { button } of workspaces) {
-        button.addEventListener("click", () => {
-            activateWorkspace(button.id);
-        });
-    }
-
-    // WHY: Reuse existing discovery catalog event wiring.
-
-    galleryButton.addEventListener("click", () => {
-        eventBus.emit("request-catalog");
+  for (const { button } of workspaces) {
+    button.addEventListener("click", () => {
+      activateWorkspace(button.id);
     });
+  }
 
-    // REQ: Begin in the artistic coloring workspace.
+  // REQ: Begin in the artistic coloring workspace.
 
-    activateWorkspace("workspaceColor");
+  activateWorkspace("workspaceColor");
 
-    initializedNavigations.add(navigation);
+  initializedNavigations.add(navigation);
 }

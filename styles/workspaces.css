@@ -169,3 +169,246 @@
   }
 
 }
+
+/* ============================================================
+   MATHEMATICAL EXPLORATION CONTROLS
+   ============================================================ */
+
+/*
+ * WHAT: Mathematical picture definition and navigation controls.
+ * WHY: Preserve the original MandArt exploration experience
+ *      in a responsive artistic workspace.
+ *
+ * REQ: Preserve precise numeric input.
+ * REQ: Use existing MandArt design tokens.
+ * REQ: Support keyboard, pointer, and touch interactions.
+ */
+
+@media screen {
+  #exploreEditor {
+    gap: var(--ui-space-md);
+  }
+
+  #exploreEditor details {
+    min-width: 0;
+
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  #exploreEditor details > summary {
+    min-height: var(--ui-target-size);
+    box-sizing: border-box;
+
+    padding: var(--ui-space-md);
+
+    color: var(--ui-text);
+    font-size: 0.9375rem;
+    font-weight: 500;
+
+    cursor: pointer;
+  }
+
+  #exploreEditor details > summary:hover,
+  #exploreEditor details[open] > summary {
+    color: var(--ui-accent);
+  }
+
+  #exploreEditor details > :not(summary) {
+    margin: var(--ui-space-md);
+  }
+
+  /* ==========================================================
+     NUMERIC INPUTS
+     ========================================================== */
+
+  .site-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: var(--ui-space-md);
+  }
+
+  .site-field {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: var(--ui-space-xs);
+
+    color: var(--ui-text-secondary);
+    font-size: 0.8125rem;
+  }
+
+  .site-field input,
+  #siteZoomMultiplier {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--ui-target-size);
+
+    box-sizing: border-box;
+
+    margin: 0;
+    padding: var(--ui-space-sm);
+
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+
+    font-family: inherit;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+
+    text-align: right;
+  }
+
+  /*
+   * WHY: Preserve readable mathematical precision.
+   *      Do not truncate significant numeric digits.
+   */
+
+  #siteCenterX,
+  #siteCenterY,
+  #siteScale {
+    font-family: monospace;
+  }
+
+  #pictureCenterSection .site-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #exploreEditor input[aria-invalid="true"] {
+    border: 2px dashed var(--ui-text-secondary);
+  }
+
+  #exploreEditor input:focus-visible,
+  #exploreEditor button:focus-visible,
+  #exploreEditor summary:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+  }
+
+  /* ==========================================================
+     MAGNIFICATION
+     ========================================================== */
+
+  .site-zoom-group {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--ui-space-sm);
+    padding-top: var(--ui-space-md);
+
+    border-top: 1px solid var(--ui-border);
+
+    color: var(--ui-text-secondary);
+    font-size: 0.8125rem;
+  }
+
+  .site-zoom-controls {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+
+    gap: var(--ui-space-sm);
+
+    text-align: center;
+  }
+
+  .site-zoom-controls button {
+    width: 44px;
+    min-height: var(--ui-target-size);
+
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-sm);
+
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .site-zoom-controls button:hover {
+    background: var(--ui-accent-hover);
+  }
+
+  #siteZoomMultiplier {
+    text-align: center;
+  }
+
+  /* ==========================================================
+     MATHEMATICAL READOUTS
+     ========================================================== */
+
+  .site-readout {
+    color: var(--ui-text-secondary);
+    font-size: 0.8125rem;
+  }
+
+  .site-readout output {
+    color: var(--ui-text);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .site-editor-status {
+    min-height: 1.5em;
+    margin: 0;
+
+    color: var(--ui-text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  /* ==========================================================
+     EMBEDDED MATHEMATICAL MAP
+     ========================================================== */
+
+  #exploreMapContainer {
+    min-width: 0;
+  }
+
+  #exploreMapContainer .mandart-map {
+    padding: 0;
+
+    background: transparent;
+    border: 0;
+  }
+
+  #exploreMapContainer .mandart-map[hidden] {
+    display: none;
+  }
+
+  #exploreMapContainer .mandart-map-heading {
+    display: none;
+  }
+
+  /* WHY: Discovery counts are not needed for site selection. */
+
+  #exploreMapContainer .mandart-map-legend {
+    display: none;
+  }
+
+  #exploreMapContainer .mandart-map-status {
+    font-size: 0.75rem;
+  }
+
+  #exploreMapContainer .mandart-map-hover-status {
+    display: none;
+  }
+
+  /* ==========================================================
+     PHONE AND TABLET
+     ========================================================== */
+
+  @media (max-width: 600px) {
+    .site-field input,
+    #siteZoomMultiplier {
+      font-size: 1rem;
+    }
+  }
+}

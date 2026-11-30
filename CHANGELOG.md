@@ -87,6 +87,15 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Synchronized map and Gallery region selection.
 - On-demand map loading with pointer, touch, and keyboard-accessible
   region selection.
+- Mathematical exploration controls based on the original MandArt
+  application.
+- Editable picture dimensions, mathematical center, magnification,
+  rotation, and calculation parameters.
+- Standard and custom magnification controls.
+- Interactive map selection of mathematical picture centers.
+- Mathematical region and picture aspect ratio readouts.
+- Delayed numeric input commitment to avoid unnecessary grid
+  recalculations while typing.
 
 ### Changed
 
