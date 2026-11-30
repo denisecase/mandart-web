@@ -1,7 +1,7 @@
 # ============================================================
-# .gitignore (ALL-REPOS)
+# .gitignore (ALL-REPOS + CUSTOM)
 # ============================================================
-# Updated: 2026-10-11
+# Updated: 2026-11-30
 #
 # WHAT: A Git configuration file that identifies files and directories
 #       that should not be included in the repository's version history.
@@ -367,3 +367,11 @@ docs/assets/data/view-analytics.json
 docs/assets/data/guide-context.json
 # marimo WASM export; built at deploy time, not committed
 docs/app/
+
+# === PLAYWRIGHT GENERATED OUTPUT ===
+# WHY: Browser test reports and diagnostic artifacts are
+#      generated locally and during continuous integration.
+
+/playwright-report/
+/test-results/
+/playwright/.cache/
