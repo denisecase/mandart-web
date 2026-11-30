@@ -272,7 +272,7 @@ export function createMandArtMap({
     const count = regionCounts.get(region) ?? 0;
     const noun = count === 1 ? "discovery" : "discoveries";
 
-    return `${region} — ${count} ${noun}`;
+    return `${region} - ${count} ${noun}`;
   }
 
   /**

@@ -98,5 +98,5 @@ export function getCatalogLabels(catalog) {
   const counts = new Map();
   for (const item of catalog) counts.set(item.name, (counts.get(item.name) ?? 0) + 1);
   return new Map(catalog.map((item) => [item.id ?? item.mandart_url,
-    counts.get(item.name) > 1 ? `${item.name} — ${item.source_path ?? item.mandart_url}` : item.name]));
+    counts.get(item.name) > 1 ? `${item.name} - ${item.source_path ?? item.mandart_url}` : item.name]));
 }

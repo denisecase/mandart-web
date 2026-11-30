@@ -108,10 +108,10 @@ test("Catalog preserves thumbnail paths", () => {
 
 test("Catalog preserves Unicode display names", () => {
   const item = new Catalog({
-    name: "Étoile — 星",
+    name: "Étoile - 星",
   });
 
-  assert.equal(item.name, "Étoile — 星");
+  assert.equal(item.name, "Étoile - 星");
 });
 
 test("Catalog instances do not modify supplied metadata", () => {
