@@ -49,7 +49,8 @@ export async function getMandartJsonStringFromUrl(url) {
         // If we reach here, loading and validation succeeded.
         // Update the file state (this will update the label).
         const success = updateFileState({
-            currentFilename: filename,
+            // REQ: Keep the exact URL as identity, including when display names collide.
+            currentFilename: url,
             source: 'catalog',
             lastLoadedJson: jsonString
         });

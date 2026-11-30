@@ -1,49 +1,40 @@
 // services/catalog-fetcher.js
-// Reads the assets MandArt discoveries JSON file to get the URLs
+// Reads the versioned discovery catalog without blocking initial artwork display.
+import { JSON_CATALOG_PATH } from "../constants.js";
+import { getCatalogState, setCatalogState, getCatalogLoadState, setCatalogLoadStatus } from "../state/state-catalog.js";
+import { projectCatalog } from "./catalog-projector.js";
+import { findCatalogSelection } from "../utils/catalog-filters.js";
 
-import { JSON_CATALOG_PATH } from '../constants.js';
-import { getCatalogState, setCatalogState } from '../state/state-catalog.js';
-
-/**
- * Fetch the MandArt catalog.
- * @param {string} [catalogPath=JSON_CATALOG_PATH] - Path to the catalog file.
- * @returns {Promise<Array<Catalog>>} The catalog data.
- */
-export async function fetchCatalog(catalogPath = JSON_CATALOG_PATH) {
-    console.log(`CATALOG: Fetching catalog from ${catalogPath}`);
-
-    // Ensure we only load the catalog once
-    const catalogState = getCatalogState();
-    if (catalogState.length > 0) {
-        console.warn("CATALOG already loaded. Skipping fetch.");
-        return catalogState;
+/** Fetch once on success, share concurrent requests, and allow retry on failure. */
+export function createCatalogFetcher({
+  fetchImpl = (...args) => fetch(...args),
+  getState = getCatalogState, setState = setCatalogState,
+  getLoadState = getCatalogLoadState, setStatus = setCatalogLoadStatus,
+} = {}) {
+  let pending = null;
+  return function fetchCatalog(catalogPath = JSON_CATALOG_PATH) {
+    if (getLoadState().status === "loaded") return Promise.resolve(getState());
+    if (!pending) {
+      setStatus("loading");
+      pending = Promise.resolve().then(async () => {
+        const response = await fetchImpl(catalogPath);
+        if (!response.ok) throw new Error(`Failed to fetch catalog (status ${response.status})`);
+        const projected = projectCatalog(await response.json(), response.url || catalogPath);
+        setState(projected);
+        setStatus("loaded");
+      }).catch((error) => {
+        setStatus("error", error.message);
+        throw error; // Failure is not an empty catalog.
+      }).finally(() => { pending = null; });
     }
+    // Each caller receives its own independent metadata snapshot.
+    return pending.then(() => getState());
+  };
+}
 
-    try {
-        const response = await fetch(catalogPath);
-        if (!response.ok) {
-            throw new Error(`Failed to fetch catalog (status ${response.status})`);
-        }
+export const fetchCatalog = createCatalogFetcher();
 
-        const jsonData = await response.json();
-        console.log(`CATALOG: Fetched ${jsonData.length} items`);
-
-        // Ensure that URLs in the catalog are properly encoded
-        const processedCatalog = jsonData.map(item => ({
-            name: item.name ?? "Unnamed Item",  // Default if 'name' is missing
-            mandart_url: item.mandart_url ? encodeURI(item.mandart_url) : "",  // Encoding the mandart URL
-            png_path: item.png_path ?? "",  // Default empty if 'png_path' is missing
-        }));
-
-        // Sort catalog alphabetically by name (case-insensitive)
-        processedCatalog.sort((a, b) => (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: 'base' }));
-
-        // Store in state
-        setCatalogState(processedCatalog);
-
-        return processedCatalog;
-    } catch (error) {
-        console.error("CATALOG: Error fetching catalog:", error);
-        return [];  // Return empty array on error
-    }
+/** Resolve a selection by occurrence identity or exact URL, never a display name. */
+export async function getUrlFromCatalogSelection(selection) {
+  return findCatalogSelection(await fetchCatalog(), selection)?.mandart_url ?? null;
 }

@@ -3,10 +3,18 @@
 
 import { getUIElement } from "../globals.js";
 import { eventBus } from "../state/state-all.js";
+import {
+  getCatalogState,
+  getCatalogLoadState,
+} from "../state/state-catalog.js";
+import { getCatalogFilters } from "../state/state-catalog-filters.js";
+import { chooseCatalogSurprise } from "../utils/catalog-filters.js";
+import { initGalleryFilterControls } from "../components/GalleryFilterControls.js";
 import { fetchCatalog } from "../services/catalog-fetcher.js";
 import { getMandartJsonStringFromUrl } from "../services/get-mandart-json-string-from-url.js";
 import {
   renderCatalogUI,
+  renderCatalogGrid,
   renderCatalogLoading,
   renderCatalogError,
 } from "../render/render-catalog.js";
@@ -43,6 +51,42 @@ export function initModalCatalogWiring() {
     return;
   }
 
+  // === GALLERY FILTER CONTROLS ===
+
+  const galleryFilters = initGalleryFilterControls();
+
+  // Shared by Gallery and dropdown; fetchCatalog deduplicates concurrent requests.
+  const ensureCatalog = async () => {
+    if (getCatalogLoadState().status !== "loaded") {
+      galleryFilters?.setReady(false);
+      renderCatalogLoading();
+    }
+
+    try {
+      await fetchCatalog();
+
+      // REQ: Populate controls from current catalog metadata.
+      galleryFilters?.setCatalog(getCatalogState());
+
+      renderCatalogUI();
+    } catch (error) {
+      console.error("ERROR Catalog Modal: Error loading catalog:", error);
+      galleryFilters?.setReady(false);
+      renderCatalogError();
+    }
+  };
+
+  // REQ: Synchronize controls with shared filter state.
+  // WHY: Filter changes must not rebuild the artwork dropdown.
+  // OBS: Future map interactions can update the same filter state.
+  eventBus.subscribe("catalog-filters-changed", () => {
+    galleryFilters?.sync();
+
+    if (getCatalogLoadState().status === "loaded") {
+      renderCatalogGrid();
+    }
+  });
+
   // Listen for 'request-catalog' event
   eventBus.subscribe("request-catalog", async () => {
     console.log("Catalog Modal: Received request-catalog event");
@@ -50,20 +94,7 @@ export function initModalCatalogWiring() {
     // Show the modal
     catalogModal.style.display = "block";
 
-    // Fetch and render catalog entries
-    try {
-      // Show loading state
-      renderCatalogLoading();
-
-      // Get the catalog entries
-      await fetchCatalog();
-
-      // Let the render function handle updating the UI
-      renderCatalogUI();
-    } catch (error) {
-      console.error("ERROR Catalog Modal: Error loading catalog:", error);
-      renderCatalogError("Error loading catalog.");
-    }
+    await ensureCatalog();
   });
 
   // WHY: Discover a random artwork without changing its
@@ -72,17 +103,15 @@ export function initModalCatalogWiring() {
   const surpriseButton = document.getElementById("gallerySurpriseBtn");
 
   if (surpriseButton) {
-    surpriseButton.addEventListener("click", () => {
-      const items = mandartList.querySelectorAll(".mandart-item[data-url]");
-
-      if (items.length === 0) {
-        return;
-      }
-
-      const index = Math.floor(Math.random() * items.length);
-
-      // REQ: Reuse the existing artwork selection handler.
-      items[index].click();
+    surpriseButton.addEventListener("click", async () => {
+      const item = chooseCatalogSurprise(
+        getCatalogState(),
+        getCatalogFilters(),
+      );
+      if (!item) return;
+      // REQ: Reuse the existing artwork loading service and the current matching set.
+      catalogModal.style.display = "none";
+      await loadCatalogArtwork(item.mandart_url);
     });
   }
 
@@ -126,6 +155,9 @@ export function initModalCatalogWiring() {
 
   const fileSelect = getUIElement("fileSelect");
   if (fileSelect) {
+    // Focus/pointer interaction loads on demand; an error remains retryable.
+    fileSelect.addEventListener("focus", ensureCatalog);
+    fileSelect.addEventListener("pointerdown", ensureCatalog);
     fileSelect.addEventListener("change", async (event) => {
       const selectedValue = fileSelect.value;
       console.log(`Dropdown: Selection changed: ${selectedValue}`);

@@ -74,7 +74,14 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   map coordinates, and responsive transformations.
 - Exhaustive round-trip verification of all 1920
   mathematical region centers and image overlays.
-  
+- Advanced discovery catalog integration with MandArt Discoveries schema 2.0.0.
+- Gallery search by artwork name, artistic form, mathematical region, collection, and contributor.
+- Combinable Gallery filters with discovery counts and reset controls.
+- Support for browsing unclassified discoveries.
+- Contributor attribution and source provenance in Gallery artwork cards.
+- Automated tests for catalog metadata, occurrence identity, URL resolution, and filtering.
+- Dynamic discovery counts in Gallery classification filters.
+
 ### Changed
 
 - Establish a neutral grayscale interface with lime-green interactive
@@ -99,6 +106,19 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Position color spacing alongside global artistic controls.
 - Replace legacy color spacing toggle with native accessible
   disclosure controls consistent with other palette sections.
+- Load discovery catalog metadata on demand to improve application startup performance.
+- Use explicit catalog thumbnail associations rather than inferred image filenames.
+- Distinguish discoveries with identical names while preserving original artwork identity.
+- Improve Gallery artwork captions, responsive filter controls, and missing-preview presentation.
+- Preserve active filters when reopening the Gallery.
+- Limit Surprise me to discoveries matching the active filters.
+- Keep Gallery filtering independent of artwork selection and the catalog dropdown.
+- Improve catalog loading, empty-result, and error feedback.
+- Update filter counts according to other active search and
+  classification filters.
+- Highlight the Clear filters action when filters are active.
+- Clarify Gallery search scope.
+- Improve the invitation to open artwork without an available preview.
 
 ### Fixed
 

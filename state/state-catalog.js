@@ -41,3 +41,14 @@ export function setCatalogState(newCatalog) {
     isCatalogLoaded = true;
     return true;
 }
+
+// A loaded empty catalog is distinct from an idle or failed request.
+let requestStatus = "idle";
+let requestError = null;
+export function getCatalogLoadState() {
+    return { status: isCatalogLoaded ? "loaded" : requestStatus, error: requestError };
+}
+export function setCatalogLoadStatus(status, error = null) {
+    requestStatus = status;
+    requestError = error;
+}

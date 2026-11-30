@@ -8,7 +8,6 @@ import { initWasmService as initWasm, getWasmModule } from './services/wasm-init
 import { initRenderCanvas } from './render/render-canvas.js';
 import { initColorEditorControls } from './components/ColorEditorControls.js';
 import { initRenderColorEditor } from './render/render-color-editor.js';
-import { fetchCatalog } from './services/catalog-fetcher.js';
 import { getMandartJsonStringFromUrl } from './services/get-mandart-json-string-from-url.js';
 import { initRenderCatalog } from './render/render-catalog.js';
 import { setCatalogSelection } from './state/state-dropdown-file-select.js';
@@ -36,9 +35,7 @@ export async function initApp() {
         if (!getWasmModule()) throw new Error("ERROR Failed to initialize WASM module");
         console.log("APP INIT 5 WASM initialized");
 
-        // Fetch MandArt Catalog first
-        await fetchCatalog();
-        console.log("APP INIT 6 MandArt catalog fetched");
+        // REQ: Catalog requests are on demand; initial artwork must not wait for Gallery metadata.
 
         // Set the catalog selection to the default file
         setCatalogSelection(DEFAULT_MANDART_FILE_URL);

@@ -13,9 +13,16 @@ export default class Catalog {
     // REQ: Encode artwork URLs without encoding existing percent escapes.
     // WHY: Repeated model construction and state access must preserve URLs.
     this.mandart_url = data.mandart_url
-      ? encodeURI(data.mandart_url).replace(/%25([0-9a-fA-F]{2})/g, "%$1")
+      ? new URL(data.mandart_url).href
       : "";
     this.png_path = data.png_path ?? "";
+    // REQ: Project only lightweight metadata; copy nested provenance independently.
+    for (const key of ["id", "source_path", "source_url", "definition_sha256",
+      "thumbnail_status", "thumbnail_evidence", "forms", "collections", "contributor",
+      "source_organization", "organization_labels", "assigned_region", "computed_region",
+      "assigned_region_evidence", "assigned_source_label", "mapping_status"]) {
+      if (Object.hasOwn(data, key)) this[key] = structuredClone(data[key]);
+    }
   }
 
   /**
@@ -23,10 +30,6 @@ export default class Catalog {
    * @returns {Object} JSON-friendly object
    */
   toJSON() {
-    return {
-      name: this.name,
-      mandart_url: this.mandart_url,
-      png_path: this.png_path,
-    };
+    return structuredClone({ ...this });
   }
 }

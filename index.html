@@ -320,12 +320,67 @@
           aria-label="Close discovery gallery">&times;</button>
         <h2>Discover MandArt</h2>
 
+        <!--
+          WHAT: Discovery Gallery search and filtering controls.
+          WHY: Support artistic and mathematical discovery without
+               requiring visitors to understand the underlying mathematics.
+          REQ: All artwork is visible when no filters are active.
+        -->
         <div class="gallery-toolbar">
-          <p>Choose a mathematical discovery to make your own.</p>
+          <div class="gallery-intro">
+            <p>Choose a mathematical discovery to make your own.</p>
 
-          <button type="button" id="gallerySurpriseBtn">
-            Surprise me
-          </button>
+            <button type="button" id="gallerySurpriseBtn">
+              Surprise me
+            </button>
+          </div>
+
+          <div class="gallery-search-row">
+            <input type="search" id="gallerySearchInput" placeholder="Search names, forms, regions..."
+              aria-label="Search artwork names, filenames, forms, regions, collections, and contributors"
+              autocomplete="off">
+
+            <button type="button" id="galleryClearFiltersBtn">
+              Clear filters
+            </button>
+          </div>
+
+          <div class="gallery-filters" role="group" aria-label="Filter discoveries">
+
+            <label class="gallery-filter">
+              <span>Artistic form</span>
+              <select id="galleryFormFilter">
+                <option value="">All forms</option>
+              </select>
+            </label>
+
+            <label class="gallery-filter">
+              <span>Region</span>
+              <select id="galleryRegionFilter">
+                <option value="">All regions</option>
+              </select>
+            </label>
+
+            <label class="gallery-filter">
+              <span>Collection</span>
+              <select id="galleryCollectionFilter">
+                <option value="">All collections</option>
+              </select>
+            </label>
+
+            <label class="gallery-filter">
+              <span>Contributor</span>
+              <select id="galleryContributorFilter">
+                <option value="">All contributors</option>
+              </select>
+            </label>
+
+          </div>
+
+          <div class="gallery-results-row">
+            <p id="galleryCatalogStatus" role="status" aria-live="polite"></p>
+          </div>
+
         </div>
 
         <div id="mandartList" class="grid-container"></div>

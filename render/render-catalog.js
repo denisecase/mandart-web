@@ -1,150 +1,165 @@
-// render/render-catalog.js (updated)
-// Handles catalog UI updates (dropdown & modal)
-
-import { getCatalogState } from "../state/state-catalog.js";
+// render/render-catalog.js
+// Handles catalog UI updates (dropdown & modal).
+import {
+  getCatalogState,
+  getCatalogLoadState,
+} from "../state/state-catalog.js";
 import { getUIElement } from "../globals.js";
-import { INPUT_PATH } from "../constants.js";
-import { eventBus } from "../state/state-all.js";
 import { getFileState } from "../state/state-file.js";
+import { getCatalogFilters } from "../state/state-catalog-filters.js";
+import {
+  filterCatalog,
+  getCatalogLabels,
+  findCatalogSelection,
+} from "../utils/catalog-filters.js";
+import { renderCatalogOptions } from "./render-catalog-dropdown.js";
 
-/**
- * **Initialize Catalog Rendering**
- * - Retrieves static catalog data.
- * - Renders dropdown and thumbnails.
- */
+/** Initialize Catalog Rendering: render available metadata without starting a request. */
 export function initRenderCatalog() {
-  console.log("RENDER: Initializing catalog rendering...");
-
-  // Perform initial render using static catalog data.
   renderCatalogUI();
-
-  console.log("RENDER: Catalog rendering initialized.");
 }
 
-/**
- * **Render the catalog UI**
- * - Updates dropdown and thumbnail grid
- */
-export function renderCatalogUI() {
-  console.log("RENDER: Updating catalog UI...");
+function showStatus(message, disabled) {
+  const status = document.getElementById("galleryCatalogStatus");
+  if (status) status.textContent = message;
+  const surprise = document.getElementById("gallerySurpriseBtn");
+  if (surprise) surprise.disabled = disabled;
+}
 
+/** Render the catalog UI: preserve the existing dropdown and thumbnail grid. */
+export function renderCatalogUI() {
   const catalog = getCatalogState();
+  const fileState = getFileState();
   const fileSelect = getUIElement("fileSelect");
   const catalogContainer = getUIElement("mandartList");
+  if (fileSelect) renderCatalogOptions(fileSelect, catalog, fileState);
+  if (!catalogContainer) return;
 
-  if (!fileSelect || !catalogContainer) {
-    console.error("ERROR RENDER: Catalog UI elements not found.");
-    return;
-  }
+  renderCatalogGrid();
+}
 
-  // Update file dropdown
-  fileSelect.innerHTML = ""; // Clear previous options
-
-  // Populate dropdown with catalog items
-  const dropdownFragment = document.createDocumentFragment();
-
-  // WHY: Represent artwork not currently selected from the catalog.
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "Select artwork";
-  placeholder.disabled = true;
-
-  dropdownFragment.appendChild(placeholder);
-  catalog.forEach((item) => {
-    const option = document.createElement("option");
-    option.value = item.mandart_url;
-    option.textContent = item.name;
-    dropdownFragment.appendChild(option);
-  });
-  fileSelect.appendChild(dropdownFragment);
-
-  // REQ: Rebuilding the catalog must not lose the current selection.
-  // WHY: Opening Discover also rebuilds the dropdown.
+/**
+ * Render discoveries matching the current Gallery filters.
+ *
+ * WHY: Changing Gallery filters must not rebuild the artwork
+ *      selection dropdown or change the selected artwork.
+ */
+export function renderCatalogGrid() {
+  const catalog = getCatalogState();
   const fileState = getFileState();
+  const catalogContainer = getUIElement("mandartList");
 
-  const matches =
+  if (!catalogContainer) return;
+
+  const matching = filterCatalog(catalog, getCatalogFilters());
+  const labels = getCatalogLabels(catalog);
+  const selected =
     fileState.source === "catalog"
-      ? catalog.filter(
-          (item) =>
-            item.mandart_url === fileState.currentFilename ||
-            item.name === fileState.currentFilename,
-        )
-      : [];
+      ? findCatalogSelection(catalog, fileState.currentFilename)
+      : null;
+  catalogContainer.innerHTML = "";
+  const fragment = document.createDocumentFragment();
+  for (const item of matching) {
+    // WHY: Artwork cards are interactive controls. Native buttons support keyboard and touch.
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "mandart-item";
+    const label = labels.get(item.id ?? item.mandart_url);
+    card.setAttribute("aria-label", `Open artwork: ${label}`);
+    card.setAttribute(
+      "aria-pressed",
+      String(selected?.mandart_url === item.mandart_url),
+    );
+    card.dataset.url = item.mandart_url;
+    card.dataset.name = item.name;
+    card.dataset.id = item.id ?? item.mandart_url;
+    card.title = item.source_path ?? item.mandart_url;
+    // WHY: Missing thumbnails must not make artwork inaccessible.
+    const placeholder = document.createElement("span");
+    placeholder.className = "gallery-preview-placeholder";
+    placeholder.textContent = "Click to view this artwork";
+    placeholder.hidden = Boolean(item.png_path);
+    if (item.png_path) {
+      const img = document.createElement("img");
+      // WHY: Defer offscreen image requests and decoding. Never synthesize image filenames.
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.src = item.png_path;
+      img.alt = item.name;
+      img.onerror = () => {
+        img.style.display = "none";
+        placeholder.hidden = false;
+      };
+      card.appendChild(img);
+    }
+    card.appendChild(placeholder);
+    // Add name display and preserve contributor attribution even when an image fails.
+    const caption = document.createElement("span");
+    caption.className = "gallery-card-caption";
 
-  fileSelect.value = matches.length === 1 ? matches[0].mandart_url : "";
+    const name = document.createElement("span");
+    name.className = "gallery-card-name";
+    name.textContent = label;
 
-  // Disable dropdown if empty
-  fileSelect.disabled = catalog.length === 0;
+    caption.appendChild(name);
 
-  // Update catalog thumbnails
-  catalogContainer.innerHTML = ""; // Clear previous items
-  const catalogFragment = document.createDocumentFragment();
+    if (item.contributor?.name) {
+      const contributor = document.createElement("span");
+      contributor.className = "gallery-card-contributor";
+      contributor.textContent = item.contributor.name;
 
-  catalog.forEach((item) => {
-    // WHY: Artwork cards are interactive controls.
-    //      Native buttons support keyboard and touch activation.
-    const div = document.createElement("button");
-    div.type = "button";
-    div.className = "mandart-item";
-    div.setAttribute("aria-label", `Open artwork: ${item.name}`);
-    div.dataset.url = item.mandart_url;
-    div.dataset.name = item.name;
+      caption.appendChild(contributor);
+    }
 
-    const img = document.createElement("img");
+    card.appendChild(caption);
+    fragment.appendChild(card);
+  }
+  catalogContainer.appendChild(fragment);
 
-    // WHY: The discovery catalog contains many artwork thumbnails.
-    //      Defer offscreen image requests and image decoding.
-    img.loading = "lazy";
-    img.decoding = "async";
+  if (getCatalogLoadState().status === "loaded") {
+    // REQ: Distinguish empty filter results from loading failures.
+    if (matching.length === 0) {
+      const message = document.createElement("p");
+      message.className = "gallery-empty";
+      message.textContent =
+        catalog.length === 0
+          ? "No discoveries are currently available."
+          : "No discoveries match your filters.";
 
-    img.src = `${INPUT_PATH}${item.name}.png`;
-    img.alt = item.name;
+      catalogContainer.appendChild(message);
+    }
 
-    img.onerror = () => {
-      img.style.display = "none";
-      div.textContent = item.name;
-    };
+    const count =
+      matching.length === catalog.length
+        ? `${catalog.length} discoveries`
+        : `${matching.length} of ${catalog.length} discoveries`;
 
-    div.appendChild(img);
-
-    // Add name display
-    const nameSpan = document.createElement("span");
-    nameSpan.textContent = item.name;
-    div.appendChild(nameSpan);
-
-    catalogFragment.appendChild(div);
-  });
-
-  catalogContainer.appendChild(catalogFragment);
-
-  console.log(`RENDER: Updated UI with ${catalog.length} catalog items.`);
+    showStatus(count, matching.length === 0);
+  }
 }
 
-/**
- * **Render loading state in catalog modal**
- */
+/** Render loading state in the existing catalog modal. */
 export function renderCatalogLoading() {
-  const catalogContainer = getUIElement("mandartList");
-  if (!catalogContainer) return;
-
-  catalogContainer.innerHTML = "";
-  const loadingEl = document.createElement("div");
-  loadingEl.textContent = "Loading catalog...";
-  loadingEl.className = "catalog-loading";
-  catalogContainer.appendChild(loadingEl);
+  const container = getUIElement("mandartList");
+  if (!container) return;
+  container.innerHTML = "";
+  const message = document.createElement("div");
+  message.className = "catalog-loading";
+  message.textContent = "Loading catalog...";
+  container.appendChild(message);
+  showStatus("Loading discoveries...", true);
 }
 
-/**
- * **Render error state in catalog modal**
- * @param {string} message - Error message to display
- */
-export function renderCatalogError(message = "Error loading catalog.") {
-  const catalogContainer = getUIElement("mandartList");
-  if (!catalogContainer) return;
-
-  catalogContainer.innerHTML = "";
-  const errorEl = document.createElement("div");
-  errorEl.textContent = message;
-  errorEl.className = "catalog-error";
-  catalogContainer.appendChild(errorEl);
+/** Render request failure separately from a successfully loaded empty catalog. */
+export function renderCatalogError(
+  message = "Unable to load discoveries. Reopen Gallery or focus the dropdown to retry.",
+) {
+  const container = getUIElement("mandartList");
+  if (!container) return;
+  container.innerHTML = "";
+  const error = document.createElement("div");
+  error.className = "catalog-error";
+  error.textContent = message;
+  container.appendChild(error);
+  showStatus("Discoveries could not be loaded.", true);
 }

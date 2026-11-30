@@ -20,7 +20,7 @@ export const PUBLIC_PATH = `${BASE_PATH}public/`;
 export const INPUT_PATH = `${ASSETS_PATH}MandArt_Catalog/`;
 export const WASM_PATH = `${PUBLIC_PATH}pkg/mandart_wasm_bg.wasm`;
 export const WASM_JS_PATH = `${PUBLIC_PATH}pkg/mandart_wasm.js`;
-export const JSON_CATALOG_PATH = `${ASSETS_PATH}mandart_discoveries.json`;
+export const JSON_CATALOG_PATH = "https://raw.githubusercontent.com/denisecase/MandArt-Discoveries/main/generated/catalog/catalog.json";
 
 /** Defaults */
 export const DEFAULT_MANDART_FILE_STEM = "Bhj1";
