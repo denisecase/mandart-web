@@ -81,6 +81,12 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Contributor attribution and source provenance in Gallery artwork cards.
 - Automated tests for catalog metadata, occurrence identity, URL resolution, and filtering.
 - Dynamic discovery counts in Gallery classification filters.
+- Interactive mathematical discovery map based on Bruce H. Johnson's
+  original MandArt map.
+- Region highlights and discovery counts that respond to active Gallery filters.
+- Synchronized map and Gallery region selection.
+- On-demand map loading with pointer, touch, and keyboard-accessible
+  region selection.
 
 ### Changed
 

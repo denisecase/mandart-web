@@ -494,3 +494,60 @@
     }
   }
 }
+
+/* ============================================================
+   DISCOVERY GALLERY MAP SECTION
+   ============================================================ */
+
+/*
+ * WHAT: Optional mathematical map within the Gallery.
+ * WHY: Keep location-based discovery available without
+ *      requiring visitors to navigate the mathematical map.
+ */
+
+@media screen {
+  .gallery-map-section {
+    min-width: 0;
+
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  .gallery-map-section > summary {
+    min-height: var(--ui-target-size);
+    box-sizing: border-box;
+
+    padding: var(--ui-space-md);
+
+    color: var(--ui-text);
+    font-size: 0.9375rem;
+    font-weight: 500;
+
+    cursor: pointer;
+  }
+
+  .gallery-map-section > summary:hover,
+  .gallery-map-section[open] > summary {
+    color: var(--ui-accent);
+  }
+
+  .gallery-map-section > summary:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+  }
+
+  #galleryMapContainer {
+    max-width: 800px;
+
+    margin-inline: auto;
+    padding: var(--ui-space-sm);
+  }
+
+  #galleryMapContainer .mandart-map {
+    padding: 0;
+
+    background: transparent;
+    border: 0;
+  }
+}

@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./styles/layout.css">
   <link rel="stylesheet" href="./styles/studio.css">
   <link rel="stylesheet" href="./styles/gallery.css">
+  <link rel="stylesheet" href="./styles/map.css">
   <link rel="stylesheet" href="./styles/workspaces.css">
 
   <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" as="style"
@@ -376,6 +377,18 @@
             </label>
 
           </div>
+
+          <!--
+            WHAT: Optional mathematical discovery map.
+            WHY: Support location-based discovery without
+                 displacing the artwork-first Gallery.
+            REQ: Share the existing Gallery region filter.
+          -->
+          <details id="galleryMapSection" class="gallery-map-section">
+            <summary>Browse mathematical map</summary>
+
+            <div id="galleryMapContainer"></div>
+          </details>
 
           <div class="gallery-results-row">
             <p id="galleryCatalogStatus" role="status" aria-live="polite"></p>

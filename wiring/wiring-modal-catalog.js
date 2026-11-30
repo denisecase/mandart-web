@@ -7,8 +7,17 @@ import {
   getCatalogState,
   getCatalogLoadState,
 } from "../state/state-catalog.js";
-import { getCatalogFilters } from "../state/state-catalog-filters.js";
-import { chooseCatalogSurprise } from "../utils/catalog-filters.js";
+import {
+  getCatalogFilters,
+  setCatalogFilters,
+} from "../state/state-catalog-filters.js";
+
+import {
+  chooseCatalogSurprise,
+  getCatalogRegionCounts,
+} from "../utils/catalog-filters.js";
+
+import { createMandArtMap } from "../components/MandArtMap.js";
 import { initGalleryFilterControls } from "../components/GalleryFilterControls.js";
 import { fetchCatalog } from "../services/catalog-fetcher.js";
 import { getMandartJsonStringFromUrl } from "../services/get-mandart-json-string-from-url.js";
@@ -55,6 +64,61 @@ export function initModalCatalogWiring() {
 
   const galleryFilters = initGalleryFilterControls();
 
+  // === INTERACTIVE GALLERY MAP ===
+
+  const mapSection = document.getElementById("galleryMapSection");
+  const mapContainer = document.getElementById("galleryMapContainer");
+
+  // WHY: Defer map construction and image loading until requested.
+  let galleryMap = null;
+
+  /**
+   * Synchronize the map with shared Gallery filter state.
+   */
+  function syncGalleryMap() {
+    if (
+      !galleryMap ||
+      !mapSection?.open ||
+      getCatalogLoadState().status !== "loaded"
+    ) {
+      return;
+    }
+
+    const catalog = getCatalogState();
+    const filters = getCatalogFilters();
+
+    const counts = getCatalogRegionCounts(catalog, filters);
+
+    galleryMap.setRegionCounts(counts);
+    galleryMap.setSelectedRegion(filters.region || null);
+  }
+
+  /**
+   * Initialize the map when first opened.
+   */
+  mapSection?.addEventListener("toggle", () => {
+    if (!mapSection.open || !mapContainer) {
+      return;
+    }
+
+    if (!galleryMap) {
+      galleryMap = createMandArtMap({
+        mode: "gallery",
+
+        // REQ: The map and Gallery dropdown share filter state.
+        onRegionSelect: (region) => {
+          setCatalogFilters({
+            region: region ?? "",
+          });
+        },
+      });
+
+      mapContainer.appendChild(galleryMap.element);
+    }
+
+    syncGalleryMap();
+  });
+
   // Shared by Gallery and dropdown; fetchCatalog deduplicates concurrent requests.
   const ensureCatalog = async () => {
     if (getCatalogLoadState().status !== "loaded") {
@@ -69,6 +133,7 @@ export function initModalCatalogWiring() {
       galleryFilters?.setCatalog(getCatalogState());
 
       renderCatalogUI();
+      syncGalleryMap();
     } catch (error) {
       console.error("ERROR Catalog Modal: Error loading catalog:", error);
       galleryFilters?.setReady(false);
@@ -76,14 +141,15 @@ export function initModalCatalogWiring() {
     }
   };
 
-  // REQ: Synchronize controls with shared filter state.
+  // REQ: Synchronize controls and map with shared filter state.
   // WHY: Filter changes must not rebuild the artwork dropdown.
-  // OBS: Future map interactions can update the same filter state.
+  // REQ: Map and dropdown selections remain synchronized.
   eventBus.subscribe("catalog-filters-changed", () => {
     galleryFilters?.sync();
 
     if (getCatalogLoadState().status === "loaded") {
       renderCatalogGrid();
+      syncGalleryMap();
     }
   });
 

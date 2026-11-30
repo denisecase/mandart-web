@@ -39,6 +39,49 @@ export function getCatalogFilterOptions(catalog) {
   };
 }
 
+/**
+ * Calculate discovery counts by mathematical region.
+ *
+ * WHY: Highlight available regions on the interactive map
+ *      while respecting active search and classification filters.
+ *
+ * REQ: Exclude the region filter from its own counts.
+ * REQ: Count each occurrence at most once per region.
+ * REQ: Retain known regions with zero matching discoveries.
+ *
+ * @param {Array<Object>} catalog - Available discoveries.
+ * @param {Object} filters - Current Gallery filters.
+ * @returns {Map<string, number>} Counts by mathematical region.
+ */
+export function getCatalogRegionCounts(
+  catalog,
+  filters = EMPTY_CATALOG_FILTERS,
+) {
+  const counts = new Map();
+
+  // Include all known regions, even when currently filtered out.
+  for (const item of catalog) {
+    for (const region of regions(item)) {
+      counts.set(region, 0);
+    }
+  }
+
+  // WHY: Visitors must remain able to choose another region
+  //      without first clearing the current region selection.
+  const matching = filterCatalog(catalog, {
+    ...filters,
+    region: "",
+  });
+
+  for (const item of matching) {
+    for (const region of regions(item)) {
+      counts.set(region, (counts.get(region) ?? 0) + 1);
+    }
+  }
+
+  return counts;
+}
+
 /** Pick from the same matching set used to render the Gallery. */
 export function chooseCatalogSurprise(catalog, filters, random = Math.random) {
   const matching = filterCatalog(catalog, filters);
