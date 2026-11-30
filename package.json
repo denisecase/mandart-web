@@ -13,7 +13,7 @@
     "test:e2e:report": "playwright show-report"
   },
   "dependencies": {
-    "@denisecase/mandart-wasm": "0.3.0"
+    "@denisecase/mandart-wasm": "0.4.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

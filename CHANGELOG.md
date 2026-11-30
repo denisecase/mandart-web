@@ -19,7 +19,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   object with `color.red`, `color.green`, and `color.blue`) when validating
   MandArt files, so catalog artwork no longer fails to open with
   "Invalid MandArt JSON data."
-  
+
 ---
 
 ## [0.2.0] - 2026-11-30
@@ -261,8 +261,8 @@ Run in **PowerShell** from the repository root.
 IMPORTANT: Replace the version with the desired engine release version.
 
 ```powershell
-npm view @denisecase/mandart-wasm@0.3.0 --prefer-online
-npm install --save-exact @denisecase/mandart-wasm@0.3.0
+npm view @denisecase/mandart-wasm@0.4.0 --prefer-online
+npm install --save-exact @denisecase/mandart-wasm@0.4.0
 npm run stage:wasm
 npm test
 ```
