@@ -24,6 +24,12 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   iteration minimum.
 - Mouse, touch, and keyboard support for mathematical increments.
 - Browser regression test for incremental rotation and restoration.
+- Independent coordinate transformation and mathematical viewport
+  navigation utilities supporting directional movement, panning,
+  anchored zoom, and combined pan-and-zoom gestures.
+- Regression tests preserving historical MandArt coordinate and
+  rotation conventions across different image dimensions,
+  magnification levels, and orientations.
 
 ### Changed
 
