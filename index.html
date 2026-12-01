@@ -269,11 +269,22 @@
       <!-- Add New Color -->
       <button id="addColorBtn">+ Add Color</button>
 
-      <!-- Hue List -->
+      <!--
+        WHAT: Accessible palette reordering.
+        REQ: Support pointer, keyboard, and non-drag movement.
+      -->
+      <p id="paletteReorderInstructions" class="sr-only">
+        Drag a color by its handle to reorder.
+        With the keyboard, press Space or Enter to pick up,
+        use the arrow keys to move, and 
+        press Space or Enter to drop. 
+        Press Escape to cancel.
+        Move up and down buttons are also available.
+      </p>
+
       <div id="hueList" class="hue-list"></div>
 
-
-
+      <div id="paletteReorderStatus" class="sr-only" role="status" aria-atomic="true"></div>
 
     </aside>
 
@@ -344,27 +355,21 @@
           REQ: Movement follows the visible picture orientation.
           REQ: Preserve keyboard and touch accessibility.
         -->
-        <div class="site-navigation-group"
-          role="group" aria-label="Navigate picture">
+        <div class="site-navigation-group" role="group" aria-label="Navigate picture">
 
           <span>Navigate picture</span>
 
           <div class="site-direction-controls">
 
-            <button type="button" id="siteMoveUp"
-              aria-label="Move viewport up"
-              title="Move viewport up">↑</button>
+            <button type="button" id="siteMoveUp" aria-label="Move viewport up" title="Move viewport up">↑</button>
 
-            <button type="button" id="siteMoveLeft"
-              aria-label="Move viewport left"
+            <button type="button" id="siteMoveLeft" aria-label="Move viewport left"
               title="Move viewport left">←</button>
 
-            <button type="button" id="siteMoveRight"
-              aria-label="Move viewport right"
+            <button type="button" id="siteMoveRight" aria-label="Move viewport right"
               title="Move viewport right">→</button>
 
-            <button type="button" id="siteMoveDown"
-              aria-label="Move viewport down"
+            <button type="button" id="siteMoveDown" aria-label="Move viewport down"
               title="Move viewport down">↓</button>
 
           </div>
@@ -380,7 +385,7 @@
           </label>
 
         </div>
-          <output id="siteRegion"></output>
+        <output id="siteRegion"></output>
         </p>
 
         <details id="exploreMapSection">

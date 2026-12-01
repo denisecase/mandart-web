@@ -967,3 +967,32 @@ test("invalid initial pointer position is ignored", () => {
   assert.equal(surface.captures.size, 0);
   assert.equal(events.starts.length, 0);
 });
+
+// === INITIATION FILTER ===
+
+test("initiation filter can reject pointer down", () => {
+  const { surface, gesture, events } = createFixture({
+    canStart: () => false,
+  });
+
+  emit(surface, "pointerdown");
+
+  assert.equal(gesture.isTracking(), false);
+  assert.equal(surface.captures.size, 0);
+  assert.equal(events.starts.length, 0);
+});
+
+test("initiation filter receives original pointer event", () => {
+  const { surface, gesture } = createFixture({
+    canStart: (event) => event.pointerId === 2,
+  });
+
+  emit(surface, "pointerdown", { id: 1 });
+
+  assert.equal(gesture.isTracking(), false);
+
+  emit(surface, "pointerdown", { id: 2 });
+
+  assert.equal(gesture.isTracking(), true);
+  assert.equal(surface.hasPointerCapture(2), true);
+});

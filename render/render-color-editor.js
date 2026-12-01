@@ -6,7 +6,9 @@ import { getUIElement } from "../globals.js";
 import { ColorEditorRow } from "../components/ColorEditorRow.js";
 import { rgbToHex } from "../utils/color-utils.js";
 import { isColorLocked } from "../state/state-palette-locks.js";
-import { enhanceDragAndDrop } from "../components/ColorEditorRow.js";
+import { initPaletteReorderControls } from "../components/PaletteReorderControls.js";
+
+import { eventBus } from "../utils/event-bus.js";
 
 let renderAttemptCount = 0;
 const MAX_RENDER_ATTEMPTS = 3;
@@ -14,7 +16,8 @@ const MAX_RENDER_ATTEMPTS = 3;
 export function initRenderColorEditor() {
   // Subscribe to state changes so that renderColorEditor() is called whenever the state updates.
   subscribeToColorState(renderColorEditor);
-
+  // WHY: Lock-only reordering may not change rendered RGB inputs.
+  eventBus.subscribe("palette-locks-changed", renderColorEditor);
   // Initial render (with slight delay for the DOM to settle).
   setTimeout(() => renderColorEditor(), 100);
 }
@@ -42,6 +45,8 @@ export function renderColorEditor() {
     return;
   }
   renderAttemptCount = 0;
+
+  const reorderController = initPaletteReorderControls(hueListElement);
 
   // WHY: Rebuilding the hue list destroys active native color
   //      pickers and interrupts continuous mouse interaction.
@@ -94,6 +99,7 @@ export function renderColorEditor() {
 
   // WHY: Adding or deleting colors changes the palette
   //      structure and requires rebuilding the hue list.
+  reorderController.cancel();
   hueListElement.innerHTML = "";
 
   if (colorState.hues && colorState.hues.length > 0) {
@@ -111,5 +117,5 @@ export function renderColorEditor() {
       'No colors defined. Click "Add Color" to add your first color.';
     hueListElement.appendChild(noHuesMsg);
   }
-  enhanceDragAndDrop();
+
 }

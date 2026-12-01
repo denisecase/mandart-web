@@ -34,6 +34,7 @@ export function createPointerGesture(
   {
     maxPointers = 2,
     movementThreshold = 4,
+    canStart = () => true,
     onStart = () => {},
     onMove = () => {},
     onPointersChanged = () => {},
@@ -153,7 +154,8 @@ export function createPointerGesture(
       event.button !== 0 ||
       pointers.has(event.pointerId) ||
       pointers.size >= maxPointers ||
-      !hasValidPosition(event)
+      !hasValidPosition(event) ||
+      !canStart(event)
     ) {
       return;
     }

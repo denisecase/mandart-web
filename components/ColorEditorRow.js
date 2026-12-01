@@ -10,7 +10,6 @@ import {
 import {
   isColorLocked,
   toggleColorLock,
-  moveColorLock,
   removeColorLock,
 } from "../state/state-palette-locks.js";
 import { synchronizeHistoryLocks } from "../state/state-color-history.js";
@@ -29,7 +28,6 @@ export class ColorEditorRow {
     this.index = index;
     this.hue = hue;
     this.element = this.createRowElement();
-    this.setupDragEvents(); // Add drag-and-drop events
   }
 
   /**
@@ -41,12 +39,22 @@ export class ColorEditorRow {
     row.className = "hue-row";
     row.dataset.index = this.index;
 
-    // Create drag handle
-    const dragHandle = document.createElement("div");
+    // Create accessible pointer and keyboard drag handle.
+    const dragHandle = document.createElement("button");
+
+    dragHandle.type = "button";
     dragHandle.className = "drag-handle";
-    dragHandle.setAttribute("aria-label", "Drag to reorder");
-    dragHandle.setAttribute("role", "button");
-    dragHandle.setAttribute("tabindex", "0");
+
+    dragHandle.setAttribute(
+      "aria-label",
+      `Reorder palette color ${this.index + 1}`,
+    );
+
+    dragHandle.setAttribute("aria-pressed", "false");
+
+    dragHandle.setAttribute("aria-describedby", "paletteReorderInstructions");
+
+    dragHandle.title = "Drag or use keyboard to reorder";
 
     // Add grip lines
     for (let i = 0; i < 3; i++) {
@@ -150,78 +158,47 @@ export class ColorEditorRow {
       }
     });
 
+    // REQ: Provide a non-drag pointer alternative.
+
+    const moveControls = document.createElement("div");
+    moveControls.className = "palette-move-controls";
+
+    for (const direction of [-1, 1]) {
+      const button = document.createElement("button");
+
+      const name = direction < 0 ? "up" : "down";
+
+      button.type = "button";
+      button.dataset.paletteMove = String(direction);
+
+      button.textContent = direction < 0 ? "↑" : "↓";
+
+      button.setAttribute(
+        "aria-label",
+        `Move palette color ${this.index + 1} ${name}`,
+      );
+
+      button.title = `Move color ${name}`;
+
+      button.disabled =
+        direction < 0
+          ? this.index === 0
+          : this.index === getColorState().hues.length - 1;
+
+      moveControls.appendChild(button);
+    }
+
     // Add elements to row
     row.appendChild(dragHandle);
     row.appendChild(colorPicker);
     row.appendChild(lockBtn);
+    row.appendChild(moveControls);
     row.appendChild(deleteBtn);
 
     return row;
   }
 
-  /**
-   * Set up drag-and-drop event listeners
-   */
-  setupDragEvents() {
-    const row = this.element;
-    let draggedIndex = null;
 
-    row.setAttribute("draggable", "true");
-    row.setAttribute("aria-grabbed", "false");
-    row.setAttribute("aria-dropeffect", "move");
-
-    row.addEventListener("dragstart", (e) => {
-      draggedIndex = this.index;
-      e.dataTransfer.setData("text/plain", this.index);
-      e.dataTransfer.effectAllowed = "move";
-      row.classList.add("dragging");
-      row.setAttribute("aria-grabbed", "true");
-      console.log(`Started dragging color #${this.index + 1}`);
-    });
-
-    row.addEventListener("dragend", () => {
-      row.classList.remove("dragging");
-      row.setAttribute("aria-grabbed", "false");
-      console.log("Drag ended");
-    });
-
-    row.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "move";
-    });
-
-    row.addEventListener("drop", (e) => {
-      e.preventDefault();
-      try {
-        const fromIndex = parseInt(e.dataTransfer.getData("text/plain"), 10);
-        let toIndex = this.index;
-
-        if (fromIndex !== toIndex) {
-          console.log(`Moving color from ${fromIndex} to ${toIndex}`);
-          eventBus.emit("color-reordered", { fromIndex, toIndex });
-          eventBus.emit("color-state-changed");
-
-          // Reorder state and force a new array reference
-          const colorState = getColorState();
-          const movedItem = colorState.hues.splice(fromIndex, 1)[0];
-          colorState.hues.splice(toIndex, 0, movedItem);
-
-          // REQ: The lock follows the moved palette entry.
-          moveColorLock(fromIndex, toIndex);
-          // Recalculate hue numbers so they are sequential starting at 1.
-          const updatedHues = colorState.hues.map((hue, index) => [
-            index + 1,
-            hue[1],
-            hue[2],
-            hue[3],
-          ]);
-          updateColorState({ hues: updatedHues });
-        }
-      } catch (error) {
-        console.error("Error in drop handler:", error);
-      }
-    });
-  }
 
   /**
    * Convert hex color to RGB
@@ -240,104 +217,4 @@ export class ColorEditorRow {
   getElement() {
     return this.element;
   }
-}
-
-/**
- * Adds drag-and-drop visual enhancements to hue rows.
- */
-/**
- * Adds drag-and-drop visual enhancements to hue rows.
- */
-export function enhanceDragAndDrop() {
-  // First, add a top insertion marker to allow dropping above the first row.
-  const hueList = document.getElementById("hueList");
-  if (hueList) {
-    let topMarker = hueList.querySelector(".top-insert-marker");
-    if (!topMarker) {
-      topMarker = document.createElement("div");
-      topMarker.className = "insert-marker top-insert-marker";
-      // Set minimal inline styles to ensure the marker is clickable
-      topMarker.style.height = "10px";
-      topMarker.style.position = "absolute";
-      topMarker.style.top = "0";
-      topMarker.style.left = "0";
-      topMarker.style.right = "0";
-      topMarker.style.pointerEvents = "auto"; // Allow drop events on top marker
-      // Ensure the container is positioned relatively so that the absolute marker is placed correctly
-      hueList.style.position = "relative";
-      hueList.insertBefore(topMarker, hueList.firstChild);
-    }
-    topMarker.classList.remove("active");
-
-    topMarker.addEventListener("dragenter", (e) => {
-      e.preventDefault();
-      topMarker.classList.add("active");
-    });
-
-    topMarker.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      topMarker.classList.add("active");
-    });
-
-    topMarker.addEventListener("dragleave", () => {
-      topMarker.classList.remove("active");
-    });
-
-    topMarker.addEventListener("drop", (e) => {
-      console.log("DROP EVENT on top marker");
-      e.preventDefault();
-      topMarker.classList.remove("active");
-      // Move the dragged hue to index 0.
-      const fromIndex = parseInt(e.dataTransfer.getData("text/plain"), 10);
-      const colorState = getColorState();
-      if (fromIndex !== 0) {
-        const movedItem = colorState.hues.splice(fromIndex, 1)[0];
-        colorState.hues.unshift(movedItem);
-
-        // REQ: Preserve the lock when moving a color to the top.
-        moveColorLock(fromIndex, 0);
-        // Recalculate hue numbers.
-        const updatedHues = colorState.hues.map((hue, index) => [
-          index + 1,
-          hue[1],
-          hue[2],
-          hue[3],
-        ]);
-        updateColorState({ hues: updatedHues });
-      }
-    });
-  }
-
-  // Then, add insertion markers between rows (unchanged).
-  const rows = document.querySelectorAll(".hue-row");
-  console.log("enhanceDragAndDrop: Found", rows.length, "rows.");
-  rows.forEach((row, idx) => {
-    const dropIndicator = document.createElement("div");
-    dropIndicator.className = "insert-marker";
-    row.parentNode.insertBefore(dropIndicator, row.nextSibling);
-
-    row.addEventListener("dragenter", (e) => {
-      e.preventDefault();
-      dropIndicator.classList.add("active");
-      console.log("dragenter on row", idx);
-    });
-
-    row.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropIndicator.classList.add("active");
-      console.log("dragover on row", idx);
-    });
-
-    row.addEventListener("dragleave", () => {
-      dropIndicator.classList.remove("active");
-      console.log("dragleave on row", idx);
-    });
-
-    row.addEventListener("drop", (e) => {
-      console.log("CONTROLS DROP EVENT on row", idx);
-      e.preventDefault();
-      dropIndicator.classList.remove("active");
-      eventBus.emit("force-render-canvas"); // Ensure canvas updates
-    });
-  });
 }

@@ -42,7 +42,14 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   artistic inputs and unrelated mathematical parameters.
 - Browser regression tests for directional navigation,
   movement increments, and keyboard accessibility.
-  
+- Direct manipulation of palette entries using mouse, touch,
+  and stylus input.
+- Animated palette reorder previews with adjacent row movement.
+- Keyboard palette reordering with accessible position announcements.
+- Directional palette movement buttons as a non-drag alternative.
+- Browser regression tests for palette reordering, cancellation,
+  lock preservation, and artistic Undo.
+
 ### Changed
 
 - Clarify color spacing and URL-opening labels.
@@ -64,6 +71,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   for manually entered mathematical parameters.
 - Reuse existing Web Worker request coordination to avoid
   accumulating obsolete geometry calculations.
+- Replace native HTML drag-and-drop palette interactions with
+  shared Pointer Events gesture infrastructure.
+- Commit palette ordering only when the interaction completes.
+- Consolidate palette reordering through the centralized action service.
 
 ### Fixed
 
