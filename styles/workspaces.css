@@ -824,3 +824,64 @@
     outline-offset: 2px;
   }
 }
+
+/* ============================================================
+   === COLLECTION SAVE MODES ===
+   ============================================================ */
+
+/*
+ * REQ: Clearly distinguish updating existing artwork
+ *      from saving an independent new interpretation.
+ * REQ: Preserve existing accent and neutral design tokens.
+ */
+
+@media screen {
+  #collectionUpdateBtn {
+    width: 100%;
+    min-height: var(--ui-target-size);
+
+    margin: 0;
+    padding: var(--ui-space-sm);
+
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-sm);
+
+    font: inherit;
+    font-weight: 600;
+
+    cursor: pointer;
+  }
+
+  #collectionUpdateBtn:hover:not(:disabled) {
+    background: var(--ui-accent-hover);
+  }
+
+  #collectionUpdateBtn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  #collectionUpdateBtn[hidden],
+  #collectionActiveStatus[hidden] {
+    display: none !important;
+  }
+
+  /* WHY: Updating is the primary action when a saved
+   *      creation is open. Creating a copy is secondary.
+   */
+
+  #collectionUpdateBtn:not([hidden]) + #collectionSaveBtn {
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+
+    border-color: var(--ui-border);
+  }
+
+  #collectionUpdateBtn:not([hidden])
+    + #collectionSaveBtn:hover:not(:disabled) {
+    border-color: var(--ui-accent);
+  }
+}

@@ -722,3 +722,354 @@ test("cancelling deletion preserves saved creation", async ({
 
   expect(await readCollection(page)).toEqual(before);
 });
+
+// === UPDATE EXISTING AND SAVE AS NEW ===
+
+/**
+ * Open a saved creation through the personal gallery.
+ */
+async function openSavedCreation(page, name) {
+  await page.locator("#workspaceCollection").click();
+
+  await page.getByRole("button", {
+    name: `Open ${name}`,
+    exact: true,
+  }).click();
+
+  await expect(
+    page.locator("#colorEditor"),
+  ).toBeVisible();
+
+  await waitForArtwork(page);
+}
+
+/**
+ * Update the explicitly associated personal creation.
+ */
+async function updateCreation(page, name) {
+  await page.locator("#workspaceCollection").click();
+
+  await page.locator("#collectionArtworkName").fill(name);
+
+  await expect(
+    page.locator("#collectionUpdateBtn"),
+  ).toBeEnabled();
+
+  await page.locator("#collectionUpdateBtn").click();
+
+  await expect(
+    page.locator("#collectionSaveStatus"),
+  ).toHaveText(
+    `Updated "${name}" in your collection.`,
+  );
+
+  await expect(
+    page.locator("#collectionUpdateBtn"),
+  ).toBeEnabled();
+}
+
+test("new artwork offers only Add to Collection", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await expect(
+    page.locator("#collectionUpdateBtn"),
+  ).toBeHidden();
+
+  await expect(
+    page.locator("#collectionSaveLabel"),
+  ).toHaveText("Add to Collection");
+});
+
+test("opened creation offers explicit update and save as new", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Original creation");
+
+  await openSavedCreation(
+    page,
+    "Original creation",
+  );
+
+  await page.locator("#workspaceCollection").click();
+
+  await expect(
+    page.locator("#collectionUpdateBtn"),
+  ).toBeEnabled();
+
+  await expect(
+    page.locator("#collectionSaveLabel"),
+  ).toHaveText("Save as New");
+
+  await expect(
+    page.locator("#collectionActiveStatus"),
+  ).toHaveText("Editing: Original creation");
+});
+
+test("updating artwork replaces one record without changing identity", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Original creation");
+
+  const [before] = await readCollection(page);
+
+  await openSavedCreation(
+    page,
+    "Original creation",
+  );
+
+  const original = await getArtworkSnapshot(page);
+
+  await page
+    .locator("#hueList .color-picker")
+    .first()
+    .fill("#123456");
+
+  const changed = await waitForArtwork(page, {
+    previousFingerprint: original.fingerprint,
+  });
+
+  await updateCreation(
+    page,
+    "Revised creation",
+  );
+
+  const entries = await readCollection(page);
+
+  expect(entries).toHaveLength(1);
+
+  const after = entries[0];
+
+  expect(after.id).toBe(before.id);
+
+  expect(after.picture.id).toBe(before.picture.id);
+
+  expect(after.createdAt).toBe(before.createdAt);
+
+  expect(after.name).toBe("Revised creation");
+
+  expect(after.picture.hues[0]).toMatchObject({
+    r: 18,
+    g: 52,
+    b: 86,
+  });
+
+  expect(
+    await getArtworkSnapshot(page),
+  ).toEqual(changed);
+
+  await expect(
+    page.locator("#collectionCount"),
+  ).toHaveText("1 saved creation");
+});
+
+test("successive updates advance the active creation revision", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Original creation");
+
+  await openSavedCreation(
+    page,
+    "Original creation",
+  );
+
+  await updateCreation(page, "First revision");
+
+  const [first] = await readCollection(page);
+
+  await updateCreation(page, "Second revision");
+
+  const [second] = await readCollection(page);
+
+  expect(second.id).toBe(first.id);
+
+  expect(second.name).toBe("Second revision");
+
+  expect(
+    Date.parse(second.updatedAt),
+  ).toBeGreaterThan(
+    Date.parse(first.updatedAt),
+  );
+
+  expect(await readCollection(page)).toHaveLength(1);
+});
+
+test("save as new preserves original saved artwork", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Original creation");
+
+  const [before] = await readCollection(page);
+
+  await openSavedCreation(
+    page,
+    "Original creation",
+  );
+
+  const original = await getArtworkSnapshot(page);
+
+  await page
+    .locator("#hueList .color-picker")
+    .first()
+    .fill("#123456");
+
+  await waitForArtwork(page, {
+    previousFingerprint: original.fingerprint,
+  });
+
+  await page.locator("#workspaceCollection").click();
+
+  await saveCreation(page, "New interpretation");
+
+  const entries = await readCollection(page);
+
+  expect(entries).toHaveLength(2);
+
+  expect(
+    entries.find(
+      (entry) => entry.id === before.id,
+    ),
+  ).toEqual(before);
+
+  const copy = entries.find(
+    (entry) => entry.id !== before.id,
+  );
+
+  expect(copy.name).toBe("New interpretation");
+
+  expect(copy.picture.id).not.toBe(before.picture.id);
+
+  expect(copy.source).toBe(before.source);
+  expect(copy.sourceName).toBe(before.sourceName);
+
+  expect(copy.picture.hues[0]).toMatchObject({
+    r: 18,
+    g: 52,
+    b: 86,
+  });
+});
+
+test("deleting active creation disables updating but preserves artwork", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Active creation");
+
+  await openSavedCreation(
+    page,
+    "Active creation",
+  );
+
+  const original = await getArtworkSnapshot(page);
+
+  await page.locator("#workspaceCollection").click();
+
+  page.once("dialog", (dialog) => {
+    void dialog.accept();
+  });
+
+  await page.getByRole("button", {
+    name: "Delete Active creation",
+  }).click();
+
+  await expect(
+    page.locator("#collectionCount"),
+  ).toHaveText("0 saved creations");
+
+  await expect(
+    page.locator("#collectionUpdateBtn"),
+  ).toBeHidden();
+
+  expect(
+    await getArtworkSnapshot(page),
+  ).toEqual(original);
+
+  await saveCreation(page, "Recovered creation");
+
+  expect(await readCollection(page)).toHaveLength(1);
+});
+
+test("renaming active creation preserves subsequent update eligibility", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Original creation");
+
+  await openSavedCreation(
+    page,
+    "Original creation",
+  );
+
+  await page.locator("#workspaceCollection").click();
+
+  await page.getByRole("button", {
+    name: "Rename Original creation",
+  }).click();
+
+  await page
+    .locator("#collectionRenameInput")
+    .fill("Renamed creation");
+
+  await page
+    .locator("#collectionRenameSave")
+    .click();
+
+  await expect(
+    page.locator(".collection-card-name"),
+  ).toHaveText("Renamed creation");
+
+  await expect(
+    page.locator("#collectionUpdateBtn"),
+  ).toBeEnabled();
+
+  await updateCreation(
+    page,
+    "Updated after rename",
+  );
+
+  const entries = await readCollection(page);
+
+  expect(entries).toHaveLength(1);
+
+  expect(entries[0].name).toBe(
+    "Updated after rename",
+  );
+});
+
+test("reloading application clears active update association", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Saved creation");
+
+  await openSavedCreation(
+    page,
+    "Saved creation",
+  );
+
+  await page.reload();
+
+  await waitForArtwork(page);
+
+  await page.locator("#workspaceCollection").click();
+
+  await expect(
+    page.locator("#collectionUpdateBtn"),
+  ).toBeHidden();
+
+  await expect(
+    page.locator("#collectionCount"),
+  ).toHaveText("1 saved creation");
+});

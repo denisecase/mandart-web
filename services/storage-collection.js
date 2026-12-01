@@ -149,23 +149,20 @@ export async function openCollection({
       return entry;
     },
 
-        /**
-     * Rename an existing creation without changing its artwork.
+    /**
+     * Replace the artwork of an existing personal creation.
      *
-     * REQ: Preserve identity, picture, locks, and thumbnail.
-     * REQ: Modify the existing record atomically.
-     * REQ: Never recreate a deleted record.
+     * REQ: Preserve collection and picture identity.
+     * REQ: Preserve creation time and discovery provenance.
+     * REQ: Reject updates to nonexistent records.
+     * REQ: Never recreate a deleted creation.
+     * REQ: Reject updates when the persisted record has changed.
      */
-    async rename(id, name) {
+    async update(id, data, expectedUpdatedAt) {
       validateId(id);
 
-      const normalizedName =
-        normalizeCollectionName(name);
-
       if (closed) {
-        throw new Error(
-          "Collection connection is closed.",
-        );
+        throw new Error("Collection connection is closed.");
       }
 
       return modifyIndexedRecord(
@@ -173,6 +170,67 @@ export async function openCollection({
         COLLECTION_STORE_NAME,
         id,
         (entry) => {
+          // WHY: Prevent stale edits in another browser tab
+          //      from silently overwriting newer saved artwork.
+          if (entry.updatedAt !== expectedUpdatedAt) {
+            throw new DOMException(
+              "Creation has changed since it was opened.",
+              "InvalidStateError",
+            );
+          }
+
+          return createCollectionEntry({
+            ...entry,
+
+            name: data.name,
+
+            picture: {
+              ...data.picture,
+              id: entry.picture.id,
+            },
+
+            paletteLocks: data.paletteLocks,
+            thumbnail: data.thumbnail,
+
+            updatedAt: new Date(
+              Math.max(Date.now(), Date.parse(entry.updatedAt) + 1),
+            ).toISOString(),
+          });
+        },
+      );
+    },
+
+    /**
+     * Rename an existing creation without changing its artwork.
+     *
+     * REQ: Preserve identity, picture, locks, and thumbnail.
+     * REQ: Modify the existing record atomically.
+     * REQ: Never recreate a deleted record.
+     */
+    async rename(id, name, expectedUpdatedAt = null) {
+      validateId(id);
+
+      const normalizedName = normalizeCollectionName(name);
+
+      if (closed) {
+        throw new Error("Collection connection is closed.");
+      }
+
+      return modifyIndexedRecord(
+        database,
+        COLLECTION_STORE_NAME,
+        id,
+        (entry) => {
+          if (
+            expectedUpdatedAt !== null &&
+            entry.updatedAt !== expectedUpdatedAt
+          ) {
+            throw new DOMException(
+              "Creation has changed since it was opened.",
+              "InvalidStateError",
+            );
+          }
+
           if (entry.name === normalizedName) {
             return entry;
           }
@@ -183,10 +241,7 @@ export async function openCollection({
             name: normalizedName,
 
             updatedAt: new Date(
-              Math.max(
-                Date.now(),
-                Date.parse(entry.updatedAt),
-              ),
+              Math.max(Date.now(), Date.parse(entry.updatedAt) + 1),
             ).toISOString(),
           });
         },

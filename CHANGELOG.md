@@ -91,6 +91,13 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Individual creation deletion with explicit confirmation.
 - Regression tests for collection browsing, restoration,
   renaming, deletion, and cancellation.
+- Explicit Update Existing and Save as New operations for
+  personal collection creations.
+- Active collection identity and revision tracking.
+- Optimistic concurrency checks to prevent stale artwork
+  updates from overwriting newer saved revisions.
+- Regression tests for independent saves, successive updates,
+  identity preservation, and deleted or stale update target
 
 ### Changed
 
@@ -137,7 +144,13 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   saved artwork.
 - Establish independent artistic history when opening a
   personal collection creation.
-  
+- Share artwork snapshot and thumbnail capture across
+  collection persistence operations.
+- Preserve collection identity, creation timestamps, and
+  original discovery provenance when updating artwork.
+- Clear the persistent update association when deleting
+  the active creation without discarding working artwork.
+
 ### Fixed
 
 - Reserved progress indicator space to prevent artwork layout shifts

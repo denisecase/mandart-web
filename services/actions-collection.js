@@ -19,6 +19,8 @@
 
 import { getState, updateState } from "../state/state-all.js";
 
+import { getFileState, updateFileState } from "../state/state-file.js";
+
 import { getShapeState } from "../state/state-shape-inputs.js";
 
 import { getColorState } from "../state/state-color-inputs.js";
@@ -119,15 +121,13 @@ export function canSaveCurrentArtwork() {
 }
 
 /**
- * Save the current artwork as a new collection creation.
+ * Capture the current artwork and its rendered thumbnail.
  *
- * REQ: Capture all inputs and source pixels before yielding
- *      to asynchronous thumbnail encoding or storage.
- *
- * @param {string} name - User-defined creation name.
- * @returns {Promise<Object>} Committed collection entry.
+ * REQ: Capture inputs and source pixels before yielding
+ *      to asynchronous thumbnail encoding.
+ * REQ: Preserve original discovery provenance.
  */
-export async function saveCurrentArtworkToCollection(name) {
+async function captureCollectionArtwork(name) {
   const normalizedName = normalizeCollectionName(name);
 
   if (!canSaveCurrentArtwork()) {
@@ -140,8 +140,6 @@ export async function saveCurrentArtworkToCollection(name) {
 
   const paletteLocks = getPaletteLocks();
 
-  // REQ: Preserve original discovery provenance when
-  //      creating a new interpretation of saved artwork.
   const fromCollection = state.file.source === "collection";
 
   const source = fromCollection
@@ -152,34 +150,44 @@ export async function saveCurrentArtworkToCollection(name) {
     ? (state.file.lastLoaded?.sourceName ?? null)
     : state.file.currentFilename;
 
-  // REQ: Record creation time at snapshot capture.
-  const createdAt = new Date().toISOString();
+  const capturedAt = new Date().toISOString();
 
-  // WHY: This function copies the pixels synchronously.
-  //      Subsequent application changes cannot alter them.
   const thumbnail = await createArtworkThumbnail(
     document.getElementById("canvas"),
   );
 
-  const collection = await openCollection();
+  return {
+    name: normalizedName,
+    capturedAt,
 
-  try {
-    return await collection.add({
-      name: normalizedName,
+    source,
+    sourceName,
 
-      createdAt,
-      updatedAt: createdAt,
+    picture,
+    paletteLocks,
+    thumbnail,
+  };
+}
 
-      source,
-      sourceName,
+/**
+ * Save the current artwork as an independent new creation.
+ *
+ * REQ: Never overwrite an existing collection record.
+ * REQ: Preserve the active artwork and its editing history.
+ */
+export async function saveCurrentArtworkToCollection(name) {
+  const snapshot = await captureCollectionArtwork(name);
 
-      picture,
-      paletteLocks,
-      thumbnail,
-    });
-  } finally {
-    collection.close();
-  }
+  const { capturedAt, ...data } = snapshot;
+
+  return withCollection((collection) =>
+    collection.add({
+      ...data,
+
+      createdAt: capturedAt,
+      updatedAt: capturedAt,
+    }),
+  );
 }
 
 /**
@@ -222,8 +230,20 @@ export function listCollectionCreations() {
 /**
  * Rename an existing personal creation.
  */
-export function renameCollectionCreation(id, name) {
-  return withCollection((collection) => collection.rename(id, name));
+export async function renameCollectionCreation(id, name) {
+  const active = getActiveCollectionCreation();
+
+  const expectedUpdatedAt = active?.id === id ? active.updatedAt : null;
+
+  const entry = await withCollection((collection) =>
+    collection.rename(id, name, expectedUpdatedAt),
+  );
+
+  if (active?.id === id) {
+    advanceCollectionRevision(active, entry);
+  }
+
+  return entry;
 }
 
 /**
@@ -231,8 +251,25 @@ export function renameCollectionCreation(id, name) {
  *
  * REQ: Do not modify the currently displayed artwork.
  */
-export function deleteCollectionCreation(id) {
-  return withCollection((collection) => collection.remove(id));
+export async function deleteCollectionCreation(id) {
+  await withCollection((collection) => collection.remove(id));
+
+  const active = getActiveCollectionCreation();
+
+  if (active?.id === id) {
+    const file = getFileState();
+
+    // REQ: Preserve the working artwork and provenance.
+    // REQ: Remove only its persistent update association.
+    updateFileState({
+      lastLoaded: {
+        ...file.lastLoaded,
+
+        collectionId: null,
+        collectionUpdatedAt: null,
+      },
+    });
+  }
 }
 
 /**
@@ -332,6 +369,7 @@ export async function openCollectionCreation(id) {
       lastLoaded: {
         filename: entry.name,
         collectionId: entry.id,
+        collectionUpdatedAt: entry.updatedAt,
 
         source: entry.source,
         sourceName: entry.sourceName,
@@ -360,6 +398,101 @@ export async function openCollectionCreation(id) {
   eventBus.emit("palette-locks-changed");
 
   loadColorInputsFromState(getColorState());
+
+  return entry;
+}
+
+// === ACTIVE COLLECTION CREATION ===
+
+/**
+ * Identify the collection record associated with the
+ * current working artwork.
+ *
+ * OBS: Opening a saved creation establishes this association.
+ * OBS: Opening a discovery or external file clears it.
+ *
+ * @returns {Object|null} Active collection identity and revision.
+ */
+export function getActiveCollectionCreation() {
+  const file = getFileState();
+
+  if (
+    file.source !== "collection" ||
+    typeof file.lastLoaded?.collectionId !== "string" ||
+    typeof file.lastLoaded?.collectionUpdatedAt !== "string"
+  ) {
+    return null;
+  }
+
+  return {
+    id: file.lastLoaded.collectionId,
+    updatedAt: file.lastLoaded.collectionUpdatedAt,
+  };
+}
+
+/**
+ * Advance the active collection revision after a
+ * successful persistence operation.
+ *
+ * REQ: Do not modify the association if another
+ *      artwork has been opened in the meantime.
+ */
+function advanceCollectionRevision(previous, entry) {
+  const active = getActiveCollectionCreation();
+
+  if (
+    !active ||
+    active.id !== previous.id ||
+    active.updatedAt !== previous.updatedAt
+  ) {
+    return;
+  }
+
+  const file = getFileState();
+
+  updateFileState({
+    lastLoaded: {
+      ...file.lastLoaded,
+
+      collectionUpdatedAt: entry.updatedAt,
+    },
+  });
+}
+
+/**
+ * Update the saved record associated with current artwork.
+ *
+ * REQ: Preserve collection identity and provenance.
+ * REQ: Reject stale or missing update targets.
+ * REQ: Preserve independent artistic history.
+ * REQ: Never silently fall back to creating a new record.
+ */
+export async function updateCurrentCollectionCreation(name) {
+  const active = getActiveCollectionCreation();
+
+  if (!active) {
+    throw new Error("No saved creation is currently open.");
+  }
+
+  const snapshot = await captureCollectionArtwork(name);
+
+  // WHY: Thumbnail encoding is asynchronous. Ensure the
+  //      intended update target has not changed.
+  const current = getActiveCollectionCreation();
+
+  if (
+    !current ||
+    current.id !== active.id ||
+    current.updatedAt !== active.updatedAt
+  ) {
+    throw new Error("Active creation changed while preparing the update.");
+  }
+
+  const entry = await withCollection((collection) =>
+    collection.update(active.id, snapshot, active.updatedAt),
+  );
+
+  advanceCollectionRevision(active, entry);
 
   return entry;
 }

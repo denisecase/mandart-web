@@ -21,11 +21,13 @@ import {
   openCollectionCreation,
   renameCollectionCreation,
   deleteCollectionCreation,
+  getActiveCollectionCreation,
+  updateCurrentCollectionCreation,
 } from "../services/actions-collection.js";
 
 import { createCollectionGallery } from "./CollectionGallery.js";
 
-import { getFileLabel } from "../state/state-file.js";
+import { getFileLabel, subscribeToFileState } from "../state/state-file.js";
 
 import { subscribeToShapeState } from "../state/state-shape-inputs.js";
 
@@ -49,6 +51,12 @@ export function initCollectionControls() {
 
   const saveButton = document.getElementById("collectionSaveBtn");
 
+  const updateButton = document.getElementById("collectionUpdateBtn");
+
+  const saveLabel = document.getElementById("collectionSaveLabel");
+
+  const activeStatus = document.getElementById("collectionActiveStatus");
+
   const status = document.getElementById("collectionSaveStatus");
 
   const count = document.getElementById("collectionCount");
@@ -70,6 +78,9 @@ export function initCollectionControls() {
     !form ||
     !nameInput ||
     !saveButton ||
+    !updateButton ||
+    !saveLabel ||
+    !activeStatus ||
     !status ||
     !count ||
     !galleryContainer ||
@@ -93,6 +104,10 @@ export function initCollectionControls() {
   let countRequest = 0;
   let renameEntry = null;
 
+  // WHY: Determine whether the active update target
+  //      still exists and matches its opened revision.
+  const collectionRecords = new Map();
+
   const gallery = createCollectionGallery(galleryContainer, {
     onOpen: handleOpen,
     onRename: handleRename,
@@ -112,16 +127,46 @@ export function initCollectionControls() {
   }
 
   /**
-   * Synchronize save availability with current state.
+   * Synchronize save and update availability.
+   *
+   * REQ: Enable updating only for an existing creation
+   *      whose persisted revision matches the open revision.
+   * REQ: Always distinguish new saves from replacements.
    */
   function updateAvailability() {
-    saveButton.disabled =
-      disposed ||
-      panel.hidden ||
-      saving ||
-      managing ||
-      !hasValidName() ||
-      !canSaveCurrentArtwork();
+    const active = getActiveCollectionCreation();
+
+    const stored = active ? collectionRecords.get(active.id) : null;
+
+    const busy = disposed || panel.hidden || saving || managing;
+
+    const ready = !busy && hasValidName() && canSaveCurrentArtwork();
+
+    const revisionMatches =
+      active !== null &&
+      stored != null &&
+      active.updatedAt === stored.updatedAt;
+
+    saveButton.disabled = !ready;
+
+    updateButton.hidden = active === null;
+
+    updateButton.disabled = !ready || !revisionMatches;
+
+    saveLabel.textContent = active ? "Save as New" : "Add to Collection";
+
+    activeStatus.hidden = active === null;
+
+    if (!active) {
+      activeStatus.textContent = "";
+    } else if (!stored) {
+      activeStatus.textContent =
+        "The saved creation is unavailable. You can save a new copy.";
+    } else if (!revisionMatches) {
+      activeStatus.textContent = `“${stored.name}” has changed. Reopen it before updating, or save a new copy.`;
+    } else {
+      activeStatus.textContent = `Editing: ${stored.name}`;
+    }
 
     gallery.setBusy(disposed || saving || managing);
   }
@@ -151,6 +196,12 @@ export function initCollectionControls() {
         return;
       }
 
+      collectionRecords.clear();
+
+      for (const entry of entries) {
+        collectionRecords.set(entry.id, entry);
+      }
+
       const total = entries.length;
 
       count.textContent =
@@ -167,6 +218,10 @@ export function initCollectionControls() {
       console.warn("Unable to read collection:", error);
 
       count.textContent = "Unable to read your collection.";
+
+      collectionRecords.clear();
+
+      updateAvailability();
     }
   }
 
@@ -309,6 +364,12 @@ export function initCollectionControls() {
         return;
       }
 
+      const active = getActiveCollectionCreation();
+
+      if (active?.id === renamed.id && nameInput.value === entry.name) {
+        nameInput.value = renamed.name;
+      }
+
       showGalleryStatus(`Renamed creation to "${renamed.name}".`);
 
       eventBus.emit("collection-changed", {
@@ -376,9 +437,16 @@ export function initCollectionControls() {
     });
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  // === PERSIST CURRENT ARTWORK ===
 
+  /**
+   * Persist current artwork through an explicit save mode.
+   *
+   * REQ: Prevent concurrent collection operations.
+   * REQ: Preserve entered names when persistence fails.
+   * REQ: Never substitute a new save for a failed update.
+   */
+  async function persistCreation(mode) {
     if (
       disposed ||
       saving ||
@@ -390,27 +458,39 @@ export function initCollectionControls() {
       return;
     }
 
+    const updating = mode === "update";
+
+    if (updating && updateButton.disabled) {
+      return;
+    }
+
     saving = true;
 
     nameInput.disabled = true;
 
     updateAvailability();
 
-    showStatus("Saving artwork…");
+    showStatus(updating ? "Updating artwork…" : "Saving artwork…");
 
     try {
-      const entry = await saveCurrentArtworkToCollection(nameInput.value);
+      const entry = updating
+        ? await updateCurrentCollectionCreation(nameInput.value)
+        : await saveCurrentArtworkToCollection(nameInput.value);
 
       if (disposed) {
         return;
       }
 
-      showStatus(`Saved "${entry.name}" to your collection.`);
+      showStatus(
+        updating
+          ? `Updated "${entry.name}" in your collection.`
+          : `Saved "${entry.name}" to your collection.`,
+      );
 
-      // REQ: Notify only after successful persistence.
       eventBus.emit("collection-changed", {
         id: entry.id,
-        operation: "add",
+
+        operation: updating ? "update" : "add",
       });
 
       await refreshCount();
@@ -419,14 +499,29 @@ export function initCollectionControls() {
         return;
       }
 
-      console.error("Unable to save artwork:", error);
+      console.error("Unable to persist artwork:", error);
 
-      showStatus(
-        error.name === "QuotaExceededError"
-          ? "Not enough browser storage. Save MandArt to keep a copy."
-          : "Unable to save artwork. Please try again or use Save MandArt.",
-        true,
-      );
+      if (error.name === "QuotaExceededError") {
+        showStatus(
+          "Not enough browser storage. Save MandArt to keep a copy.",
+          true,
+        );
+      } else if (
+        error.name === "InvalidStateError" ||
+        error.name === "NotFoundError"
+      ) {
+        showStatus(
+          "The saved creation has changed or no longer exists. Reopen it or save a new copy.",
+          true,
+        );
+
+        await refreshCount();
+      } else {
+        showStatus(
+          "Unable to save artwork. Please try again or use Save MandArt.",
+          true,
+        );
+      }
     } finally {
       saving = false;
 
@@ -438,7 +533,25 @@ export function initCollectionControls() {
     }
   }
 
+  /**
+   * Save an independent creation through form submission.
+   */
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    void persistCreation("new");
+  }
+
+  /**
+   * Explicitly update the currently associated creation.
+   */
+  function handleUpdate() {
+    void persistCreation("update");
+  }
+
   form.addEventListener("submit", handleSubmit);
+
+  updateButton.addEventListener("click", handleUpdate);
 
   renameForm.addEventListener("submit", handleRenameSubmit);
 
@@ -468,6 +581,8 @@ export function initCollectionControls() {
 
   const unsubscribeColor = subscribeToColorState(updateAvailability);
 
+  const unsubscribeFile = subscribeToFileState(updateAvailability);
+
   const controller = {
     refresh: refreshCount,
 
@@ -481,6 +596,8 @@ export function initCollectionControls() {
       countRequest++;
 
       form.removeEventListener("submit", handleSubmit);
+
+      updateButton.removeEventListener("click", handleUpdate);
 
       nameInput.removeEventListener("input", updateAvailability);
 
@@ -503,6 +620,12 @@ export function initCollectionControls() {
       unsubscribeSettled();
       unsubscribeShape();
       unsubscribeColor();
+      unsubscribeFile();
+
+      collectionRecords.clear();
+
+      updateButton.disabled = true;
+      updateButton.hidden = true;
 
       saveButton.disabled = true;
       nameInput.disabled = false;

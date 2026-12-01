@@ -506,9 +506,22 @@
               autocomplete="off" required>
           </label>
 
+          <!--
+            REQ: Distinguish updating a saved creation
+                 from preserving a new interpretation.
+          -->
+          <p id="collectionActiveStatus" class="collection-status" role="status" aria-atomic="true" hidden></p>
+
+          <button type="button" id="collectionUpdateBtn" hidden disabled>
+            <i class="fas fa-save" aria-hidden="true"></i>
+            Update Existing
+          </button>
+
           <button type="submit" id="collectionSaveBtn" disabled>
             <i class="fas fa-plus" aria-hidden="true"></i>
-            Add to Collection
+            <span id="collectionSaveLabel">
+              Add to Collection
+            </span>
           </button>
 
           <p id="collectionSaveStatus" class="collection-status" role="status" aria-atomic="true"></p>

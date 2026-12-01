@@ -606,3 +606,207 @@ test("renaming deleted creation does not recreate it", async ({
     await deleteTestDatabase(page, name);
   }
 });
+
+// === EXPLICIT ARTWORK UPDATES ===
+
+test("updating creation preserves identity and provenance", async ({
+  page,
+}) => {
+  const name = await initializeStorageTest(page);
+
+  try {
+    const result = await page.evaluate(
+      async ({ name, record }) => {
+        const { openCollection } = await import(
+          "/services/storage-collection.js"
+        );
+
+        const collection = await openCollection({ name });
+
+        try {
+          const before = await collection.add(record);
+
+          const after = await collection.update(
+            before.id,
+            {
+              name: "Updated creation",
+
+              picture: {
+                ...before.picture,
+
+                id: "replacement-picture-id",
+                scale: 180,
+              },
+
+              paletteLocks: [true, false, true],
+
+              thumbnail: null,
+            },
+            before.updatedAt,
+          );
+
+          return {
+            before,
+            after,
+
+            count: await collection.count(),
+          };
+        } finally {
+          collection.close();
+        }
+      },
+      {
+        name,
+
+        record: makeRecord({
+          source: "catalog",
+          sourceName: "Original discovery",
+        }),
+      },
+    );
+
+    expect(result.count).toBe(1);
+
+    expect(result.after.id).toBe(result.before.id);
+
+    expect(result.after.picture.id).toBe(
+      result.before.picture.id,
+    );
+
+    expect(result.after.createdAt).toBe(
+      result.before.createdAt,
+    );
+
+    expect(result.after.source).toBe(
+      result.before.source,
+    );
+
+    expect(result.after.sourceName).toBe(
+      result.before.sourceName,
+    );
+
+    expect(result.after.picture.scale).toBe(180);
+
+    expect(result.after.paletteLocks).toEqual([
+      true, false, true,
+    ]);
+
+    expect(
+      Date.parse(result.after.updatedAt),
+    ).toBeGreaterThan(
+      Date.parse(result.before.updatedAt),
+    );
+  } finally {
+    await deleteTestDatabase(page, name);
+  }
+});
+
+test("updating deleted creation does not recreate it", async ({
+  page,
+}) => {
+  const name = await initializeStorageTest(page);
+
+  try {
+    const result = await page.evaluate(
+      async ({ name, record }) => {
+        const { openCollection } = await import(
+          "/services/storage-collection.js"
+        );
+
+        const collection = await openCollection({ name });
+
+        try {
+          const saved = await collection.add(record);
+
+          await collection.remove(saved.id);
+
+          let errorName = null;
+
+          try {
+            await collection.update(
+              saved.id,
+              saved,
+              saved.updatedAt,
+            );
+          } catch (error) {
+            errorName = error.name;
+          }
+
+          return {
+            errorName,
+            count: await collection.count(),
+          };
+        } finally {
+          collection.close();
+        }
+      },
+      { name, record: makeRecord() },
+    );
+
+    expect(result.errorName).toBe("NotFoundError");
+
+    expect(result.count).toBe(0);
+  } finally {
+    await deleteTestDatabase(page, name);
+  }
+});
+
+test("stale collection update cannot overwrite newer revision", async ({
+  page,
+}) => {
+  const name = await initializeStorageTest(page);
+
+  try {
+    const result = await page.evaluate(
+      async ({ name, record }) => {
+        const { openCollection } = await import(
+          "/services/storage-collection.js"
+        );
+
+        const first = await openCollection({ name });
+        const second = await openCollection({ name });
+
+        try {
+          const original = await first.add(record);
+
+          await second.rename(
+            original.id,
+            "Newer revision",
+          );
+
+          let errorName = null;
+
+          try {
+            await first.update(
+              original.id,
+              {
+                ...original,
+
+                name: "Stale replacement",
+              },
+              original.updatedAt,
+            );
+          } catch (error) {
+            errorName = error.name;
+          }
+
+          return {
+            errorName,
+
+            restored: await first.get(original.id),
+          };
+        } finally {
+          first.close();
+          second.close();
+        }
+      },
+      { name, record: makeRecord() },
+    );
+
+    expect(result.errorName).toBe("InvalidStateError");
+
+    expect(result.restored.name).toBe("Newer revision");
+  } finally {
+    await deleteTestDatabase(page, name);
+  }
+});
