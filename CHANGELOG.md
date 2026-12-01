@@ -66,7 +66,16 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   multi-pointer pan-and-zoom interactions.
 - Browser regression tests for anchored magnification, grouped
   wheel interactions, cancellation, and multi-pointer transitions.
-
+- Versioned personal artwork collection records preserving
+  complete portable MandArt picture definitions.
+- Reusable IndexedDB infrastructure with transaction completion
+  guarantees and database upgrade handling.
+- Local-first collection persistence with stable identities,
+  independent artwork snapshots, provenance, palette locks,
+  and optional binary thumbnails.
+- Model and native browser storage regression tests covering
+  persistence, identity conflicts, replacement, and deletion.
+  
 ### Changed
 
 - Clarify color spacing and URL-opening labels.
