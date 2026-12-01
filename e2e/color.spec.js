@@ -179,3 +179,44 @@ test("palette adjustments recolor artwork immediately", async ({
   expect(restored).toEqual(original);
   expect(await readShapeControls(page)).toEqual(shapeBefore);
 });
+
+test("color spacing recolors artwork immediately and supports reset", async ({
+  page,
+}) => {
+  await openArtwork(page);
+
+  const original = await waitForArtwork(page);
+  const shapeBefore = await readShapeControls(page);
+
+  await page.locator("#colorSettings summary").click();
+
+  const blocks = page.locator("#nBlocks");
+  const originalValue = await blocks.inputValue();
+
+  await blocks.press("ArrowUp");
+
+  await expect(blocks).toHaveValue(
+    String(Number(originalValue) + 1),
+  );
+
+  const adjusted = await waitForArtwork(page, {
+    previousFingerprint: original.fingerprint,
+  });
+
+  expect(adjusted.fingerprint).not.toBe(original.fingerprint);
+
+  const reset = page.locator("#resetColorSpacingBtn");
+
+  await expect(reset).toBeEnabled();
+  await reset.click();
+
+  const restored = await waitForArtwork(page, {
+    previousFingerprint: adjusted.fingerprint,
+  });
+
+  await expect(blocks).toHaveValue(originalValue);
+  await expect(reset).toBeDisabled();
+
+  expect(restored).toEqual(original);
+  expect(await readShapeControls(page)).toEqual(shapeBefore);
+});

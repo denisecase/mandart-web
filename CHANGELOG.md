@@ -30,7 +30,12 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   during slider movement without requiring an Apply button.
 - Preserve a reference palette for reversible artistic adjustments
   without cumulative color degradation.
-  
+- Apply color spacing changes immediately without requiring
+  an Apply button.
+- Support resetting color spacing to its pre-adjustment values.
+- Prevent programmatic control synchronization from triggering
+  additional artistic edits.
+
 ### Fixed
 
 - Reserved progress indicator space to prevent artwork layout shifts

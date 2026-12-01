@@ -35,17 +35,4 @@ export function loadColorInputsFromState(colorInputs) {
     if (display) display.textContent = colorInputs.y_y_input;
   }
 
-  // WHY: Programmatically loaded values do not dispatch
-  //      native input events. Refresh control availability.
-
-  for (const input of [
-    nBlocksInput,
-    spacingColorFarInput,
-    spacingColorNearInput,
-    yYInputInput,
-  ]) {
-    if (input) {
-      input.dispatchEvent(new Event("input"));
-    }
-  }
 }

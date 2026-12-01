@@ -946,7 +946,7 @@
     line-height: 1.5;
   }
 
-  #applyColorSpacingBtn,
+  #resetColorSpacingBtn,
   #resetPaletteAdjustmentsBtn {
     width: 100%;
     min-height: var(--ui-target-size);
@@ -959,26 +959,19 @@
     font-weight: 500;
   }
 
-  #applyColorSpacingBtn {
-    background: var(--ui-accent);
-    color: var(--ui-accent-text);
-  }
-
-  #applyColorSpacingBtn:not(:disabled):hover {
-    background: var(--ui-accent-hover);
-  }
-
+  #resetColorSpacingBtn,
   #resetPaletteAdjustmentsBtn {
     background: var(--ui-surface-raised);
     color: var(--ui-text);
   }
 
+  #resetColorSpacingBtn:not(:disabled):hover,
   #resetPaletteAdjustmentsBtn:not(:disabled):hover {
     background: var(--ui-border);
   }
 
   #paletteAdjustmentControls button:disabled,
-  #applyColorSpacingBtn:disabled {
+  #resetColorSpacingBtn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }

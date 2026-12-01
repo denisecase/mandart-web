@@ -50,15 +50,15 @@ export function initColorEditorControls() {
   const spacingColorNear = getUIElement("spacingColorNear");
   const yYInput = getUIElement("yYInput");
 
-  // Apply spacing parameters together.
-  //
-  // WHY: Avoid generating intermediate images and multiple
-  //      history entries while editing individual parameters.
+  // REQ: Apply valid spacing changes immediately.
+  // REQ: Preserve mathematical geometry and palette colors.
+  // REQ: Support Reset, Undo, and Redo.
+  // REQ: Never commit incomplete or invalid numeric inputs.
 
-  const applySpacingButton = document.getElementById("applyColorSpacingBtn");
+  const resetSpacingButton = document.getElementById("resetColorSpacingBtn");
 
   if (
-    applySpacingButton &&
+    resetSpacingButton &&
     nBlocks &&
     spacingColorFar &&
     spacingColorNear &&
@@ -66,38 +66,106 @@ export function initColorEditorControls() {
   ) {
     const spacingInputs = [nBlocks, spacingColorFar, spacingColorNear, yYInput];
 
+    let referenceSpacing = null;
+    let applyingSpacing = false;
+
+    function getSpacing() {
+      const color = getColorState();
+
+      return {
+        n_blocks: color.n_blocks,
+        spacing_color_far: color.spacing_color_far,
+        spacing_color_near: color.spacing_color_near,
+        y_y_input: color.y_y_input,
+      };
+    }
+
     function updateSpacingAvailability() {
       const available =
         getOriginalColorInputs() !== null && getColorState().hues.length > 0;
 
+      for (const input of spacingInputs) {
+        input.disabled = !available;
+      }
+
+      const changed =
+        referenceSpacing !== null &&
+        Object.entries(getSpacing()).some(
+          ([key, value]) => value !== referenceSpacing[key],
+        );
+
+      resetSpacingButton.disabled = !available || !changed;
+    }
+
+    function applySpacingChanges() {
       const valid = spacingInputs.every(
         (input) => input.value.trim() !== "" && input.checkValidity(),
       );
 
-      applySpacingButton.disabled = !available || !valid;
+      if (!valid) {
+        return;
+      }
+
+      if (!referenceSpacing) {
+        referenceSpacing = getSpacing();
+      }
+
+      applyingSpacing = true;
+
+      try {
+        applyColorSpacing({
+          n_blocks: Number(nBlocks.value),
+          spacing_color_far: Number(spacingColorFar.value),
+          spacing_color_near: Number(spacingColorNear.value),
+          y_y_input: Number(yYInput.value),
+        });
+      } finally {
+        applyingSpacing = false;
+        updateSpacingAvailability();
+      }
+    }
+
+    function resetSpacing() {
+      if (!referenceSpacing) {
+        return;
+      }
+
+      applyingSpacing = true;
+
+      try {
+        if (applyColorSpacing(referenceSpacing)) {
+          referenceSpacing = null;
+          loadColorInputsFromState(getColorState());
+        }
+      } finally {
+        applyingSpacing = false;
+        updateSpacingAvailability();
+      }
     }
 
     for (const input of spacingInputs) {
-      input.addEventListener("input", updateSpacingAvailability);
+      input.addEventListener("input", applySpacingChanges);
+
+      // WHY: Allow intermediate numeric input during typing,
+      //      but restore committed values if editing ends invalid.
+      input.addEventListener("blur", () => {
+        if (input.value.trim() === "" || !input.checkValidity()) {
+          loadColorInputsFromState(getColorState());
+        }
+      });
     }
 
-    applySpacingButton.addEventListener("click", () => {
-      const success = applyColorSpacing({
-        n_blocks: Number(nBlocks.value),
+    resetSpacingButton.addEventListener("click", resetSpacing);
 
-        spacing_color_far: Number(spacingColorFar.value),
-
-        spacing_color_near: Number(spacingColorNear.value),
-
-        y_y_input: Number(yYInput.value),
-      });
-
-      if (success) {
-        loadColorInputsFromState(getColorState());
+    subscribeToStateChanges(() => {
+      // WHY: External artistic changes establish a new reference.
+      //      Our own spacing adjustments preserve the reference.
+      if (!applyingSpacing) {
+        referenceSpacing = null;
       }
-    });
 
-    subscribeToStateChanges(updateSpacingAvailability);
+      updateSpacingAvailability();
+    });
 
     updateSpacingAvailability();
   }
