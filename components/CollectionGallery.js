@@ -30,9 +30,7 @@ function createActionButton(action, label, icon) {
 
   button.appendChild(symbol);
 
-  button.appendChild(
-    document.createTextNode(` ${label}`),
-  );
+  button.appendChild(document.createTextNode(` ${label}`));
 
   return button;
 }
@@ -42,11 +40,7 @@ function createActionButton(action, label, icon) {
  */
 export function createCollectionGallery(
   container,
-  {
-    onOpen,
-    onRename,
-    onDelete,
-  },
+  { onOpen, onRename, onExport, onExportBackup, onDelete },
 ) {
   const entries = new Map();
   const thumbnailUrls = new Set();
@@ -75,8 +69,7 @@ export function createCollectionGallery(
     function showPlaceholder() {
       wrapper.replaceChildren();
 
-      const placeholder =
-        document.createElement("span");
+      const placeholder = document.createElement("span");
 
       placeholder.textContent = "No preview";
 
@@ -89,9 +82,7 @@ export function createCollectionGallery(
       return wrapper;
     }
 
-    const url = URL.createObjectURL(
-      entry.thumbnail,
-    );
+    const url = URL.createObjectURL(entry.thumbnail);
 
     thumbnailUrls.add(url);
 
@@ -105,11 +96,7 @@ export function createCollectionGallery(
     image.loading = "lazy";
     image.decoding = "async";
 
-    image.addEventListener(
-      "error",
-      showPlaceholder,
-      { once: true },
-    );
+    image.addEventListener("error", showPlaceholder, { once: true });
 
     wrapper.appendChild(image);
 
@@ -142,37 +129,31 @@ export function createCollectionGallery(
     date.className = "collection-card-date";
     date.dateTime = entry.updatedAt;
 
-    date.textContent = new Date(
-      entry.updatedAt,
-    ).toLocaleDateString();
+    date.textContent = new Date(entry.updatedAt).toLocaleDateString();
 
     const actions = document.createElement("div");
 
     actions.className = "collection-card-actions";
 
-    const open = createActionButton(
-      "open",
-      "Open",
-      "fa-folder-open",
+    const open = createActionButton("open", "Open", "fa-folder-open");
+
+    const rename = createActionButton("rename", "Rename", "fa-pencil-alt");
+
+    const exportPicture = createActionButton("export", "Export", "fa-download");
+
+    exportPicture.title = "Export portable MandArt picture";
+
+    const exportBackup = createActionButton(
+      "export-backup",
+      "Backup",
+      "fa-file-export",
     );
 
-    const rename = createActionButton(
-      "rename",
-      "Rename",
-      "fa-pencil-alt",
-    );
+    exportBackup.title = "Export artwork with collection metadata";
 
-    const remove = createActionButton(
-      "delete",
-      "Delete",
-      "fa-trash",
-    );
+    const remove = createActionButton("delete", "Delete", "fa-trash");
 
-    for (const button of [
-      open,
-      rename,
-      remove,
-    ]) {
+    for (const button of [open, rename, exportPicture, exportBackup, remove]) {
       button.setAttribute(
         "aria-label",
         `${button.textContent.trim()} ${entry.name}`,
@@ -181,7 +162,7 @@ export function createCollectionGallery(
       button.disabled = busy;
     }
 
-    actions.append(open, rename, remove);
+    actions.append(open, rename, exportPicture, exportBackup, remove);
 
     content.append(name, date, actions);
 
@@ -194,8 +175,7 @@ export function createCollectionGallery(
    * Replace the gallery with current persisted records.
    */
   function render(records) {
-    const fragment =
-      document.createDocumentFragment();
+    const fragment = document.createDocumentFragment();
 
     entries.clear();
 
@@ -208,9 +188,7 @@ export function createCollectionGallery(
     releaseThumbnails();
 
     for (const entry of records) {
-      fragment.appendChild(
-        createCard(entry),
-      );
+      fragment.appendChild(createCard(entry));
     }
 
     container.appendChild(fragment);
@@ -222,10 +200,7 @@ export function createCollectionGallery(
   function setBusy(value) {
     busy = Boolean(value);
 
-    container.setAttribute(
-      "aria-busy",
-      String(busy),
-    );
+    container.setAttribute("aria-busy", String(busy));
 
     for (const button of container.querySelectorAll(
       "button[data-collection-action]",
@@ -242,21 +217,15 @@ export function createCollectionGallery(
       return;
     }
 
-    const button = event.target.closest(
-      "[data-collection-action]",
-    );
+    const button = event.target.closest("[data-collection-action]");
 
     if (!button || !container.contains(button)) {
       return;
     }
 
-    const card = button.closest(
-      "[data-collection-id]",
-    );
+    const card = button.closest("[data-collection-id]");
 
-    const entry = entries.get(
-      card?.dataset.collectionId,
-    );
+    const entry = entries.get(card?.dataset.collectionId);
 
     if (!entry) {
       return;
@@ -271,11 +240,19 @@ export function createCollectionGallery(
         onRename(entry);
         break;
 
+      case "export":
+        onExport(entry);
+        break;
+
+      case "export-backup":
+        onExportBackup(entry);
+        break;
+
       case "delete":
         if (
           confirm(
             `Delete "${entry.name}" from your collection? ` +
-            "This cannot be undone.",
+              "This cannot be undone.",
           )
         ) {
           onDelete(entry);
@@ -284,20 +261,14 @@ export function createCollectionGallery(
     }
   }
 
-  container.addEventListener(
-    "click",
-    handleClick,
-  );
+  container.addEventListener("click", handleClick);
 
   return {
     render,
     setBusy,
 
     dispose() {
-      container.removeEventListener(
-        "click",
-        handleClick,
-      );
+      container.removeEventListener("click", handleClick);
 
       container.replaceChildren();
 

@@ -25,6 +25,13 @@ import {
   updateCurrentCollectionCreation,
 } from "../services/actions-collection.js";
 
+import {
+  exportCollectionCreation,
+  exportCollectionCreationBackup,
+  exportCollectionBackup,
+  importCollectionBackup,
+} from "../services/actions-collection-transfer.js";
+
 import { createCollectionGallery } from "./CollectionGallery.js";
 
 import { getFileLabel, subscribeToFileState } from "../state/state-file.js";
@@ -65,6 +72,14 @@ export function initCollectionControls() {
 
   const galleryStatus = document.getElementById("collectionGalleryStatus");
 
+  const exportButton = document.getElementById("collectionExportBtn");
+
+  const importButton = document.getElementById("collectionImportBtn");
+
+  const importFile = document.getElementById("collectionImportFile");
+
+  const transferStatus = document.getElementById("collectionTransferStatus");
+
   const renameDialog = document.getElementById("collectionRenameDialog");
 
   const renameForm = document.getElementById("collectionRenameForm");
@@ -85,6 +100,10 @@ export function initCollectionControls() {
     !count ||
     !galleryContainer ||
     !galleryStatus ||
+    !exportButton ||
+    !importButton ||
+    !importFile ||
+    !transferStatus ||
     !renameDialog ||
     !renameForm ||
     !renameInput ||
@@ -111,6 +130,8 @@ export function initCollectionControls() {
   const gallery = createCollectionGallery(galleryContainer, {
     onOpen: handleOpen,
     onRename: handleRename,
+    onExport: handleExportCreation,
+    onExportBackup: handleExportCreationBackup,
     onDelete: handleDelete,
   });
 
@@ -167,6 +188,12 @@ export function initCollectionControls() {
     } else {
       activeStatus.textContent = `Editing: ${stored.name}`;
     }
+
+    // OBS: Backup and restore do not depend on the
+    //      currently displayed artwork being rendered.
+    exportButton.disabled = busy || collectionRecords.size === 0;
+
+    importButton.disabled = busy;
 
     gallery.setBusy(disposed || saving || managing);
   }
@@ -437,6 +464,136 @@ export function initCollectionControls() {
     });
   }
 
+  // === COLLECTION BACKUP AND TRANSFER ===
+
+  /**
+   * Report portable transfer activity.
+   */
+  function showTransferStatus(message) {
+    transferStatus.textContent = message;
+  }
+
+  /**
+   * Execute one collection transfer operation.
+   *
+   * REQ: Prevent conflicting collection operations.
+   * REQ: Report failures without changing working artwork.
+   */
+  function manageTransfer(operation) {
+    void manageCreation(async () => {
+      try {
+        await operation();
+      } catch (error) {
+        console.warn("Collection transfer failed:", error);
+
+        if (disposed) {
+          return;
+        }
+
+        showTransferStatus(
+          error.name === "QuotaExceededError"
+            ? "Not enough browser storage. No backup records were imported."
+            : `Transfer failed: ${error.message}`,
+        );
+      }
+    });
+  }
+
+  /**
+   * Export one saved portable MandArt picture.
+   */
+  function handleExportCreation(entry) {
+    manageTransfer(async () => {
+      const filename = await exportCollectionCreation(entry.id);
+
+      if (!disposed) {
+        showTransferStatus(`Download requested: ${filename}`);
+      }
+    });
+  }
+
+  /**
+   * Export one complete saved creation.
+   */
+  function handleExportCreationBackup(entry) {
+    manageTransfer(async () => {
+      const filename = await exportCollectionCreationBackup(entry.id);
+
+      if (!disposed) {
+        showTransferStatus(`Download requested: ${filename}`);
+      }
+    });
+  }
+
+  /**
+   * Export the complete saved collection.
+   */
+  function handleExportCollection() {
+    manageTransfer(async () => {
+      showTransferStatus("Preparing collection backup…");
+
+      const result = await exportCollectionBackup();
+
+      if (!disposed) {
+        showTransferStatus(
+          `Download requested for ${result.count} saved creations.`,
+        );
+      }
+    });
+  }
+
+  /**
+   * Open the native backup file picker.
+   */
+  function handleSelectImportFile() {
+    if (disposed || panel.hidden || saving || managing) {
+      return;
+    }
+
+    // WHY: Selecting the same file twice must still
+    //      generate a change event.
+    importFile.value = "";
+
+    importFile.click();
+  }
+
+  /**
+   * Validate and merge a selected collection backup.
+   */
+  function handleImportFile() {
+    const file = importFile.files?.[0];
+
+    importFile.value = "";
+
+    if (!file) {
+      return;
+    }
+
+    manageTransfer(async () => {
+      showTransferStatus("Validating and importing collection…");
+
+      const result = await importCollectionBackup(file);
+
+      if (disposed) {
+        return;
+      }
+
+      showTransferStatus(
+        `Imported: ${result.imported}. ` +
+          `Already present: ${result.skipped}.`,
+      );
+
+      if (result.imported > 0) {
+        eventBus.emit("collection-changed", {
+          operation: "import",
+          count: result.imported,
+        });
+      }
+
+      await refreshCount();
+    });
+  }
+
   // === PERSIST CURRENT ARTWORK ===
 
   /**
@@ -551,6 +708,12 @@ export function initCollectionControls() {
 
   form.addEventListener("submit", handleSubmit);
 
+  exportButton.addEventListener("click", handleExportCollection);
+
+  importButton.addEventListener("click", handleSelectImportFile);
+
+  importFile.addEventListener("change", handleImportFile);
+
   updateButton.addEventListener("click", handleUpdate);
 
   renameForm.addEventListener("submit", handleRenameSubmit);
@@ -598,6 +761,15 @@ export function initCollectionControls() {
       form.removeEventListener("submit", handleSubmit);
 
       updateButton.removeEventListener("click", handleUpdate);
+
+      exportButton.removeEventListener("click", handleExportCollection);
+
+      importButton.removeEventListener("click", handleSelectImportFile);
+
+      importFile.removeEventListener("change", handleImportFile);
+
+      exportButton.disabled = true;
+      importButton.disabled = true;
 
       nameInput.removeEventListener("input", updateAvailability);
 

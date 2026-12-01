@@ -13,6 +13,8 @@
 
 import { test, expect } from "@playwright/test";
 
+import { readFile } from "node:fs/promises";
+
 import {
   openArtwork,
   getArtworkSnapshot,
@@ -1072,4 +1074,340 @@ test("reloading application clears active update association", async ({
   await expect(
     page.locator("#collectionCount"),
   ).toHaveText("1 saved creation");
+});
+
+// === PORTABLE ARTWORK AND COLLECTION TRANSFER ===
+
+/**
+ * Export a collection through the actual user interface.
+ */
+async function downloadCollectionBackup(page) {
+  const downloadPromise =
+    page.waitForEvent("download");
+
+  await page.locator("#collectionExportBtn").click();
+
+  const download = await downloadPromise;
+
+  const path = await download.path();
+
+  return {
+    filename: download.suggestedFilename(),
+
+    json: await readFile(path, "utf8"),
+  };
+}
+
+/**
+ * Import a portable backup through the file input.
+ */
+async function importBackup(page, json) {
+  await page.locator(
+    "#collectionImportFile",
+  ).setInputFiles({
+    name: "test.mandart-collection.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(json),
+  });
+
+  await expect(
+    page.locator("#collectionImportBtn"),
+  ).toBeEnabled();
+}
+
+test("empty collection permits import but not export", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await expect(
+    page.locator("#collectionCount"),
+  ).toHaveText("0 saved creations");
+
+  await expect(
+    page.locator("#collectionExportBtn"),
+  ).toBeDisabled();
+
+  await expect(
+    page.locator("#collectionImportBtn"),
+  ).toBeEnabled();
+});
+
+test("individual export preserves saved picture definition", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Portable Artwork");
+
+  const [entry] = await readCollection(page);
+
+  const downloadPromise =
+    page.waitForEvent("download");
+
+  await page.getByRole("button", {
+    name: "Export Portable Artwork",
+    exact: true,
+  }).click();
+
+  const download = await downloadPromise;
+
+  expect(
+    download.suggestedFilename(),
+  ).toBe("Portable_Artwork.mandart");
+
+  const exported = JSON.parse(
+    await readFile(
+      await download.path(),
+      "utf8",
+    ),
+  );
+
+  expect(exported).toEqual(entry.picture);
+});
+
+test("individual backup preserves personal creation metadata", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Portable Creation");
+
+  const [entry] = await readCollection(page);
+
+  const downloadPromise =
+    page.waitForEvent("download");
+
+  await page.getByRole("button", {
+    name: "Backup Portable Creation",
+    exact: true,
+  }).click();
+
+  const download = await downloadPromise;
+
+  expect(
+    download.suggestedFilename(),
+  ).toBe(
+    "Portable_Creation.mandart-collection.json",
+  );
+
+  const backup = JSON.parse(
+    await readFile(
+      await download.path(),
+      "utf8",
+    ),
+  );
+
+  expect(backup.format).toBe(
+    "mandart-collection",
+  );
+
+  expect(backup.creations).toHaveLength(1);
+
+  expect(
+    backup.creations[0].id,
+  ).toBe(entry.id);
+
+  expect(
+    backup.creations[0].paletteLocks,
+  ).toEqual(entry.paletteLocks);
+
+  expect(
+    backup.creations[0].thumbnail.base64.length,
+  ).toBeGreaterThan(0);
+});
+
+test("collection export includes all saved creations", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "First creation");
+
+  await saveCreation(page, "Second creation");
+
+  const original = await readCollection(page);
+
+  const backup = await downloadCollectionBackup(
+    page,
+  );
+
+  expect(backup.filename).toMatch(
+    /\.mandart-collection\.json$/,
+  );
+
+  const parsed = JSON.parse(backup.json);
+
+  expect(parsed.creations).toHaveLength(2);
+
+  expect(
+    parsed.creations.map((entry) => entry.id).sort(),
+  ).toEqual(
+    original.map((entry) => entry.id).sort(),
+  );
+});
+
+test("collection backup restores deleted creations", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Recoverable creation");
+
+  const before = await readCollection(page);
+
+  const original = await getArtworkSnapshot(page);
+
+  const backup = await downloadCollectionBackup(
+    page,
+  );
+
+  page.once("dialog", (dialog) => {
+    void dialog.accept();
+  });
+
+  await page.getByRole("button", {
+    name: "Delete Recoverable creation",
+    exact: true,
+  }).click();
+
+  await expect(
+    page.locator("#collectionCount"),
+  ).toHaveText("0 saved creations");
+
+  await importBackup(page, backup.json);
+
+  await expect(
+    page.locator("#collectionTransferStatus"),
+  ).toHaveText(
+    "Imported: 1. Already present: 0.",
+  );
+
+  await expect(
+    page.locator("#collectionCount"),
+  ).toHaveText("1 saved creation");
+
+  expect(await readCollection(page)).toEqual(
+    before,
+  );
+
+  expect(
+    await getArtworkSnapshot(page),
+  ).toEqual(original);
+});
+
+test("collection import preserves newer existing artwork", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Original creation");
+
+  const backup = await downloadCollectionBackup(
+    page,
+  );
+
+  await page.getByRole("button", {
+    name: "Rename Original creation",
+    exact: true,
+  }).click();
+
+  await page
+    .locator("#collectionRenameInput")
+    .fill("Newer creation");
+
+  await page
+    .locator("#collectionRenameSave")
+    .click();
+
+  await expect(
+    page.locator(".collection-card-name"),
+  ).toHaveText("Newer creation");
+
+  const newer = await readCollection(page);
+
+  await importBackup(page, backup.json);
+
+  await expect(
+    page.locator("#collectionTransferStatus"),
+  ).toHaveText(
+    "Imported: 0. Already present: 1.",
+  );
+
+  expect(await readCollection(page)).toEqual(
+    newer,
+  );
+});
+
+test("invalid collection backup preserves existing creations", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Protected creation");
+
+  const original = await readCollection(page);
+
+  await importBackup(page, "{invalid json");
+
+  await expect(
+    page.locator("#collectionTransferStatus"),
+  ).toHaveText(
+    "Transfer failed: Collection backup contains invalid JSON.",
+  );
+
+  expect(await readCollection(page)).toEqual(
+    original,
+  );
+});
+
+test("restored collection remains available after reload", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Persistent backup");
+
+  const backup = await downloadCollectionBackup(
+    page,
+  );
+
+  page.once("dialog", (dialog) => {
+    void dialog.accept();
+  });
+
+  await page.getByRole("button", {
+    name: "Delete Persistent backup",
+    exact: true,
+  }).click();
+
+  await expect(
+    page.locator("#collectionCount"),
+  ).toHaveText("0 saved creations");
+
+  await importBackup(page, backup.json);
+
+  await expect(
+    page.locator("#collectionCount"),
+  ).toHaveText("1 saved creation");
+
+  await page.reload();
+
+  await waitForArtwork(page);
+
+  await page.locator("#workspaceCollection").click();
+
+  await expect(
+    page.locator(".collection-card-name"),
+  ).toHaveText("Persistent backup");
+
+  await expect.poll(
+    () => page.locator(
+      ".collection-card img",
+    ).evaluate(
+      (image) =>
+        image.complete &&
+        image.naturalWidth > 0,
+    ),
+  ).toBe(true);
 });

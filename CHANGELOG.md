@@ -98,6 +98,18 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   updates from overwriting newer saved revisions.
 - Regression tests for independent saves, successive updates,
   identity preservation, and deleted or stale update target
+- Individual portable MandArt artwork export from personal
+  collection records.
+- Individual creation backups preserving collection metadata,
+  identities, palette locks, and binary thumbnails.
+- Versioned complete collection backup export and import
+  for browser-independent preservation and device transfer.
+- Non-destructive transactional collection import with explicit
+  imported and skipped record counts.
+- Backup serialization preserving mathematical precision
+  and signed zero.
+- Regression tests for portable artwork, backup validation,
+  binary thumbnail restoration, and collection merging.
 
 ### Changed
 

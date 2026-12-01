@@ -885,3 +885,57 @@
     border-color: var(--ui-accent);
   }
 }
+
+/* ============================================================
+   === COLLECTION BACKUP AND TRANSFER ===
+   ============================================================ */
+
+/*
+ * REQ: Preserve accessible controls and neutral surfaces.
+ * REQ: Keep backup operations independent of artwork rendering.
+ */
+
+@media screen {
+  .collection-transfer-controls {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--ui-space-sm);
+  }
+
+  .collection-transfer-controls button {
+    width: 100%;
+    min-height: var(--ui-target-size);
+
+    margin: 0;
+    padding: var(--ui-space-sm);
+
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+
+    font: inherit;
+    font-size: 0.875rem;
+
+    cursor: pointer;
+  }
+
+  .collection-transfer-controls button:hover:not(:disabled) {
+    border-color: var(--ui-accent);
+  }
+
+  .collection-transfer-controls button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  #collectionImportFile[hidden] {
+    display: none !important;
+  }
+
+  #collectionEditor #collectionTransferStatus {
+    margin-top: var(--ui-space-sm);
+  }
+}

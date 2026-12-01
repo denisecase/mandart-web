@@ -13,9 +13,7 @@
 
 import { test, expect } from "@playwright/test";
 
-import {
-  createPictureDefinition,
-} from "../tests/fixtures/picture-definition.js";
+import { createPictureDefinition } from "../tests/fixtures/picture-definition.js";
 
 function makeRecord(overrides = {}) {
   return {
@@ -43,9 +41,8 @@ async function deleteTestDatabase(page, name) {
 
         request.onerror = () => reject(request.error);
 
-        request.onblocked = () => reject(
-          new Error("Test database deletion blocked."),
-        );
+        request.onblocked = () =>
+          reject(new Error("Test database deletion blocked."));
       }),
     name,
   );
@@ -53,17 +50,14 @@ async function deleteTestDatabase(page, name) {
 
 // === BASIC PERSISTENCE ===
 
-test("collection stores and retrieves a creation", async ({
-  page,
-}) => {
+test("collection stores and retrieves a creation", async ({ page }) => {
   const name = await initializeStorageTest(page);
 
   try {
     const result = await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const collection = await openCollection({ name });
 
@@ -94,17 +88,14 @@ test("collection stores and retrieves a creation", async ({
   }
 });
 
-test("collection survives closing and reopening database", async ({
-  page,
-}) => {
+test("collection survives closing and reopening database", async ({ page }) => {
   const name = await initializeStorageTest(page);
 
   try {
     const result = await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const first = await openCollection({ name });
 
@@ -125,25 +116,20 @@ test("collection survives closing and reopening database", async ({
       { name, record: makeRecord() },
     );
 
-    expect(result.picture).toEqual(
-      createPictureDefinition(),
-    );
+    expect(result.picture).toEqual(createPictureDefinition());
   } finally {
     await deleteTestDatabase(page, name);
   }
 });
 
-test("collection survives application page reload", async ({
-  page,
-}) => {
+test("collection survives application page reload", async ({ page }) => {
   const name = await initializeStorageTest(page);
 
   try {
     await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const collection = await openCollection({ name });
 
@@ -159,9 +145,8 @@ test("collection survives application page reload", async ({
     await page.reload();
 
     const restored = await page.evaluate(async (name) => {
-      const { openCollection } = await import(
-        "/services/storage-collection.js"
-      );
+      const { openCollection } =
+        await import("/services/storage-collection.js");
 
       const collection = await openCollection({ name });
 
@@ -174,9 +159,7 @@ test("collection survives application page reload", async ({
 
     expect(restored.name).toBe("Northern Lights");
 
-    expect(restored.picture).toEqual(
-      createPictureDefinition(),
-    );
+    expect(restored.picture).toEqual(createPictureDefinition());
   } finally {
     await deleteTestDatabase(page, name);
   }
@@ -192,9 +175,8 @@ test("duplicate identity cannot overwrite existing creation", async ({
   try {
     const result = await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const collection = await openCollection({ name });
 
@@ -241,9 +223,8 @@ test("creations may share names without sharing identities", async ({
   try {
     const entries = await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const collection = await openCollection({ name });
 
@@ -281,9 +262,8 @@ test("collection lists most recently modified creation first", async ({
   try {
     const entries = await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const collection = await openCollection({ name });
 
@@ -323,17 +303,14 @@ test("collection lists most recently modified creation first", async ({
 
 // === MODIFICATION AND DELETION ===
 
-test("collection replacement preserves stable identity", async ({
-  page,
-}) => {
+test("collection replacement preserves stable identity", async ({ page }) => {
   const name = await initializeStorageTest(page);
 
   try {
     const result = await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const collection = await openCollection({ name });
 
@@ -366,17 +343,14 @@ test("collection replacement preserves stable identity", async ({
   }
 });
 
-test("deleting one creation preserves other creations", async ({
-  page,
-}) => {
+test("deleting one creation preserves other creations", async ({ page }) => {
   const name = await initializeStorageTest(page);
 
   try {
     const result = await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const collection = await openCollection({ name });
 
@@ -421,17 +395,15 @@ test("collection preserves binary thumbnail and lock metadata", async ({
   try {
     const result = await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const collection = await openCollection({ name });
 
         try {
-          const thumbnail = new Blob(
-            [new Uint8Array([10, 20, 30, 40])],
-            { type: "image/png" },
-          );
+          const thumbnail = new Blob([new Uint8Array([10, 20, 30, 40])], {
+            type: "image/png",
+          });
 
           await collection.add({
             ...record,
@@ -449,9 +421,7 @@ test("collection preserves binary thumbnail and lock metadata", async ({
             type: restored.thumbnail.type,
 
             bytes: Array.from(
-              new Uint8Array(
-                await restored.thumbnail.arrayBuffer(),
-              ),
+              new Uint8Array(await restored.thumbnail.arrayBuffer()),
             ),
 
             locks: restored.paletteLocks,
@@ -479,9 +449,8 @@ test("closed collection connection rejects subsequent requests", async ({
 
   try {
     const error = await page.evaluate(async (name) => {
-      const { openCollection } = await import(
-        "/services/storage-collection.js"
-      );
+      const { openCollection } =
+        await import("/services/storage-collection.js");
 
       const collection = await openCollection({ name });
 
@@ -496,9 +465,7 @@ test("closed collection connection rejects subsequent requests", async ({
       }
     }, name);
 
-    expect(error).toBe(
-      "Collection connection is closed.",
-    );
+    expect(error).toBe("Collection connection is closed.");
   } finally {
     await deleteTestDatabase(page, name);
   }
@@ -514,19 +481,15 @@ test("renaming preserves all other collection record data", async ({
   try {
     const result = await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const collection = await openCollection({ name });
 
         try {
           const before = await collection.add(record);
 
-          const after = await collection.rename(
-            before.id,
-            "  New name  ",
-          );
+          const after = await collection.rename(before.id, "  New name  ");
 
           return {
             before,
@@ -549,9 +512,7 @@ test("renaming preserves all other collection record data", async ({
       updatedAt: result.after.updatedAt,
     });
 
-    expect(
-      Date.parse(result.after.updatedAt),
-    ).toBeGreaterThanOrEqual(
+    expect(Date.parse(result.after.updatedAt)).toBeGreaterThanOrEqual(
       Date.parse(result.before.updatedAt),
     );
   } finally {
@@ -559,17 +520,14 @@ test("renaming preserves all other collection record data", async ({
   }
 });
 
-test("renaming deleted creation does not recreate it", async ({
-  page,
-}) => {
+test("renaming deleted creation does not recreate it", async ({ page }) => {
   const name = await initializeStorageTest(page);
 
   try {
     const result = await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const collection = await openCollection({ name });
 
@@ -581,10 +539,7 @@ test("renaming deleted creation does not recreate it", async ({
           let errorName = null;
 
           try {
-            await collection.rename(
-              record.id,
-              "New name",
-            );
+            await collection.rename(record.id, "New name");
           } catch (error) {
             errorName = error.name;
           }
@@ -617,9 +572,8 @@ test("updating creation preserves identity and provenance", async ({
   try {
     const result = await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const collection = await openCollection({ name });
 
@@ -669,31 +623,19 @@ test("updating creation preserves identity and provenance", async ({
 
     expect(result.after.id).toBe(result.before.id);
 
-    expect(result.after.picture.id).toBe(
-      result.before.picture.id,
-    );
+    expect(result.after.picture.id).toBe(result.before.picture.id);
 
-    expect(result.after.createdAt).toBe(
-      result.before.createdAt,
-    );
+    expect(result.after.createdAt).toBe(result.before.createdAt);
 
-    expect(result.after.source).toBe(
-      result.before.source,
-    );
+    expect(result.after.source).toBe(result.before.source);
 
-    expect(result.after.sourceName).toBe(
-      result.before.sourceName,
-    );
+    expect(result.after.sourceName).toBe(result.before.sourceName);
 
     expect(result.after.picture.scale).toBe(180);
 
-    expect(result.after.paletteLocks).toEqual([
-      true, false, true,
-    ]);
+    expect(result.after.paletteLocks).toEqual([true, false, true]);
 
-    expect(
-      Date.parse(result.after.updatedAt),
-    ).toBeGreaterThan(
+    expect(Date.parse(result.after.updatedAt)).toBeGreaterThan(
       Date.parse(result.before.updatedAt),
     );
   } finally {
@@ -701,17 +643,14 @@ test("updating creation preserves identity and provenance", async ({
   }
 });
 
-test("updating deleted creation does not recreate it", async ({
-  page,
-}) => {
+test("updating deleted creation does not recreate it", async ({ page }) => {
   const name = await initializeStorageTest(page);
 
   try {
     const result = await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const collection = await openCollection({ name });
 
@@ -723,11 +662,7 @@ test("updating deleted creation does not recreate it", async ({
           let errorName = null;
 
           try {
-            await collection.update(
-              saved.id,
-              saved,
-              saved.updatedAt,
-            );
+            await collection.update(saved.id, saved, saved.updatedAt);
           } catch (error) {
             errorName = error.name;
           }
@@ -759,9 +694,8 @@ test("stale collection update cannot overwrite newer revision", async ({
   try {
     const result = await page.evaluate(
       async ({ name, record }) => {
-        const { openCollection } = await import(
-          "/services/storage-collection.js"
-        );
+        const { openCollection } =
+          await import("/services/storage-collection.js");
 
         const first = await openCollection({ name });
         const second = await openCollection({ name });
@@ -769,10 +703,7 @@ test("stale collection update cannot overwrite newer revision", async ({
         try {
           const original = await first.add(record);
 
-          await second.rename(
-            original.id,
-            "Newer revision",
-          );
+          await second.rename(original.id, "Newer revision");
 
           let errorName = null;
 
@@ -806,6 +737,203 @@ test("stale collection update cannot overwrite newer revision", async ({
     expect(result.errorName).toBe("InvalidStateError");
 
     expect(result.restored.name).toBe("Newer revision");
+  } finally {
+    await deleteTestDatabase(page, name);
+  }
+});
+
+// === NON-DESTRUCTIVE COLLECTION IMPORT ===
+
+test("collection merge preserves existing identities", async ({ page }) => {
+  const name = await initializeStorageTest(page);
+
+  try {
+    const result = await page.evaluate(
+      async ({ name, record }) => {
+        const { openCollection } =
+          await import("/services/storage-collection.js");
+
+        const collection = await openCollection({ name });
+
+        try {
+          const original = await collection.add(record);
+
+          const counts = await collection.merge([
+            {
+              ...original,
+
+              name: "Unwanted replacement",
+            },
+            {
+              ...original,
+
+              id: "creation-two",
+              name: "Imported creation",
+            },
+          ]);
+
+          return {
+            counts,
+
+            original: await collection.get(original.id),
+
+            count: await collection.count(),
+          };
+        } finally {
+          collection.close();
+        }
+      },
+      { name, record: makeRecord() },
+    );
+
+    expect(result.counts).toEqual({
+      imported: 1,
+      skipped: 1,
+    });
+
+    expect(result.count).toBe(2);
+
+    expect(result.original.name).toBe("Northern Lights");
+  } finally {
+    await deleteTestDatabase(page, name);
+  }
+});
+
+test("repeated collection imports are idempotent", async ({ page }) => {
+  const name = await initializeStorageTest(page);
+
+  try {
+    const result = await page.evaluate(
+      async ({ name, record }) => {
+        const { openCollection } =
+          await import("/services/storage-collection.js");
+
+        const collection = await openCollection({ name });
+
+        try {
+          const first = await collection.merge([record]);
+
+          const second = await collection.merge([record]);
+
+          return {
+            first,
+            second,
+
+            count: await collection.count(),
+          };
+        } finally {
+          collection.close();
+        }
+      },
+      { name, record: makeRecord() },
+    );
+
+    expect(result.first).toEqual({
+      imported: 1,
+      skipped: 0,
+    });
+
+    expect(result.second).toEqual({
+      imported: 0,
+      skipped: 1,
+    });
+
+    expect(result.count).toBe(1);
+  } finally {
+    await deleteTestDatabase(page, name);
+  }
+});
+
+test("collection merge rejects invalid records before writing", async ({
+  page,
+}) => {
+  const name = await initializeStorageTest(page);
+
+  try {
+    const result = await page.evaluate(
+      async ({ name, record }) => {
+        const { openCollection } =
+          await import("/services/storage-collection.js");
+
+        const collection = await openCollection({ name });
+
+        try {
+          let rejected = false;
+
+          try {
+            await collection.merge([
+              record,
+              {
+                ...record,
+
+                id: "invalid-creation",
+
+                picture: {
+                  ...record.picture,
+
+                  scale: 0,
+                },
+              },
+            ]);
+          } catch {
+            rejected = true;
+          }
+
+          return {
+            rejected,
+
+            count: await collection.count(),
+          };
+        } finally {
+          collection.close();
+        }
+      },
+      { name, record: makeRecord() },
+    );
+
+    expect(result.rejected).toBe(true);
+    expect(result.count).toBe(0);
+  } finally {
+    await deleteTestDatabase(page, name);
+  }
+});
+
+test("collection merge rejects duplicate identities before writing", async ({
+  page,
+}) => {
+  const name = await initializeStorageTest(page);
+
+  try {
+    const result = await page.evaluate(
+      async ({ name, record }) => {
+        const { openCollection } =
+          await import("/services/storage-collection.js");
+
+        const collection = await openCollection({ name });
+
+        try {
+          let rejected = false;
+
+          try {
+            await collection.merge([record, record]);
+          } catch {
+            rejected = true;
+          }
+
+          return {
+            rejected,
+
+            count: await collection.count(),
+          };
+        } finally {
+          collection.close();
+        }
+      },
+      { name, record: makeRecord() },
+    );
+
+    expect(result.rejected).toBe(true);
+    expect(result.count).toBe(0);
   } finally {
     await deleteTestDatabase(page, name);
   }

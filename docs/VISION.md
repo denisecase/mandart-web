@@ -239,48 +239,67 @@ See [Technical Architecture](./ARCH.md).
 - [x] Employ JavaScript project configuration.
 - [x] Employ GitHub Actions verification workflows.
 - [x] Document technology architecture.
-- [ ] Employ JavaScript utility tests.
-- [ ] Verify state management and event handling.
-- [ ] Verify picture definition loading and saving.
-- [ ] Verify palette manipulation.
-- [ ] Update and verify bundled WASM engine.
-- [ ] Verify browser-to-WASM interoperability.
+- [x] Employ JavaScript utility tests.
+- [x] Verify state management and event handling.
+- [x] Verify picture definition loading and saving.
+- [x] Verify palette manipulation.
+- [x] Update and verify bundled WASM engine.
+- [x] Verify browser-to-WASM interoperability.
+- [x] Establish automated browser regression tests.
 
 ### Phase 3. Coloring Experience
 
-- [ ] Employ artwork-first interface.
-- [ ] Simplify the palette editor.
-- [ ] Enable adding and removing colors.
-- [ ] Enable accessible palette reordering.
-- [ ] Verify responsive recoloring.
-- [ ] Add palette presets.
-- [ ] Add undo and redo.
+- [x] Employ artwork-first interface.
+- [x] Simplify the palette editor.
+- [x] Enable adding and removing colors.
+- [x] Enable accessible palette reordering.
+- [x] Verify responsive recoloring.
+- [x] Add palette presets.
+- [x] Add undo and redo.
+- [x] Add individual palette color locks.
+- [x] Enable duplicating individual palette colors.
+- [x] Enable live palette adjustments.
+- [x] Enable resetting palette adjustments.
+- [x] Enable live color spacing adjustments.
 - [ ] Verify desktop, tablet, and mobile interaction.
 
 ### Phase 4. Gallery Experience
 
-- [ ] Improve the visual discovery catalog.
-- [ ] Preserve discovery metadata and attribution.
-- [ ] Support intuitive browsing and selection.
-- [ ] Support importing picture definitions.
-- [ ] Connect gallery selection to the coloring experience.
+- [x] Improve the visual discovery catalog.
+- [x] Preserve discovery metadata and attribution.
+- [x] Support intuitive browsing and selection.
+- [x] Support importing picture definitions.
+- [x] Connect gallery selection to the coloring experience.
+- [x] Enable discovery searching and filtering.
+- [x] Enable random discovery selection.
+- [x] Handle unavailable thumbnails gracefully.
+- [x] Preserve current artwork when discovery loading fails.
 
 ### Phase 5. Mathematical Exploration
 
-- [ ] Introduce optional geometry controls.
-- [ ] Enable center, magnification, and rotation adjustments.
-- [ ] Enable multiple Mandelbrot powers.
-- [ ] Introduce background computation with Web Workers.
-- [ ] Enable saving new mathematical discoveries.
+- [x] Introduce optional geometry controls.
+- [x] Enable center, magnification, and rotation adjustments.
+- [x] Enable multiple Mandelbrot powers.
+- [x] Introduce background computation with Web Workers.
+- [x] Enable saving new mathematical discoveries.
+- [x] Preserve precise mathematical parameter entry.
+- [x] Enable incremental mathematical adjustments.
+- [x] Enable directional viewport navigation.
+- [x] Embed mathematical discovery map.
+- [x] Preserve geometry when returning to coloring.
 
 ### Phase 6. Collection and Portability
 
-- [ ] Manage persistent local artwork storage.
-- [ ] Enable multiple colorings of the same site.
-- [ ] Enable favorites and saved collections.
-- [ ] Verify portable picture definition import and export.
-- [ ] Verify PNG export.
-- [ ] Enable reopening and continuing saved work.
+- [x] Manage persistent local artwork storage.
+- [x] Enable multiple colorings of the same site.
+- [x] Enable saving personal artwork collections.
+- [x] Verify portable picture definition loading and saving.
+- [x] Enable PNG export.
+- [ ] Verify PNG export through automated browser tests.
+- [x] Enable reopening and continuing saved work.
+- [x] Preserve original discovery provenance.
+- [x] Preserve palette editing metadata.
+- [ ] Verify complete collection backup and restoration.
 
 ### Phase 7. Progressive Web Application
 
@@ -291,6 +310,128 @@ See [Technical Architecture](./ARCH.md).
 - [ ] Enable offline access to saved artwork.
 - [ ] Verify application updates and cache invalidation.
 - [ ] Verify installation on supported platforms.
+- [ ] Verify offline behavior on supported platforms.
+
+### Phase 8. Direct Manipulation and Spatial Interaction
+
+- [x] Establish reusable pointer gesture infrastructure.
+- [x] Establish reusable coordinate transformation utilities.
+- [x] Establish reusable collection reordering utilities.
+- [x] Establish reusable viewport transformation utilities.
+- [x] Enable pointer-based palette reordering.
+- [x] Enable keyboard-based palette reordering.
+- [x] Enable non-drag palette movement controls.
+- [x] Preserve palette lock associations during reordering.
+- [x] Integrate palette reordering with artistic history.
+- [x] Enable direct canvas panning.
+- [x] Enable pointer-centered wheel magnification.
+- [x] Enable two-finger pinch magnification.
+- [x] Enable transitions between panning and pinch magnification.
+- [x] Preserve mathematical interaction anchors.
+- [x] Separate transient previews from committed application state.
+- [x] Commit completed gestures as single logical operations.
+- [x] Preserve visual previews during background computation.
+- [x] Support interaction cancellation.
+- [x] Verify direct manipulation through automated browser tests.
+- [ ] Verify physical tablet and mobile touch interactions.
+
+### Phase 9. Collections
+
+| Stage | Capability                                                     | Status   |
+| ----- | -------------------------------------------------------------- | -------- |
+| 9A    | Versioned collection model and IndexedDB storage foundation    | Complete |
+| 9B    | Save current artwork with consistent rendered thumbnails       | Complete |
+| 9C    | Browse, open, rename, and delete saved creations               | Complete |
+| 9D    | Update existing creations and save independent interpretations | Complete |
+| 9E    | Individual artwork export, collection backup and import        | Complete |
+| 9F    | Storage persistence, capacity estimates, and quota management  | Planned  |
+| 9G    | Separate, bounded mathematical iteration grid caching          | Planned  |
+
+#### Collection Storage and Portability Decisions
+
+| Decision                          | Selected approach                             |
+| --------------------------------- | --------------------------------------------- |
+| Storage technology                | IndexedDB                                     |
+| Storage architecture              | Local-first                                   |
+| Collection identity               | Stable UUID                                   |
+| Picture representation            | Portable MandArt picture definition           |
+| Record schema                     | Versioned                                     |
+| Thumbnail format                  | Binary PNG                                    |
+| Thumbnail maximum dimension       | 256 pixels                                    |
+| Palette locks                     | Independent editing metadata                  |
+| Discovery provenance              | Preserved across artistic interpretations     |
+| Creation updates                  | Explicit user operation                       |
+| Concurrent updates                | Optimistic revision checking                  |
+| Save as New                       | Independent collection and picture identities |
+| Deletion                          | Individual record with explicit confirmation  |
+| Backup format                     | Versioned JSON                                |
+| Backup extension                  | `.mandart-collection.json`                    |
+| Maximum backup size               | 100 MiB                                       |
+| Maximum individual thumbnail size | 1 MiB                                         |
+| Import conflicts                  | Skip existing identities                      |
+| Import commitment                 | Single transaction                            |
+| Signed zero preservation          | Explicit numerical metadata                   |
+| Compression                       | None                                          |
+| Additional dependencies           | None                                          |
+| Backend infrastructure            | None                                          |
+| Accounts required                 | None                                          |
+| Cross-device transfer             | Portable collection backups                   |
+| Mathematical grid cache           | Separate from personal collection storage     |
+
+#### Collection Implementation
+
+- [x] Establish versioned collection record model.
+- [x] Establish reusable IndexedDB infrastructure.
+- [x] Verify transaction completion guarantees.
+- [x] Verify persistence across application reloads.
+- [x] Preserve independent artwork snapshots.
+- [x] Preserve stable collection identities.
+- [x] Preserve mathematical precision.
+- [x] Preserve palette locks.
+- [x] Preserve discovery provenance.
+- [x] Generate proportional artwork thumbnails.
+- [x] Verify thumbnail and picture consistency.
+- [x] Display persistent personal artwork gallery.
+- [x] Enable opening saved creations.
+- [x] Restore mathematical and artistic inputs.
+- [x] Establish independent artistic history when opening artwork.
+- [x] Enable atomic creation renaming.
+- [x] Enable individual creation deletion.
+- [x] Enable explicit updates to existing creations.
+- [x] Enable saving independent new interpretations.
+- [x] Prevent stale updates from overwriting newer revisions.
+- [x] Prevent updates from recreating deleted records.
+- [ ] Verify individual portable MandArt export.
+- [ ] Verify individual complete creation backups.
+- [ ] Verify complete collection backup export.
+- [ ] Verify complete collection backup import.
+- [ ] Verify non-destructive collection merging.
+- [ ] Verify atomic collection restoration.
+- [ ] Verify backup preservation of signed zero.
+- [ ] Verify binary thumbnail restoration.
+- [ ] Verify repeated imports remain idempotent.
+- [ ] Verify invalid backups leave existing collections unchanged.
+- [ ] Request persistent browser storage.
+- [ ] Report storage usage and estimated available capacity.
+- [ ] Handle storage quota limitations.
+- [ ] Provide backup guidance.
+- [ ] Establish separate mathematical iteration grid storage.
+- [ ] Establish exact mathematical grid cache keys.
+- [ ] Implement bounded grid cache retention.
+- [ ] Verify grid cache eviction preserves personal collections.
+- [ ] Verify grid cache reuse across application sessions.
+
+### Verification Milestones
+
+| Milestone                              | Unit tests | Browser tests | Status |
+| -------------------------------------- | ---------: | ------------: | ------ |
+| Palette duplication and canvas panning |        925 |            43 | Passed |
+| Wheel and pinch magnification          |        925 |            50 | Passed |
+| 9A. Collection storage                 |        953 |            60 | Passed |
+| 9B. Save current artwork               |        962 |            69 | Passed |
+| 9C. Collection management              |        964 |            79 | Passed |
+| 9D. Update and Save as New             |        964 |            90 | Passed |
+| 9E. Collection export and import       |        986 |           102 | Passed |
 
 ## Definition of Success
 

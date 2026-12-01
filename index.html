@@ -547,10 +547,48 @@
 
       </fieldset>
 
+            <!--
+        WHAT: Portable collection backup and restoration.
+        REQ: Import MUST preserve existing personal artwork.
+      -->
+      <fieldset>
+        <legend>Backup and transfer</legend>
+
+        <div class="collection-transfer-controls">
+          <button type="button"
+            id="collectionExportBtn" disabled>
+            <i class="fas fa-download" aria-hidden="true"></i>
+            Export Collection
+          </button>
+
+          <button type="button"
+            id="collectionImportBtn" disabled>
+            <i class="fas fa-upload" aria-hidden="true"></i>
+            Import Collection
+          </button>
+
+          <input type="file"
+            id="collectionImportFile"
+            accept=".json,application/json"
+            aria-label="Select collection backup"
+            hidden>
+        </div>
+
+        <p>
+          Import merges saved creations without overwriting
+          existing artwork.
+        </p>
+
+        <p id="collectionTransferStatus"
+          class="collection-status"
+          role="status"
+          aria-atomic="true"></p>
+      </fieldset>
+
       <p class="workspace-description">
         Your collection is stored locally in this browser.
-        Use Save MandArt to keep an independent copy of
-        important creations.
+        Export a collection backup regularly to preserve
+        your creations and transfer them between devices.
       </p>
 
 

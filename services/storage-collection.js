@@ -150,6 +150,94 @@ export async function openCollection({
     },
 
     /**
+     * Merge validated portable collection records.
+     *
+     * REQ: Validate all records before opening a transaction.
+     * REQ: Preserve existing records without replacement.
+     * REQ: Commit all imported records atomically.
+     * REQ: Report skipped identities explicitly.
+     */
+    async merge(records) {
+      if (closed) {
+        throw new Error("Collection connection is closed.");
+      }
+
+      if (!Array.isArray(records)) {
+        throw new TypeError("Collection records must be an array.");
+      }
+
+      const entries = records.map((record) => createCollectionEntry(record));
+
+      const identities = new Set(entries.map((entry) => entry.id));
+
+      if (identities.size !== entries.length) {
+        throw new RangeError("Duplicate collection identities.");
+      }
+
+      return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+          COLLECTION_STORE_NAME,
+          "readwrite",
+        );
+
+        let imported = 0;
+        let skipped = 0;
+        let operationError = null;
+
+        transaction.oncomplete = () => {
+          resolve({
+            imported,
+            skipped,
+          });
+        };
+
+        transaction.onabort = () => {
+          reject(
+            operationError ??
+              transaction.error ??
+              new Error("Collection import aborted."),
+          );
+        };
+
+        transaction.onerror = (event) => {
+          operationError ??= event.target.error ?? transaction.error;
+        };
+
+        try {
+          const store = transaction.objectStore(COLLECTION_STORE_NAME);
+
+          for (const entry of entries) {
+            const request = store.getKey(entry.id);
+
+            request.onsuccess = () => {
+              try {
+                if (request.result !== undefined) {
+                  skipped++;
+
+                  return;
+                }
+
+                const addition = store.add(entry);
+
+                addition.onsuccess = () => {
+                  imported++;
+                };
+              } catch (error) {
+                operationError = error;
+
+                transaction.abort();
+              }
+            };
+          }
+        } catch (error) {
+          operationError = error;
+
+          transaction.abort();
+        }
+      });
+    },
+
+    /**
      * Replace the artwork of an existing personal creation.
      *
      * REQ: Preserve collection and picture identity.
