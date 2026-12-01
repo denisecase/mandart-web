@@ -30,18 +30,11 @@ import {
   subscribeToShapeState,
 } from "../state/state-shape-inputs.js";
 
-import {
-  parseSiteNumber,
-  zoomSiteScale,
-} from "../utils/site-draft.js";
+import { parseSiteNumber, zoomSiteScale } from "../utils/site-draft.js";
 
-import {
-  getRegionFromCoordinates,
-} from "../utils/mandart-regions.js";
+import { getRegionFromCoordinates } from "../utils/mandart-regions.js";
 
-import {
-  createMandArtMap,
-} from "./MandArtMap.js";
+import { createMandArtMap } from "./MandArtMap.js";
 
 // === CONTROL CONFIGURATION ===
 
@@ -59,6 +52,17 @@ const SITE_CONTROLS = [
   ["siteExponent", "mand_power_real"],
   ["siteFractionalIterationMin", "d_f_iter_min"],
 ];
+
+// WHY: Provide convenient mathematical increments without
+//      restricting manually entered numerical precision.
+
+const SITE_STEPS = Object.freeze({
+  iterations_max: 100,
+  theta: 1,
+  r_sq_limit: 10,
+  mand_power_real: 1,
+  d_f_iter_min: 0.01,
+});
 
 // WHY: Match the original Swift custom zoom multiplier range.
 
@@ -80,9 +84,7 @@ const initializedEditors = new WeakSet();
  * Convert a numerical value to editable text without rounding.
  */
 function formatSiteValue(value) {
-  return Object.is(value, -0)
-    ? "-0"
-    : String(value);
+  return Object.is(value, -0) ? "-0" : String(value);
 }
 
 /**
@@ -109,20 +111,15 @@ export function initMathExplorerControls() {
 
   const status = document.getElementById("siteEditorStatus");
 
-  const aspectRatio =
-    document.getElementById("siteAspectRatio");
+  const aspectRatio = document.getElementById("siteAspectRatio");
 
-  const regionOutput =
-    document.getElementById("siteRegion");
+  const regionOutput = document.getElementById("siteRegion");
 
-  const multiplierInput =
-    document.getElementById("siteZoomMultiplier");
+  const multiplierInput = document.getElementById("siteZoomMultiplier");
 
-  const mapSection =
-    document.getElementById("exploreMapSection");
+  const mapSection = document.getElementById("exploreMapSection");
 
-  const mapContainer =
-    document.getElementById("exploreMapContainer");
+  const mapContainer = document.getElementById("exploreMapContainer");
 
   let exploreMap = null;
   let zoomMultiplier = DEFAULT_ZOOM_MULTIPLIER;
@@ -212,7 +209,7 @@ export function initMathExplorerControls() {
       regionOutput.textContent =
         shape.mand_power_real !== 2
           ? "Not applicable to this exponent"
-          : region ?? "Outside map extent";
+          : (region ?? "Outside map extent");
     }
 
     syncMap(shape);
@@ -245,20 +242,16 @@ export function initMathExplorerControls() {
       Object.hasOwn(updates, "image_width") ||
       Object.hasOwn(updates, "image_height")
     ) {
-      const width =
-        updates.image_width ?? current.image_width;
+      const width = updates.image_width ?? current.image_width;
 
-      const height =
-        updates.image_height ?? current.image_height;
+      const height = updates.image_height ?? current.image_height;
 
       if (
         width > MAX_IMAGE_DIMENSION ||
         height > MAX_IMAGE_DIMENSION ||
         width * height > MAX_IMAGE_PIXELS
       ) {
-        showStatus(
-          "Picture size exceeds the browser editing limit.",
-        );
+        showStatus("Picture size exceeds the browser editing limit.");
 
         return false;
       }
@@ -288,10 +281,7 @@ export function initMathExplorerControls() {
 
     const value = parseSiteNumber(element.value);
 
-    if (
-      value === null ||
-      !commit({ [key]: value })
-    ) {
+    if (value === null || !commit({ [key]: value })) {
       element.setAttribute("aria-invalid", "true");
 
       if (value === null) {
@@ -304,7 +294,68 @@ export function initMathExplorerControls() {
     element.removeAttribute("aria-invalid");
   }
 
+  /**
+   * Increment a committed mathematical parameter.
+   *
+   * REQ: Preserve full numerical precision.
+   * REQ: Reuse centralized validation and rendering.
+   */
+  function stepField(key, element, direction) {
+    const step = SITE_STEPS[key];
+
+    if (step === undefined) {
+      return;
+    }
+
+    const current = getShapeState()[key];
+    const next = current + direction * step;
+
+    editedFields.delete(element);
+
+    if (commit({ [key]: next })) {
+      element.removeAttribute("aria-invalid");
+    }
+  }
+
   for (const { key, element } of fields) {
+    if (Object.hasOwn(SITE_STEPS, key)) {
+      const controls = document.createElement("div");
+      controls.className = "site-step-controls";
+
+      const label =
+        element.closest("label")?.querySelector("span")?.textContent ?? key;
+
+      function makeStepButton(direction) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = direction < 0 ? "-" : "+";
+
+        button.setAttribute(
+          "aria-label",
+          `${direction < 0 ? "Decrease" : "Increase"} ${label}`,
+        );
+
+        button.addEventListener("click", () => {
+          stepField(key, element, direction);
+        });
+
+        return button;
+      }
+
+      const originalLabel = element.closest("label");
+      const fieldContainer = document.createElement("div");
+
+      fieldContainer.className = "site-field";
+
+      originalLabel.htmlFor = element.id;
+      originalLabel.classList.remove("site-field");
+      originalLabel.replaceWith(fieldContainer);
+
+      fieldContainer.append(originalLabel, controls);
+
+      controls.append(makeStepButton(-1), element, makeStepButton(1));
+    }
+
     element.addEventListener("input", () => {
       editedFields.add(element);
       element.removeAttribute("aria-invalid");
@@ -316,6 +367,17 @@ export function initMathExplorerControls() {
     });
 
     element.addEventListener("keydown", (event) => {
+      if (
+        Object.hasOwn(SITE_STEPS, key) &&
+        ["ArrowUp", "ArrowDown"].includes(event.key)
+      ) {
+        event.preventDefault();
+
+        stepField(key, element, event.key === "ArrowUp" ? 1 : -1);
+
+        return;
+      }
+
       if (event.key === "Enter") {
         event.preventDefault();
         commitField(key, element);
@@ -327,9 +389,7 @@ export function initMathExplorerControls() {
         editedFields.delete(element);
         element.removeAttribute("aria-invalid");
 
-        element.value = formatSiteValue(
-          getShapeState()[key],
-        );
+        element.value = formatSiteValue(getShapeState()[key]);
 
         showStatus("");
       }
@@ -349,23 +409,16 @@ export function initMathExplorerControls() {
       return false;
     }
 
-    const value = parseSiteNumber(
-      multiplierInput.value,
-    );
+    const value = parseSiteNumber(multiplierInput.value);
 
     if (
       value === null ||
       value < MIN_ZOOM_MULTIPLIER ||
       value > MAX_ZOOM_MULTIPLIER
     ) {
-      multiplierInput.setAttribute(
-        "aria-invalid",
-        "true",
-      );
+      multiplierInput.setAttribute("aria-invalid", "true");
 
-      showStatus(
-        "Custom zoom must be between 1.0001 and 10.",
-      );
+      showStatus("Custom zoom must be between 1.0001 and 10.");
 
       return false;
     }
@@ -378,26 +431,20 @@ export function initMathExplorerControls() {
     return true;
   }
 
-  multiplierInput?.addEventListener(
-    "change",
-    updateZoomMultiplier,
-  );
+  multiplierInput?.addEventListener("change", updateZoomMultiplier);
 
-  multiplierInput?.addEventListener(
-    "keydown",
-    (event) => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        updateZoomMultiplier();
-      }
+  multiplierInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      updateZoomMultiplier();
+    }
 
-      if (event.key === "Escape") {
-        multiplierInput.value = String(zoomMultiplier);
-        multiplierInput.removeAttribute("aria-invalid");
-        showStatus("");
-      }
-    },
-  );
+    if (event.key === "Escape") {
+      multiplierInput.value = String(zoomMultiplier);
+      multiplierInput.removeAttribute("aria-invalid");
+      showStatus("");
+    }
+  });
 
   /**
    * Zoom using the current committed magnification.
@@ -421,20 +468,22 @@ export function initMathExplorerControls() {
     });
   }
 
-  document.getElementById("siteZoomIn")
+  document
+    .getElementById("siteZoomIn")
     ?.addEventListener("click", () => zoom(2, "in"));
 
-  document.getElementById("siteZoomOut")
+  document
+    .getElementById("siteZoomOut")
     ?.addEventListener("click", () => zoom(2, "out"));
 
-  document.getElementById("siteCustomZoomIn")
-    ?.addEventListener("click", () => {
-      if (updateZoomMultiplier()) {
-        zoom(zoomMultiplier, "in");
-      }
-    });
+  document.getElementById("siteCustomZoomIn")?.addEventListener("click", () => {
+    if (updateZoomMultiplier()) {
+      zoom(zoomMultiplier, "in");
+    }
+  });
 
-  document.getElementById("siteCustomZoomOut")
+  document
+    .getElementById("siteCustomZoomOut")
     ?.addEventListener("click", () => {
       if (updateZoomMultiplier()) {
         zoom(zoomMultiplier, "out");

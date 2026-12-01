@@ -19,6 +19,11 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Application and computational engine versions in the footer.
 - Security policy, privacy documentation, and license navigation.
 - Dependabot monitoring for npm dependencies.
+- Incremental mathematical exploration controls for maximum tries,
+  rotation, color smoothing limit, exponent, and fractional
+  iteration minimum.
+- Mouse, touch, and keyboard support for mathematical increments.
+- Browser regression test for incremental rotation and restoration.
 
 ### Changed
 
@@ -35,6 +40,12 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Support resetting color spacing to its pre-adjustment values.
 - Prevent programmatic control synchronization from triggering
   additional artistic edits.
+- Recalculate artwork immediately when mathematical increment
+  controls are activated.
+- Preserve full numerical precision and completed-input validation
+  for manually entered mathematical parameters.
+- Reuse existing Web Worker request coordination to avoid
+  accumulating obsolete geometry calculations.
 
 ### Fixed
 

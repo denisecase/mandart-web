@@ -195,3 +195,37 @@ test("browser editing limits reject excessive image dimensions", async ({
     await getArtworkSnapshot(page),
   ).toEqual(before);
 });
+
+test("rotation increments immediately recalculate artwork", async ({
+  page,
+}) => {
+  await openExplore(page);
+
+  const original = await getArtworkSnapshot(page);
+
+  await page
+    .locator("#rotationAndMoreSection summary")
+    .click();
+
+  await page.getByRole("button", {
+    name: "Increase Rotation (degrees)",
+    exact: true,
+  }).click();
+
+  await expect(page.locator("#siteRotation")).toHaveValue("1");
+
+  const rotated = await waitForArtwork(page, {
+    previousFingerprint: original.fingerprint,
+  });
+
+  await page.getByRole("button", {
+    name: "Decrease Rotation (degrees)",
+    exact: true,
+  }).click();
+
+  const restored = await waitForArtwork(page, {
+    previousFingerprint: rotated.fingerprint,
+  });
+
+  expect(restored).toEqual(original);
+});
