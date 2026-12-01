@@ -83,6 +83,14 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   save status feedback.
 - Regression tests for collection saving, thumbnail encoding,
   palette metadata preservation, and independent artwork snapshots.
+- Personal artwork thumbnail gallery with persistent creation
+  names and modification dates.
+- Open saved creations with complete mathematical inputs,
+  artistic inputs, and palette lock restoration.
+- Atomic creation renaming with an accessible native dialog.
+- Individual creation deletion with explicit confirmation.
+- Regression tests for collection browsing, restoration,
+  renaming, deletion, and cancellation.
 
 ### Changed
 
@@ -123,7 +131,13 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   artwork to ensure collection snapshot consistency.
 - Initialize collection storage on demand rather than during
   application startup.
-
+- Preserve original discovery provenance across successive
+  personal artistic interpretations.
+- Strengthen collection picture validation before restoring
+  saved artwork.
+- Establish independent artistic history when opening a
+  personal collection creation.
+  
 ### Fixed
 
 - Reserved progress indicator space to prevent artwork layout shifts

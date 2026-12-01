@@ -503,3 +503,106 @@ test("closed collection connection rejects subsequent requests", async ({
     await deleteTestDatabase(page, name);
   }
 });
+
+// === ATOMIC RECORD RENAMING ===
+
+test("renaming preserves all other collection record data", async ({
+  page,
+}) => {
+  const name = await initializeStorageTest(page);
+
+  try {
+    const result = await page.evaluate(
+      async ({ name, record }) => {
+        const { openCollection } = await import(
+          "/services/storage-collection.js"
+        );
+
+        const collection = await openCollection({ name });
+
+        try {
+          const before = await collection.add(record);
+
+          const after = await collection.rename(
+            before.id,
+            "  New name  ",
+          );
+
+          return {
+            before,
+            after,
+            count: await collection.count(),
+          };
+        } finally {
+          collection.close();
+        }
+      },
+      { name, record: makeRecord() },
+    );
+
+    expect(result.count).toBe(1);
+
+    expect(result.after).toEqual({
+      ...result.before,
+
+      name: "New name",
+      updatedAt: result.after.updatedAt,
+    });
+
+    expect(
+      Date.parse(result.after.updatedAt),
+    ).toBeGreaterThanOrEqual(
+      Date.parse(result.before.updatedAt),
+    );
+  } finally {
+    await deleteTestDatabase(page, name);
+  }
+});
+
+test("renaming deleted creation does not recreate it", async ({
+  page,
+}) => {
+  const name = await initializeStorageTest(page);
+
+  try {
+    const result = await page.evaluate(
+      async ({ name, record }) => {
+        const { openCollection } = await import(
+          "/services/storage-collection.js"
+        );
+
+        const collection = await openCollection({ name });
+
+        try {
+          await collection.add(record);
+
+          await collection.remove(record.id);
+
+          let errorName = null;
+
+          try {
+            await collection.rename(
+              record.id,
+              "New name",
+            );
+          } catch (error) {
+            errorName = error.name;
+          }
+
+          return {
+            errorName,
+            count: await collection.count(),
+          };
+        } finally {
+          collection.close();
+        }
+      },
+      { name, record: makeRecord() },
+    );
+
+    expect(result.errorName).toBe("NotFoundError");
+    expect(result.count).toBe(0);
+  } finally {
+    await deleteTestDatabase(page, name);
+  }
+});

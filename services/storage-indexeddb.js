@@ -164,3 +164,81 @@ export function runIndexedRequest(
     }
   });
 }
+
+/**
+ * Modify an existing IndexedDB record atomically.
+ *
+ * REQ: Read and write within the same transaction.
+ * REQ: Reject modifications of nonexistent records.
+ * REQ: Resolve only after transaction commitment.
+ * REQ: Apply the transformation synchronously.
+ *
+ * @param {IDBDatabase} database - Open database connection.
+ * @param {string} storeName - Object store name.
+ * @param {*} key - Existing record identity.
+ * @param {Function} transform - Record transformation.
+ * @returns {Promise<Object>} Committed record.
+ */
+export function modifyIndexedRecord(
+  database,
+  storeName,
+  key,
+  transform,
+) {
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(
+      storeName,
+      "readwrite",
+    );
+
+    let result;
+    let operationError = null;
+
+    transaction.oncomplete = () => {
+      resolve(result);
+    };
+
+    transaction.onabort = () => {
+      reject(
+        operationError ??
+        transaction.error ??
+        new Error("Record modification aborted."),
+      );
+    };
+
+    transaction.onerror = (event) => {
+      operationError ??=
+        event.target.error ??
+        transaction.error;
+    };
+
+    try {
+      const store = transaction.objectStore(storeName);
+
+      const request = store.get(key);
+
+      request.onsuccess = () => {
+        try {
+          if (request.result === undefined) {
+            throw new DOMException(
+              "Record no longer exists.",
+              "NotFoundError",
+            );
+          }
+
+          result = transform(request.result);
+
+          store.put(result);
+        } catch (error) {
+          operationError = error;
+
+          transaction.abort();
+        }
+      };
+    } catch (error) {
+      operationError = error;
+
+      transaction.abort();
+    }
+  });
+}

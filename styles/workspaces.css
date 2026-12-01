@@ -637,3 +637,190 @@
     margin: 0;
   }
 }
+
+/* ============================================================
+   PERSONAL COLLECTION GALLERY
+   ============================================================ */
+
+/*
+ * REQ: Preserve artwork thumbnail aspect ratios.
+ * REQ: Support compact layouts and accessible native controls.
+ * REQ: Preserve neutral surfaces and existing accent tokens.
+ */
+
+@media screen {
+  .collection-gallery {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: var(--ui-space-sm);
+    margin-top: var(--ui-space-md);
+  }
+
+  .collection-gallery:empty {
+    display: none;
+  }
+
+  .collection-card {
+    display: grid;
+
+    grid-template-columns:
+      minmax(72px, 104px)
+      minmax(0, 1fr);
+
+    align-items: center;
+
+    gap: var(--ui-space-md);
+    padding: var(--ui-space-sm);
+
+    background: var(--ui-surface-raised);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  .collection-thumbnail {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    aspect-ratio: 1;
+
+    overflow: hidden;
+
+    background: var(--ui-canvas-background);
+    border-radius: var(--ui-radius-sm);
+
+    color: var(--ui-text-secondary);
+    font-size: 0.75rem;
+  }
+
+  .collection-thumbnail img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+  }
+
+  .collection-card-content {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: var(--ui-space-xs);
+  }
+
+  .collection-card-name {
+    margin: 0;
+
+    color: var(--ui-text);
+
+    font-size: 0.9375rem;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+  }
+
+  .collection-card-date {
+    color: var(--ui-text-secondary);
+    font-size: 0.75rem;
+  }
+
+  .collection-card-actions,
+  .collection-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: var(--ui-space-xs);
+  }
+
+  .collection-card-actions button,
+  .collection-dialog-actions button {
+    min-height: var(--ui-target-size);
+
+    margin: 0;
+    padding: var(--ui-space-xs)
+      var(--ui-space-sm);
+
+    background: var(--ui-surface);
+    color: var(--ui-text);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+
+    font: inherit;
+    font-size: 0.8125rem;
+
+    cursor: pointer;
+  }
+
+  .collection-card-actions button:hover:not(:disabled),
+  .collection-dialog-actions button:hover:not(:disabled) {
+    border-color: var(--ui-accent);
+  }
+
+  .collection-card-actions button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .collection-card-actions
+    button[data-collection-action="open"],
+  #collectionRenameSave {
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+  }
+
+  #collectionEditor #collectionGalleryStatus {
+    margin-top: var(--ui-space-sm);
+  }
+
+  /* === NATIVE COLLECTION DIALOG === */
+
+  .collection-dialog {
+    box-sizing: border-box;
+
+    width: min(420px, calc(100% - 32px));
+    max-width: 100%;
+
+    padding: var(--ui-space-lg);
+
+    background: var(--ui-surface);
+    color: var(--ui-text);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-md);
+  }
+
+  .collection-dialog::backdrop {
+    background: rgb(0 0 0 / 55%);
+  }
+
+  .collection-dialog form {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--ui-space-md);
+    margin: 0;
+  }
+
+  .collection-dialog h2 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .collection-dialog-actions {
+    justify-content: flex-end;
+  }
+
+  .collection-dialog input:focus-visible,
+  .collection-dialog button:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+  }
+}

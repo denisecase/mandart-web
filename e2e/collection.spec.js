@@ -401,3 +401,324 @@ test("collection refuses mismatched rendered and current inputs", async ({
 
   expect(result).toBe(false);
 });
+
+// === PERSONAL GALLERY ===
+
+test("saved creations appear in thumbnail gallery", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Emerald Sunrise");
+
+  const card = page.locator(".collection-card");
+
+  await expect(card).toHaveCount(1);
+
+  await expect(
+    card.locator(".collection-card-name"),
+  ).toHaveText("Emerald Sunrise");
+
+  await expect.poll(
+    () => card.locator("img").evaluate(
+      (image) =>
+        image.complete &&
+        image.naturalWidth > 0,
+    ),
+  ).toBe(true);
+
+  await expect(
+    card.getByRole("button", {
+      name: "Open Emerald Sunrise",
+    }),
+  ).toBeVisible();
+});
+
+test("collection gallery persists across reload", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Persistent gallery");
+
+  await page.reload();
+
+  await waitForArtwork(page);
+
+  await page.locator("#workspaceCollection").click();
+
+  await expect(
+    page.locator(".collection-card-name"),
+  ).toHaveText("Persistent gallery");
+});
+
+// === OPEN SAVED ARTWORK ===
+
+test("opening creation restores saved artwork and palette locks", async ({
+  page,
+}) => {
+  await openArtwork(page);
+
+  const original = await getArtworkSnapshot(page);
+
+  const firstColor = page
+    .locator("#hueList .color-picker")
+    .first();
+
+  await firstColor.fill("#123456");
+
+  const savedArtwork = await waitForArtwork(page, {
+    previousFingerprint: original.fingerprint,
+  });
+
+  await page
+    .locator("#hueList .color-lock-btn")
+    .first()
+    .click();
+
+  await page.locator("#workspaceCollection").click();
+
+  await saveCreation(page, "Saved interpretation");
+
+  await page.locator("#workspaceColor").click();
+
+  await firstColor.fill("#abcdef");
+
+  const changed = await waitForArtwork(page, {
+    previousFingerprint: savedArtwork.fingerprint,
+  });
+
+  await page.locator("#workspaceCollection").click();
+
+  await page.getByRole("button", {
+    name: "Open Saved interpretation",
+  }).click();
+
+  await expect(
+    page.locator("#colorEditor"),
+  ).toBeVisible();
+
+  const restored = await waitForArtwork(page, {
+    previousFingerprint: changed.fingerprint,
+  });
+
+  expect(restored).toEqual(savedArtwork);
+
+  await expect(firstColor).toHaveValue("#123456");
+
+  await expect(
+    page.locator("#hueList .color-lock-btn").first(),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  const history = await page.evaluate(async () => {
+    const {
+      canUndoColor,
+      canRedoColor,
+    } = await import(
+      "/state/state-color-history.js"
+    );
+
+    return {
+      undo: canUndoColor(),
+      redo: canRedoColor(),
+    };
+  });
+
+  expect(history).toEqual({
+    undo: false,
+    redo: false,
+  });
+});
+
+test("opening creation restores mathematical parameters", async ({
+  page,
+}) => {
+  const picture = await openArtwork(page);
+
+  const original = await getArtworkSnapshot(page);
+
+  await page.locator("#workspaceExplore").click();
+
+  await page.locator("#siteMoveRight").click();
+
+  const moved = await waitForArtwork(page, {
+    previousFingerprint: original.fingerprint,
+  });
+
+  const savedCenter = await page
+    .locator("#siteCenterX")
+    .inputValue();
+
+  await page.locator("#workspaceCollection").click();
+
+  await saveCreation(page, "New mathematical site");
+
+  await page.locator("#workspaceExplore").click();
+
+  await page.locator("#siteMoveRight").click();
+
+  const changed = await waitForArtwork(page, {
+    previousFingerprint: moved.fingerprint,
+  });
+
+  await page.locator("#workspaceCollection").click();
+
+  await page.getByRole("button", {
+    name: "Open New mathematical site",
+  }).click();
+
+  const restored = await waitForArtwork(page, {
+    previousFingerprint: changed.fingerprint,
+  });
+
+  expect(restored).toEqual(moved);
+
+  await page.locator("#workspaceExplore").click();
+
+  await expect(
+    page.locator("#siteCenterX"),
+  ).toHaveValue(savedCenter);
+
+  await expect(
+    page.locator("#siteScale"),
+  ).toHaveValue(String(picture.scale));
+});
+
+// === RENAME AND DELETE ===
+
+test("renaming creation does not modify its artwork", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Original name");
+
+  const [before] = await readCollection(page);
+
+  const artwork = await getArtworkSnapshot(page);
+
+  await page.getByRole("button", {
+    name: "Rename Original name",
+  }).click();
+
+  await expect(
+    page.locator("#collectionRenameDialog"),
+  ).toBeVisible();
+
+  await page
+    .locator("#collectionRenameInput")
+    .fill("Northern Lights");
+
+  await page
+    .locator("#collectionRenameSave")
+    .click();
+
+  await expect(
+    page.locator(".collection-card-name"),
+  ).toHaveText("Northern Lights");
+
+  const [after] = await readCollection(page);
+
+  expect(after).toEqual({
+    ...before,
+
+    name: "Northern Lights",
+    updatedAt: after.updatedAt,
+  });
+
+  expect(
+    await getArtworkSnapshot(page),
+  ).toEqual(artwork);
+});
+
+test("cancelling rename preserves creation", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Keep this name");
+
+  const before = await readCollection(page);
+
+  await page.getByRole("button", {
+    name: "Rename Keep this name",
+  }).click();
+
+  await page
+    .locator("#collectionRenameInput")
+    .fill("Unwanted name");
+
+  await page
+    .locator("#collectionRenameCancel")
+    .click();
+
+  await expect(
+    page.locator("#collectionRenameDialog"),
+  ).not.toBeVisible();
+
+  expect(await readCollection(page)).toEqual(before);
+});
+
+test("deleting creation preserves current artwork and other records", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Keep this creation");
+
+  await saveCreation(page, "Remove this creation");
+
+  const original = await getArtworkSnapshot(page);
+
+  page.once("dialog", (dialog) => {
+    void dialog.accept();
+  });
+
+  await page.getByRole("button", {
+    name: "Delete Remove this creation",
+  }).click();
+
+  await expect(
+    page.locator("#collectionCount"),
+  ).toHaveText("1 saved creation");
+
+  await expect(
+    page.locator(".collection-card-name"),
+  ).toHaveText("Keep this creation");
+
+  const entries = await readCollection(page);
+
+  expect(entries).toHaveLength(1);
+
+  expect(entries[0].name).toBe(
+    "Keep this creation",
+  );
+
+  expect(
+    await getArtworkSnapshot(page),
+  ).toEqual(original);
+});
+
+test("cancelling deletion preserves saved creation", async ({
+  page,
+}) => {
+  await openCollectionWorkspace(page);
+
+  await saveCreation(page, "Keep this creation");
+
+  const before = await readCollection(page);
+
+  page.once("dialog", (dialog) => {
+    void dialog.dismiss();
+  });
+
+  await page.getByRole("button", {
+    name: "Delete Keep this creation",
+  }).click();
+
+  await expect(
+    page.locator("#collectionCount"),
+  ).toHaveText("1 saved creation");
+
+  expect(await readCollection(page)).toEqual(before);
+});

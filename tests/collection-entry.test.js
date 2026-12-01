@@ -289,3 +289,40 @@ test("non-image thumbnail is rejected", () => {
     TypeError,
   );
 });
+
+// === RESTORATION VALIDATION ===
+
+test("collection rejects invalid mathematical parameters", () => {
+  for (const updates of [
+    { iterationsMax: 0 },
+    { rSqLimit: 1 },
+    { mandPowerReal: 2.5 },
+    { dFIterMin: -1 },
+    { imageWidth: 4_294_967_296 },
+  ]) {
+    assert.throws(
+      () => makeEntry({
+        picture: createPictureDefinition(updates),
+      }),
+      RangeError,
+    );
+  }
+});
+
+test("collection rejects invalid artistic parameters", () => {
+  for (const updates of [
+    { nBlocks: 0 },
+    { nBlocks: 1.5 },
+    { spacingColorNear: 0 },
+    { spacingColorFar: -1 },
+    { yY: -0.1 },
+    { yY: 1.1 },
+  ]) {
+    assert.throws(
+      () => makeEntry({
+        picture: createPictureDefinition(updates),
+      }),
+      RangeError,
+    );
+  }
+});

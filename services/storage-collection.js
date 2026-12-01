@@ -21,15 +21,16 @@
 
 import {
   createCollectionEntry,
+  normalizeCollectionName,
 } from "../models/CollectionEntry.js";
 
 import {
   openIndexedDatabase,
   runIndexedRequest,
+  modifyIndexedRecord,
 } from "./storage-indexeddb.js";
 
-export const COLLECTION_DATABASE_NAME =
-  "mandart-collection";
+export const COLLECTION_DATABASE_NAME = "mandart-collection";
 
 export const COLLECTION_DATABASE_VERSION = 1;
 
@@ -38,33 +39,17 @@ export const COLLECTION_STORE_NAME = "creations";
 /**
  * Create or migrate the personal collection schema.
  */
-function upgradeCollectionDatabase({
-  database,
-  oldVersion,
-}) {
+function upgradeCollectionDatabase({ database, oldVersion }) {
   if (oldVersion < 1) {
-    const store = database.createObjectStore(
-      COLLECTION_STORE_NAME,
-      { keyPath: "id" },
-    );
+    const store = database.createObjectStore(COLLECTION_STORE_NAME, {
+      keyPath: "id",
+    });
 
-    store.createIndex(
-      "createdAt",
-      "createdAt",
-      { unique: false },
-    );
+    store.createIndex("createdAt", "createdAt", { unique: false });
 
-    store.createIndex(
-      "updatedAt",
-      "updatedAt",
-      { unique: false },
-    );
+    store.createIndex("updatedAt", "updatedAt", { unique: false });
 
-    store.createIndex(
-      "name",
-      "name",
-      { unique: false },
-    );
+    store.createIndex("name", "name", { unique: false });
   }
 }
 
@@ -72,13 +57,8 @@ function upgradeCollectionDatabase({
  * Validate a collection record identity.
  */
 function validateId(id) {
-  if (
-    typeof id !== "string" ||
-    id.trim() === ""
-  ) {
-    throw new TypeError(
-      "Invalid collection identity.",
-    );
+  if (typeof id !== "string" || id.trim() === "") {
+    throw new TypeError("Invalid collection identity.");
   }
 }
 
@@ -103,17 +83,10 @@ export async function openCollection({
 
   function request(mode, operation) {
     if (closed) {
-      return Promise.reject(
-        new Error("Collection connection is closed."),
-      );
+      return Promise.reject(new Error("Collection connection is closed."));
     }
 
-    return runIndexedRequest(
-      database,
-      COLLECTION_STORE_NAME,
-      mode,
-      operation,
-    );
+    return runIndexedRequest(database, COLLECTION_STORE_NAME, mode, operation);
   }
 
   return {
@@ -125,10 +98,7 @@ export async function openCollection({
     async add(data) {
       const entry = createCollectionEntry(data);
 
-      await request(
-        "readwrite",
-        (store) => store.add(entry),
-      );
+      await request("readwrite", (store) => store.add(entry));
 
       return entry;
     },
@@ -139,10 +109,7 @@ export async function openCollection({
     async get(id) {
       validateId(id);
 
-      const entry = await request(
-        "readonly",
-        (store) => store.get(id),
-      );
+      const entry = await request("readonly", (store) => store.get(id));
 
       return entry ?? null;
     },
@@ -151,10 +118,7 @@ export async function openCollection({
      * List personal creations, most recently modified first.
      */
     async list() {
-      const entries = await request(
-        "readonly",
-        (store) => store.getAll(),
-      );
+      const entries = await request("readonly", (store) => store.getAll());
 
       return entries.sort(
         (first, second) =>
@@ -167,10 +131,7 @@ export async function openCollection({
      * Count personal creations.
      */
     async count() {
-      return request(
-        "readonly",
-        (store) => store.count(),
-      );
+      return request("readonly", (store) => store.count());
     },
 
     /**
@@ -183,12 +144,53 @@ export async function openCollection({
     async put(data) {
       const entry = createCollectionEntry(data);
 
-      await request(
-        "readwrite",
-        (store) => store.put(entry),
-      );
+      await request("readwrite", (store) => store.put(entry));
 
       return entry;
+    },
+
+        /**
+     * Rename an existing creation without changing its artwork.
+     *
+     * REQ: Preserve identity, picture, locks, and thumbnail.
+     * REQ: Modify the existing record atomically.
+     * REQ: Never recreate a deleted record.
+     */
+    async rename(id, name) {
+      validateId(id);
+
+      const normalizedName =
+        normalizeCollectionName(name);
+
+      if (closed) {
+        throw new Error(
+          "Collection connection is closed.",
+        );
+      }
+
+      return modifyIndexedRecord(
+        database,
+        COLLECTION_STORE_NAME,
+        id,
+        (entry) => {
+          if (entry.name === normalizedName) {
+            return entry;
+          }
+
+          return createCollectionEntry({
+            ...entry,
+
+            name: normalizedName,
+
+            updatedAt: new Date(
+              Math.max(
+                Date.now(),
+                Date.parse(entry.updatedAt),
+              ),
+            ).toISOString(),
+          });
+        },
+      );
     },
 
     /**
@@ -199,10 +201,7 @@ export async function openCollection({
     async remove(id) {
       validateId(id);
 
-      await request(
-        "readwrite",
-        (store) => store.delete(id),
-      );
+      await request("readwrite", (store) => store.delete(id));
     },
 
     /**

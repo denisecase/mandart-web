@@ -112,6 +112,41 @@ function validatePictureDefinition(picture) {
     );
   }
 
+    // REQ: Match existing mathematical state validation.
+  const U32_MAX = 4_294_967_295;
+  const I32_MIN = -2_147_483_648;
+  const I32_MAX = 2_147_483_647;
+
+  if (
+    picture.imageWidth > U32_MAX ||
+    picture.imageHeight > U32_MAX ||
+    picture.iterationsMax < 1 ||
+    picture.rSqLimit <= 1 ||
+    picture.dFIterMin < 0 ||
+    !Number.isInteger(picture.mandPowerReal) ||
+    picture.mandPowerReal < I32_MIN ||
+    picture.mandPowerReal > I32_MAX
+  ) {
+    throw new RangeError(
+      "Invalid mathematical picture parameters.",
+    );
+  }
+
+  // REQ: Match existing artistic state validation.
+  if (
+    !Number.isInteger(picture.nBlocks) ||
+    picture.nBlocks < 1 ||
+    picture.nBlocks > U32_MAX ||
+    picture.spacingColorFar <= 0 ||
+    picture.spacingColorNear <= 0 ||
+    picture.yY < 0 ||
+    picture.yY > 1
+  ) {
+    throw new RangeError(
+      "Invalid artistic picture parameters.",
+    );
+  }
+
   function validChannel(value) {
     return (
       Number.isFinite(value) &&

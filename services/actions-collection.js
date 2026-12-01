@@ -17,38 +17,34 @@
 // OBS: Saving a creation does not change the active artwork.
 // ============================================================
 
-import { getState } from "../state/state-all.js";
+import { getState, updateState } from "../state/state-all.js";
 
-import {
-  getShapeState,
-} from "../state/state-shape-inputs.js";
+import { getShapeState } from "../state/state-shape-inputs.js";
 
-import {
-  getColorState,
-} from "../state/state-color-inputs.js";
+import { getColorState } from "../state/state-color-inputs.js";
 
 import {
   getPaletteLocks,
+  restorePaletteLocks,
 } from "../state/state-palette-locks.js";
 
-import {
-  getLastRenderedInputs,
-} from "../render/render-canvas.js";
+import { resetColorHistory } from "../state/state-color-history.js";
 
-import {
-  convertMandArtInputsToValidMandartFormat,
-} from "./save-mandart-file.js";
+import { loadColorInputsFromState } from "./load-color-inputs-from-state.js";
 
-import {
-  createArtworkThumbnail,
-} from "./thumbnail-artwork.js";
+import { eventBus } from "../utils/event-bus.js";
 
-import {
-  openCollection,
-} from "./storage-collection.js";
+import { getLastRenderedInputs } from "../render/render-canvas.js";
+
+import { convertMandArtInputsToValidMandartFormat } from "./save-mandart-file.js";
+
+import { createArtworkThumbnail } from "./thumbnail-artwork.js";
+
+import { openCollection } from "./storage-collection.js";
 
 import {
   normalizeCollectionName,
+  createCollectionEntry,
 } from "../models/CollectionEntry.js";
 
 /**
@@ -78,8 +74,7 @@ function sameValues(first, second) {
     firstKeys.length === secondKeys.length &&
     firstKeys.every(
       (key) =>
-        Object.hasOwn(second, key) &&
-        sameValues(first[key], second[key]),
+        Object.hasOwn(second, key) && sameValues(first[key], second[key]),
     )
   );
 }
@@ -103,9 +98,7 @@ function matchesRenderedArtwork(shape, color) {
  * with a corresponding rendered thumbnail.
  */
 export function canSaveCurrentArtwork() {
-  const container = document.getElementById(
-    "canvasContainer",
-  );
+  const container = document.getElementById("canvasContainer");
 
   const canvas = document.getElementById("canvas");
 
@@ -135,24 +128,29 @@ export function canSaveCurrentArtwork() {
  * @returns {Promise<Object>} Committed collection entry.
  */
 export async function saveCurrentArtworkToCollection(name) {
-  const normalizedName =
-    normalizeCollectionName(name);
+  const normalizedName = normalizeCollectionName(name);
 
   if (!canSaveCurrentArtwork()) {
-    throw new Error(
-      "Wait for the current artwork to finish rendering.",
-    );
+    throw new Error("Wait for the current artwork to finish rendering.");
   }
 
   const state = getState();
 
-  const picture =
-    convertMandArtInputsToValidMandartFormat(state);
+  const picture = convertMandArtInputsToValidMandartFormat(state);
 
   const paletteLocks = getPaletteLocks();
 
-  const source = state.file.source;
-  const sourceName = state.file.currentFilename;
+  // REQ: Preserve original discovery provenance when
+  //      creating a new interpretation of saved artwork.
+  const fromCollection = state.file.source === "collection";
+
+  const source = fromCollection
+    ? (state.file.lastLoaded?.source ?? null)
+    : state.file.source;
+
+  const sourceName = fromCollection
+    ? (state.file.lastLoaded?.sourceName ?? null)
+    : state.file.currentFilename;
 
   // REQ: Record creation time at snapshot capture.
   const createdAt = new Date().toISOString();
@@ -195,4 +193,173 @@ export async function countCollectionCreations() {
   } finally {
     collection.close();
   }
+}
+
+// === COLLECTION MANAGEMENT ===
+
+/**
+ * Execute an operation against personal collection storage.
+ *
+ * REQ: Release the database connection after each operation.
+ */
+async function withCollection(operation) {
+  const collection = await openCollection();
+
+  try {
+    return await operation(collection);
+  } finally {
+    collection.close();
+  }
+}
+
+/**
+ * Retrieve saved creations for gallery presentation.
+ */
+export function listCollectionCreations() {
+  return withCollection((collection) => collection.list());
+}
+
+/**
+ * Rename an existing personal creation.
+ */
+export function renameCollectionCreation(id, name) {
+  return withCollection((collection) => collection.rename(id, name));
+}
+
+/**
+ * Remove an explicitly selected personal creation.
+ *
+ * REQ: Do not modify the currently displayed artwork.
+ */
+export function deleteCollectionCreation(id) {
+  return withCollection((collection) => collection.remove(id));
+}
+
+/**
+ * Convert a validated portable collection picture into
+ * authoritative application input values.
+ *
+ * WHY: Restore exact stored numerical and RGB values without
+ *      unnecessary JSON serialization or engine conversion.
+ *
+ * REQ: Preserve mathematical precision and signed zero.
+ * REQ: Preserve palette ordering.
+ */
+export function getCollectionPictureInputs(picture) {
+  return {
+    shape: {
+      image_width: picture.imageWidth,
+      image_height: picture.imageHeight,
+      iterations_max: picture.iterationsMax,
+
+      scale: picture.scale,
+      x_center: picture.xCenter,
+      y_center: picture.yCenter,
+      theta: picture.theta,
+
+      r_sq_limit: picture.rSqLimit,
+      mand_power_real: picture.mandPowerReal,
+      d_f_iter_min: picture.dFIterMin,
+    },
+
+    color: {
+      n_blocks: picture.nBlocks,
+      spacing_color_far: picture.spacingColorFar,
+      spacing_color_near: picture.spacingColorNear,
+      y_y_input: picture.yY,
+
+      mand_color: [...picture.mandColor],
+
+      hues: picture.hues.map(({ num, r, g, b }) => [num, r, g, b]),
+    },
+  };
+}
+
+/**
+ * Open a saved creation as the current working artwork.
+ *
+ * REQ: Read and validate before modifying application state.
+ * REQ: Restore mathematical and artistic inputs together.
+ * REQ: Restore palette editing metadata.
+ * REQ: Establish independent artistic history.
+ * REQ: Do not fetch the original discovery.
+ * REQ: Do not overwrite the saved creation.
+ *
+ * @param {string} id - Stable collection identity.
+ * @returns {Promise<Object>} Opened collection entry.
+ */
+export async function openCollectionCreation(id) {
+  const before = getState();
+
+  const stored = await withCollection((collection) => collection.get(id));
+
+  if (!stored) {
+    throw new Error("Creation no longer exists.");
+  }
+
+  const entry = createCollectionEntry(stored);
+
+  const { shape, color } = getCollectionPictureInputs(entry.picture);
+
+  // REQ: Do not replace artwork that changed while
+  //      the database retrieval was pending.
+  const current = getState();
+
+  if (
+    !sameValues(before.shape, current.shape) ||
+    !sameValues(before.color, current.color) ||
+    !sameValues(before.file, current.file)
+  ) {
+    throw new Error("Current artwork changed while opening the creation.");
+  }
+
+  // REQ: Establish correct lock associations before
+  //      artistic state subscribers receive the palette.
+  const previousLocks = getPaletteLocks();
+
+  restorePaletteLocks(entry.paletteLocks);
+
+  const success = updateState({
+    shape,
+    color,
+
+    file: {
+      currentFilename: entry.name,
+      source: "collection",
+
+      lastLoadedJson: JSON.stringify(entry.picture),
+
+      lastLoaded: {
+        filename: entry.name,
+        collectionId: entry.id,
+
+        source: entry.source,
+        sourceName: entry.sourceName,
+
+        shapeInputs: structuredClone(shape),
+        colorInputs: structuredClone(color),
+      },
+
+      selectedCatalogItem: null,
+      isModified: false,
+    },
+
+    catalogSelection: null,
+  });
+
+  if (!success) {
+    restorePaletteLocks(previousLocks);
+
+    throw new Error("Unable to restore collection artwork.");
+  }
+
+  // REQ: Undo must not return to a different artwork.
+  resetColorHistory();
+
+  // WHY: Identical colors may have different lock metadata.
+  eventBus.emit("palette-locks-changed");
+
+  loadColorInputsFromState(getColorState());
+
+  return entry;
 }
