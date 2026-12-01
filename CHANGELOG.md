@@ -60,6 +60,12 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   viewport navigation.
 - Browser regression tests for canvas panning, cancellation,
   coordinate conversion, and workspace isolation.
+- Pointer-centered wheel and trackpad magnification in Explore.
+- Two-finger pinch magnification around a moving touch midpoint.
+- Continuous transitions between single-pointer panning and
+  multi-pointer pan-and-zoom interactions.
+- Browser regression tests for anchored magnification, grouped
+  wheel interactions, cancellation, and multi-pointer transitions.
 
 ### Changed
 
@@ -92,6 +98,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   rendering completes.
 - Publish artwork rendering lifecycle notifications to
   synchronize computational results with presentation state.
+- Unify canvas panning and magnification through a shared
+  transient spatial transformation.
+- Group successive wheel events into one mathematical update.
+- Preserve visual continuity until replacement artwork is drawn.
   
 ### Fixed
 

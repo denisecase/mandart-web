@@ -21,36 +21,37 @@
 // OBS: Temporary CSS transformations do not modify pixels.
 // ============================================================
 
-import {
-  createPointerGesture,
-} from "../utils/gesture-pointer.js";
+import { createPointerGesture } from "../utils/gesture-pointer.js";
 
-import {
-  scaleDisplacement,
-} from "../utils/gesture-coordinates.js";
+import { clientPointToRaster } from "../utils/gesture-coordinates.js";
 
-import {
-  dragViewport,
-} from "../services/actions-viewport.js";
+import { panAndZoomViewport } from "../services/actions-viewport.js";
 
 import {
   getShapeState,
   subscribeToShapeState,
 } from "../state/state-shape-inputs.js";
 
-import {
-  subscribeToColorState,
-} from "../state/state-color-inputs.js";
+import { subscribeToColorState } from "../state/state-color-inputs.js";
 
-import {
-  getFileState,
-  subscribeToFileState,
-} from "../state/state-file.js";
+import { getFileState, subscribeToFileState } from "../state/state-file.js";
 
 import { eventBus } from "../utils/event-bus.js";
 
 // WHY: Prevent duplicate controllers and subscriptions.
 const controllers = new WeakMap();
+
+// === INTERACTION CONFIGURATION ===
+
+// OBS: These are interaction preferences, not engine limits.
+
+const WHEEL_ZOOM_SENSITIVITY = 0.002;
+const WHEEL_SETTLE_MS = 180;
+
+const MIN_GESTURE_FACTOR = 0.125;
+const MAX_GESTURE_FACTOR = 8;
+
+const MIN_PINCH_DISTANCE = 8;
 
 /**
  * Initialize direct canvas navigation.
@@ -58,13 +59,9 @@ const controllers = new WeakMap();
 export function initViewportNavigationControls() {
   const canvas = document.getElementById("canvas");
 
-  const container = document.getElementById(
-    "canvasContainer",
-  );
+  const container = document.getElementById("canvasContainer");
 
-  const exploreButton = document.getElementById(
-    "workspaceExplore",
-  );
+  const exploreButton = document.getElementById("workspaceExplore");
 
   const instructions = document.getElementById(
     "viewportNavigationInstructions",
@@ -84,7 +81,8 @@ export function initViewportNavigationControls() {
   let committing = false;
 
   let frameId = null;
-  let pendingDelta = null;
+  let pendingTransform = null;
+  let wheelTimer = null;
 
   let lastRenderedShape = null;
   let lastRenderedFile = null;
@@ -100,9 +98,7 @@ export function initViewportNavigationControls() {
     return (
       first !== null &&
       second !== null &&
-      Object.keys(first).every(
-        (key) => Object.is(first[key], second[key]),
-      )
+      Object.keys(first).every((key) => Object.is(first[key], second[key]))
     );
   }
 
@@ -145,13 +141,9 @@ export function initViewportNavigationControls() {
    * Enable navigation only in the mathematical workspace.
    */
   function updateAvailability() {
-    enabled =
-      exploreButton.getAttribute("aria-pressed") === "true";
+    enabled = exploreButton.getAttribute("aria-pressed") === "true";
 
-    canvas.classList.toggle(
-      "viewport-navigation-enabled",
-      enabled,
-    );
+    canvas.classList.toggle("viewport-navigation-enabled", enabled);
 
     if (instructions) {
       instructions.hidden = !enabled;
@@ -170,7 +162,14 @@ export function initViewportNavigationControls() {
       frameId = null;
     }
 
-    pendingDelta = null;
+    pendingTransform = null;
+  }
+
+  function cancelWheelTimer() {
+    if (wheelTimer !== null) {
+      clearTimeout(wheelTimer);
+      wheelTimer = null;
+    }
   }
 
   /**
@@ -178,11 +177,13 @@ export function initViewportNavigationControls() {
    */
   function clearPreview() {
     cancelScheduledFrame();
+    cancelWheelTimer();
 
     canvas.style.removeProperty("transform");
 
     canvas.classList.remove(
       "viewport-panning",
+      "viewport-zooming",
       "viewport-render-pending",
     );
 
@@ -191,22 +192,37 @@ export function initViewportNavigationControls() {
   }
 
   /**
-   * Translate the displayed canvas without changing pixels.
+   * Constrain the magnification of a single interaction.
    *
-   * OBS: Displacement uses browser CSS pixels.
+   * WHY: Avoid extreme transient browser transformations.
+   * OBS: Subsequent gestures can continue magnification.
    */
-  function previewPan(delta) {
-    canvas.classList.add("viewport-panning");
-
-    canvas.style.transform =
-      `translate(${delta.x}px, ${delta.y}px)`;
+  function clampFactor(factor) {
+    return Math.max(MIN_GESTURE_FACTOR, Math.min(MAX_GESTURE_FACTOR, factor));
   }
 
   /**
-   * Schedule at most one preview per animation frame.
+   * Preview a uniform scale and translation.
+   *
+   * OBS: CSS transform order applies scaling first.
+   * OBS: Transform origin is the displayed image origin.
+   * OBS: Intrinsic canvas dimensions remain unchanged.
    */
-  function schedulePreview(delta) {
-    pendingDelta = delta;
+  function previewTransform(transform) {
+    const { factor, x, y } = transform;
+
+    canvas.classList.toggle("viewport-panning", x !== 0 || y !== 0);
+
+    canvas.classList.toggle("viewport-zooming", factor !== 1);
+
+    canvas.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+  }
+
+  /**
+   * Schedule at most one presentation update per frame.
+   */
+  function schedulePreview(transform) {
+    pendingTransform = { ...transform };
 
     if (frameId !== null) {
       return;
@@ -215,69 +231,242 @@ export function initViewportNavigationControls() {
     frameId = requestAnimationFrame(() => {
       frameId = null;
 
-      const delta = pendingDelta;
-      pendingDelta = null;
+      const transform = pendingTransform;
+      pendingTransform = null;
 
-      if (session && delta) {
-        previewPan(delta);
+      if (session && transform) {
+        previewTransform(transform);
       }
     });
+  }
+
+  // === SPATIAL INTERACTION SESSION ===
+
+  /**
+   * Capture the untransformed image coordinate system.
+   *
+   * REQ: Never derive anchors from transformed bounds.
+   */
+  function beginSession(mode) {
+    const bounds = canvas.getBoundingClientRect();
+
+    if (bounds.width <= 0 || bounds.height <= 0) {
+      return false;
+    }
+
+    session = {
+      mode,
+
+      shape: getShapeState(),
+      file: getArtworkIdentity(),
+
+      bounds: {
+        left: bounds.left,
+        top: bounds.top,
+        width: bounds.width,
+        height: bounds.height,
+      },
+
+      intrinsic: {
+        width: canvas.width,
+        height: canvas.height,
+      },
+
+      // Uniform affine transformation in display coordinates.
+      transform: {
+        factor: 1,
+        x: 0,
+        y: 0,
+      },
+
+      reference: null,
+    };
+
+    return true;
+  }
+
+  /**
+   * Express a browser client point in original image-local
+   * display coordinates.
+   */
+  function toLocal(point) {
+    return {
+      x: point.x - session.bounds.left,
+      y: point.y - session.bounds.top,
+    };
+  }
+
+  /**
+   * Calculate the midpoint and separation of active pointers.
+   */
+  function pointerGeometry(pointers) {
+    const first = toLocal(pointers[0].current);
+
+    if (pointers.length === 1) {
+      return {
+        midpoint: first,
+        distance: null,
+      };
+    }
+
+    const second = toLocal(pointers[1].current);
+
+    return {
+      midpoint: {
+        x: (first.x + second.x) / 2,
+        y: (first.y + second.y) / 2,
+      },
+
+      distance: Math.max(
+        MIN_PINCH_DISTANCE,
+        Math.hypot(second.x - first.x, second.y - first.y),
+      ),
+    };
+  }
+
+  /**
+   * Establish a new pointer reference without resetting the
+   * accumulated image transformation.
+   *
+   * WHY: Adding or removing a finger must not jump or snap
+   *      the artwork to a new position.
+   */
+  function rebasePointers(pointers) {
+    if (!session || pointers.length === 0) {
+      return;
+    }
+
+    session.reference = {
+      ...pointerGeometry(pointers),
+
+      transform: {
+        ...session.transform,
+      },
+    };
+  }
+
+  /**
+   * Compose a new anchored transformation with an existing
+   * image transformation.
+   *
+   * REQ: Preserve the reference point beneath the interaction.
+   */
+  function composeTransform(base, start, end, requestedFactor) {
+    const factor = clampFactor(base.factor * requestedFactor);
+
+    const relativeFactor = factor / base.factor;
+
+    return {
+      factor,
+
+      x: end.x + relativeFactor * (base.x - start.x),
+
+      y: end.y + relativeFactor * (base.y - start.y),
+    };
+  }
+
+  /**
+   * Calculate combined pointer translation and magnification.
+   */
+  function updatePointerTransform(pointers) {
+    if (!session?.reference || pointers.length === 0) {
+      return;
+    }
+
+    const reference = session.reference;
+    const current = pointerGeometry(pointers);
+
+    const relativeFactor =
+      reference.distance !== null && current.distance !== null
+        ? current.distance / reference.distance
+        : 1;
+
+    session.transform = composeTransform(
+      reference.transform,
+      reference.midpoint,
+      current.midpoint,
+      relativeFactor,
+    );
+
+    schedulePreview(session.transform);
   }
 
   // === POINTER GESTURE ===
 
   const gesture = createPointerGesture(canvas, {
-    maxPointers: 1,
+    maxPointers: 2,
     movementThreshold: 4,
 
-    canStart: () => canNavigate(),
+    canStart: (event) => {
+      if (session?.mode === "pointer") {
+        // REQ: Do not combine unrelated mouse and touch input.
+        return (
+          event.pointerType === "touch" &&
+          gesture
+            .getSnapshot()
+            .pointers.every((pointer) => pointer.type === "touch")
+        );
+      }
 
-    onStart: ({ changedPointer }) => {
-      const bounds = canvas.getBoundingClientRect();
+      return !session && canNavigate();
+    },
 
-      if (bounds.width <= 0 || bounds.height <= 0) {
+    onStart: ({ pointers }) => {
+      if (!beginSession("pointer")) {
         gesture.cancel("invalid-display");
         return;
       }
 
-      session = {
-        shape: getShapeState(),
-        file: getArtworkIdentity(),
-
-        display: {
-          width: bounds.width,
-          height: bounds.height,
-        },
-
-        intrinsic: {
-          width: canvas.width,
-          height: canvas.height,
-        },
-
-        start: changedPointer.start,
-      };
+      rebasePointers(pointers);
     },
 
-    onMove: ({ changedPointer }) => {
-      if (session) {
-        schedulePreview(changedPointer.delta);
+    onMove: ({ pointers }) => {
+      if (session?.mode === "pointer") {
+        updatePointerTransform(pointers);
       }
     },
 
-    onEnd: ({ activated, changedPointer }) => {
+    onPointersChanged: ({ pointers, changedPointer, activated }, reason) => {
+      if (session?.mode !== "pointer") {
+        return;
+      }
+
+      if (reason === "added") {
+        // WHY: Include any outstanding movement of the
+        //      original finger before establishing a
+        //      new two-finger reference.
+        if (activated) {
+          updatePointerTransform(
+            pointers.filter((pointer) => pointer.id !== changedPointer.id),
+          );
+        }
+      } else if (reason === "removed") {
+        // REQ: Include the departing pointer's final
+        //      position before transitioning to one finger.
+        if (activated) {
+          updatePointerTransform([...pointers, changedPointer]);
+        }
+      }
+
+      rebasePointers(pointers);
+    },
+
+    onEnd: ({ activated, pointers }) => {
       if (!session || !activated) {
         clearPreview();
         return;
       }
 
-      completePan(changedPointer.delta);
+      updatePointerTransform(pointers);
+
+      completeNavigation();
     },
 
     onCancel: clearPreview,
   });
 
   /**
-   * Cancel an active interaction without committing movement.
+   * Cancel without committing mathematical changes.
    */
   function cancelInteraction(reason = "cancelled") {
     gesture.cancel(reason);
@@ -285,9 +474,13 @@ export function initViewportNavigationControls() {
   }
 
   /**
-   * Convert the final pointer displacement and commit once.
+   * Commit the complete accumulated image transformation.
+   *
+   * WHY: Any uniform scale and translation can be represented
+   *      as a magnification factor and two corresponding
+   *      raster anchors.
    */
-  function completePan(delta) {
+  function completeNavigation() {
     if (
       !session ||
       !sameShape(session.shape, getShapeState()) ||
@@ -298,27 +491,48 @@ export function initViewportNavigationControls() {
     }
 
     cancelScheduledFrame();
+    cancelWheelTimer();
 
     const reference = session.shape;
+    const { factor, x, y } = session.transform;
 
-    const rasterDelta = scaleDisplacement(
-      delta,
-      session.display,
-      session.intrinsic,
-    );
-
-    if (rasterDelta.x === 0 && rasterDelta.y === 0) {
+    if (factor === 1 && x === 0 && y === 0) {
       clearPreview();
       return;
     }
 
-    // REQ: Keep the final preview visible while rendering.
-    previewPan(delta);
+    // Map the original image origin to its transformed
+    // destination using the existing raster convention.
+    const origin = {
+      x: session.bounds.left,
+      y: session.bounds.top,
+    };
+
+    const destination = {
+      x: origin.x + x,
+      y: origin.y + y,
+    };
+
+    const startAnchor = clientPointToRaster(
+      origin,
+      session.bounds,
+      session.intrinsic,
+    );
+
+    const endAnchor = clientPointToRaster(
+      destination,
+      session.bounds,
+      session.intrinsic,
+    );
+
+    // REQ: Retain the final presentation until rendering.
+    previewTransform(session.transform);
 
     session = null;
     pendingRender = true;
 
-    canvas.classList.remove("viewport-panning");
+    canvas.classList.remove("viewport-panning", "viewport-zooming");
+
     canvas.classList.add("viewport-render-pending");
 
     committing = true;
@@ -326,20 +540,127 @@ export function initViewportNavigationControls() {
     let success;
 
     try {
-      success = dragViewport(rasterDelta);
+      success = panAndZoomViewport(factor, startAnchor, endAnchor);
     } finally {
       committing = false;
     }
 
-    // WHY: At very high magnification, a displacement may
-    //      be smaller than representable numerical precision.
-    //      Such a no-op will not produce a rendering request.
-    if (
-      !success ||
-      sameShape(reference, getShapeState())
-    ) {
+    // WHY: No-op or rejected state changes do not
+    //      necessarily produce a rendering notification.
+    if (!success || sameShape(reference, getShapeState())) {
       clearPreview();
     }
+  }
+
+  // === WHEEL AND TRACKPAD ZOOM ===
+
+  /**
+   * Normalize wheel displacement to approximate CSS pixels.
+   *
+   * OBS: WheelEvent supports pixel, line, and page units.
+   */
+  function normalizeWheelDelta(event) {
+    const mode = event.deltaMode;
+
+    switch (mode) {
+      case 1:
+        return event.deltaY * 16;
+
+      case 2:
+        return event.deltaY * session.bounds.height;
+
+      default:
+        return event.deltaY;
+    }
+  }
+
+  /**
+   * Determine whether the pointer is inside the original
+   * displayed image, including while a preview is transformed.
+   */
+  function isInsideImage(event, bounds) {
+    return (
+      event.clientX >= bounds.left &&
+      event.clientX <= bounds.left + bounds.width &&
+      event.clientY >= bounds.top &&
+      event.clientY <= bounds.top + bounds.height
+    );
+  }
+
+  /**
+   * Preview wheel zoom around the current pointer.
+   *
+   * REQ: Accumulate successive wheel events into one
+   *      mathematical transaction.
+   * REQ: Preserve the point beneath the cursor.
+   */
+  function handleWheel(event) {
+    if (!enabled) {
+      return;
+    }
+
+    // Preserve explicit browser-level zoom shortcuts.
+    if (event.ctrlKey || event.metaKey) {
+      return;
+    }
+
+    const bounds = session?.bounds ?? canvas.getBoundingClientRect();
+
+    if (
+      !isInsideImage(event, bounds) ||
+      !Number.isFinite(event.deltaY) ||
+      event.deltaY === 0
+    ) {
+      return;
+    }
+
+    // WHY: Do not scroll the page when a wheel interaction
+    //      is reserved for mathematical exploration.
+    if (event.cancelable) {
+      event.preventDefault();
+    }
+
+    if (session && session.mode !== "wheel") {
+      return;
+    }
+
+    if (!session) {
+      if (!canNavigate() || !beginSession("wheel")) {
+        return;
+      }
+    }
+
+    const delta = normalizeWheelDelta(event);
+
+    const exponent = Math.max(-2, Math.min(2, -delta * WHEEL_ZOOM_SENSITIVITY));
+
+    const requestedFactor = Math.exp(exponent);
+
+    const anchor = toLocal({
+      x: event.clientX,
+      y: event.clientY,
+    });
+
+    session.transform = composeTransform(
+      session.transform,
+      anchor,
+      anchor,
+      requestedFactor,
+    );
+
+    schedulePreview(session.transform);
+
+    // WHY: Wheel events have no explicit completion event.
+    //      A short inactivity interval groups related input.
+    cancelWheelTimer();
+
+    wheelTimer = setTimeout(() => {
+      wheelTimer = null;
+
+      if (session?.mode === "wheel") {
+        completeNavigation();
+      }
+    }, WHEEL_SETTLE_MS);
   }
 
   // === RENDERING LIFECYCLE ===
@@ -381,22 +702,13 @@ export function initViewportNavigationControls() {
   });
 
   const unsubscribeFile = subscribeToFileState((file) => {
-    if (
-      session &&
-      !sameArtwork(
-        session.file,
-        getArtworkIdentity(file),
-      )
-    ) {
+    if (session && !sameArtwork(session.file, getArtworkIdentity(file))) {
       cancelInteraction("artwork-changed");
     }
 
     if (
       pendingRender &&
-      !sameArtwork(
-        lastRenderedFile,
-        getArtworkIdentity(file),
-      )
+      !sameArtwork(lastRenderedFile, getArtworkIdentity(file))
     ) {
       cancelInteraction("artwork-changed");
     }
@@ -410,42 +722,44 @@ export function initViewportNavigationControls() {
   // === CANCELLATION EVENTS ===
 
   function handleEscape(event) {
-    if (event.key === "Escape" && gesture.isTracking()) {
+    if (event.key === "Escape" && session !== null) {
       event.preventDefault();
       cancelInteraction("escape");
     }
   }
 
   function handleVisibilityChange() {
-    if (document.hidden && gesture.isTracking()) {
+    if (document.hidden && session !== null) {
       cancelInteraction("document-hidden");
     }
   }
 
   function handleWindowBlur() {
-    if (gesture.isTracking()) {
+    if (session !== null) {
       cancelInteraction("window-blur");
     }
   }
 
   function handleResize() {
-    if (gesture.isTracking()) {
+    if (session !== null) {
       cancelInteraction("display-resized");
     }
   }
 
   function handleScroll() {
-    if (gesture.isTracking()) {
+    if (session !== null) {
       cancelInteraction("display-scrolled");
     }
   }
 
+  // WHY: Listen on the stationary container because the
+  //      canvas itself moves and scales during previews.
+  // REQ: Explicitly permit default wheel-event cancellation.
+  container.addEventListener("wheel", handleWheel, { passive: false });
+
   document.addEventListener("keydown", handleEscape);
 
-  document.addEventListener(
-    "visibilitychange",
-    handleVisibilityChange,
-  );
+  document.addEventListener("visibilitychange", handleVisibilityChange);
 
   window.addEventListener("blur", handleWindowBlur);
   window.addEventListener("resize", handleResize);
@@ -467,35 +781,19 @@ export function initViewportNavigationControls() {
       unsubscribeFile();
       unsubscribeWorkspace();
 
-      document.removeEventListener(
-        "keydown",
-        handleEscape,
-      );
+      container.removeEventListener("wheel", handleWheel);
 
-      document.removeEventListener(
-        "visibilitychange",
-        handleVisibilityChange,
-      );
+      document.removeEventListener("keydown", handleEscape);
 
-      window.removeEventListener(
-        "blur",
-        handleWindowBlur,
-      );
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
 
-      window.removeEventListener(
-        "resize",
-        handleResize,
-      );
+      window.removeEventListener("blur", handleWindowBlur);
 
-      window.removeEventListener(
-        "scroll",
-        handleScroll,
-        true,
-      );
+      window.removeEventListener("resize", handleResize);
 
-      canvas.classList.remove(
-        "viewport-navigation-enabled",
-      );
+      window.removeEventListener("scroll", handleScroll, true);
+
+      canvas.classList.remove("viewport-navigation-enabled");
 
       if (instructions) {
         instructions.hidden = true;

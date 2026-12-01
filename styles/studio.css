@@ -400,7 +400,7 @@
     cursor: default;
   }
 
-    /* ==========================================================
+  /* ==========================================================
      === PALETTE EDITING ACTIONS ===
      ========================================================== */
 
@@ -1132,10 +1132,20 @@
     cursor: grab;
     touch-action: none;
     user-select: none;
+
+    /* REQ: Match the image-local transformation mathematics. */
+    transform-origin: 0 0;
   }
 
   #canvas.viewport-panning {
     cursor: grabbing;
+
+    will-change: transform;
+    transition: none;
+  }
+
+  #canvas.viewport-zooming {
+    cursor: zoom-in;
 
     will-change: transform;
     transition: none;

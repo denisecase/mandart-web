@@ -19,9 +19,15 @@ function getRows(page) {
 }
 
 async function readColors(page) {
-  return getRows(page)
-    .locator(".color-picker")
-    .evaluateAll((inputs) => inputs.map((input) => input.value));
+  const inputs = getRows(page).locator(".color-picker");
+
+  // WHY: Initial artwork rendering and palette control
+  //      initialization have independent lifecycles.
+  await expect(inputs.first()).toBeAttached();
+
+  return inputs.evaluateAll(
+    (elements) => elements.map((input) => input.value),
+  );
 }
 
 async function expectColors(page, colors) {
