@@ -99,8 +99,10 @@ export class ColorEditorRow {
       // WHY: Locking is editing metadata, not a new
       //      artistic interpretation requiring an Undo step.
       synchronizeHistoryLocks();
-
       renderLockButton(locked);
+
+      // WHY: Establish a new reference for live palette adjustments.
+      eventBus.emit("palette-locks-changed");
     });
 
     // Create delete button

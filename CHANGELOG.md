@@ -26,7 +26,11 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Improve accessible names for artwork and interior color controls.
 - Organize development plans under docs/.
 - Align the service worker cache version with the application version.
-
+- Apply hue, saturation, and brightness adjustments immediately
+  during slider movement without requiring an Apply button.
+- Preserve a reference palette for reversible artistic adjustments
+  without cumulative color degradation.
+  
 ### Fixed
 
 - Reserved progress indicator space to prevent artwork layout shifts

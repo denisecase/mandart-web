@@ -946,7 +946,6 @@
     line-height: 1.5;
   }
 
-  #applyPaletteAdjustmentsBtn,
   #applyColorSpacingBtn,
   #resetPaletteAdjustmentsBtn {
     width: 100%;
@@ -960,13 +959,11 @@
     font-weight: 500;
   }
 
-  #applyPaletteAdjustmentsBtn,
   #applyColorSpacingBtn {
     background: var(--ui-accent);
     color: var(--ui-accent-text);
   }
 
-  #applyPaletteAdjustmentsBtn:not(:disabled):hover,
   #applyColorSpacingBtn:not(:disabled):hover {
     background: var(--ui-accent-hover);
   }

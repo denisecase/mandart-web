@@ -139,3 +139,43 @@ test("restore original colors restores the original artwork", async ({
 
   expect(restored).toEqual(original);
 });
+
+test("palette adjustments recolor artwork immediately", async ({
+  page,
+}) => {
+  await openArtwork(page);
+
+  const original = await waitForArtwork(page);
+  const shapeBefore = await readShapeControls(page);
+
+  await page.locator("#paletteAdjustmentSection summary").click();
+
+  const hue = page.locator("#globalHueShift");
+
+  await hue.press("ArrowRight");
+
+  await expect(page.locator("#globalHueDisplay")).toHaveText("1°");
+
+  const adjusted = await waitForArtwork(page, {
+    previousFingerprint: original.fingerprint,
+  });
+
+  expect(adjusted.fingerprint).not.toBe(original.fingerprint);
+
+  await hue.press("ArrowRight");
+
+  await expect(page.locator("#globalHueDisplay")).toHaveText("2°");
+
+  const adjustedAgain = await waitForArtwork(page, {
+    previousFingerprint: adjusted.fingerprint,
+  });
+
+  await page.locator("#resetPaletteAdjustmentsBtn").click();
+
+  const restored = await waitForArtwork(page, {
+    previousFingerprint: adjustedAgain.fingerprint,
+  });
+
+  expect(restored).toEqual(original);
+  expect(await readShapeControls(page)).toEqual(shapeBefore);
+});

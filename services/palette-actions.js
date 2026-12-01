@@ -201,11 +201,10 @@ export function applyCuratedPalette(paletteId) {
  * @param {Object} adjustments - HSV adjustments.
  * @returns {boolean} Success status.
  */
-export function adjustPaletteColors({
-  hueShift = 0,
-  saturationFactor = 1,
-  brightnessFactor = 1,
-} = {}) {
+export function adjustPaletteColors(
+  { hueShift = 0, saturationFactor = 1, brightnessFactor = 1 } = {},
+  referenceHues = null,
+) {
   if (
     !Number.isFinite(hueShift) ||
     !Number.isFinite(saturationFactor) ||
@@ -224,9 +223,17 @@ export function adjustPaletteColors({
 
   const locks = getPaletteLocks();
 
-  const hues = color.hues.map((hue, index) => {
+  // WHY: Transform the reference palette rather than repeatedly
+  //      transforming previously adjusted colors.
+  const sourceHues = referenceHues ?? color.hues;
+
+  if (sourceHues.length !== color.hues.length) {
+    return false;
+  }
+
+  const hues = sourceHues.map((hue, index) => {
     if (locks[index]) {
-      return [...hue];
+      return [...color.hues[index]];
     }
 
     return [
