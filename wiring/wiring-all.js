@@ -16,6 +16,8 @@ import { initMathExplorerControls } from "../components/MathExplorerControls.js"
 import { initViewportNavigationControls } from "../components/ViewportNavigationControls.js";
 import { initCollectionControls } from "../components/CollectionControls.js";
 
+import { initCollectionStorageControls } from "../components/CollectionStorageControls.js";
+
 import { initColorEditorWiring } from "./wiring-color-editor.js";
 import { initFileSelectOpenWiring } from "./wiring-file-select-open.js";
 
@@ -63,6 +65,9 @@ export function initWiring() {
 
   // Personal artwork collection.
   initCollectionControls();
+
+  // Personal collection storage capacity and protection.
+  initCollectionStorageControls();
 
   // Save Operations
   initSaveMandart();

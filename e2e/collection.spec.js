@@ -1411,3 +1411,241 @@ test("restored collection remains available after reload", async ({
     ),
   ).toBe(true);
 });
+
+// === STORAGE CAPACITY AND PERSISTENCE ===
+
+/**
+ * Supply deterministic browser storage information.
+ *
+ * OBS: Only advisory storage APIs are overridden.
+ *      IndexedDB and the mathematical engine remain real.
+ */
+async function configureStorageInformation(
+  page,
+  {
+    usage = 1024,
+    quota = 1024 ** 3,
+    persistent = false,
+    grant = true,
+  } = {},
+) {
+  await page.addInitScript(
+    ({ usage, quota, persistent, grant }) => {
+      let granted = persistent;
+
+      window.__persistenceRequests = 0;
+
+      Object.defineProperties(
+        navigator.storage,
+        {
+          estimate: {
+            configurable: true,
+
+            value: async () => ({
+              usage,
+              quota,
+            }),
+          },
+
+          persisted: {
+            configurable: true,
+
+            value: async () => granted,
+          },
+
+          persist: {
+            configurable: true,
+
+            value: async () => {
+              window.__persistenceRequests++;
+
+              if (grant) {
+                granted = true;
+              }
+
+              return grant;
+            },
+          },
+        },
+      );
+    },
+    {
+      usage,
+      quota,
+      persistent,
+      grant,
+    },
+  );
+}
+
+test("collection displays estimated browser storage capacity", async ({
+  page,
+}) => {
+  await configureStorageInformation(page, {
+    usage: 1024 ** 2,
+    quota: 1024 ** 3,
+  });
+
+  await openCollectionWorkspace(page);
+
+  await expect(
+    page.locator("#collectionStorageUsage"),
+  ).toHaveText("1 MiB");
+
+  await expect(
+    page.locator("#collectionStorageQuota"),
+  ).toHaveText("1 GiB");
+
+  await expect(
+    page.locator("#collectionStorageAvailable"),
+  ).toHaveText("1023 MiB");
+
+  await expect(
+    page.locator("#collectionStorageProgress"),
+  ).toBeVisible();
+
+  await expect(
+    page.locator("#collectionStorageWarning"),
+  ).toBeHidden();
+});
+
+test("collection does not request persistence automatically", async ({
+  page,
+}) => {
+  await configureStorageInformation(page);
+
+  await openCollectionWorkspace(page);
+
+  await expect(
+    page.locator("#collectionPersistBtn"),
+  ).toBeEnabled();
+
+  expect(
+    await page.evaluate(
+      () => window.__persistenceRequests,
+    ),
+  ).toBe(0);
+
+  await saveCreation(page, "Local artwork");
+
+  expect(
+    await page.evaluate(
+      () => window.__persistenceRequests,
+    ),
+  ).toBe(0);
+});
+
+test("explicit persistence grant updates collection controls", async ({
+  page,
+}) => {
+  await configureStorageInformation(page);
+
+  await openCollectionWorkspace(page);
+
+  await page.locator(
+    "#collectionPersistBtn",
+  ).click();
+
+  await expect(
+    page.locator("#collectionPersistenceStatus"),
+  ).toHaveText(
+    "Persistent storage is enabled.",
+  );
+
+  await expect(
+    page.locator("#collectionPersistBtn"),
+  ).toBeHidden();
+
+  await expect(
+    page.locator("#collectionStorageStatus"),
+  ).toHaveText(
+    "Persistent storage granted by the browser.",
+  );
+
+  expect(
+    await page.evaluate(
+      () => window.__persistenceRequests,
+    ),
+  ).toBe(1);
+});
+
+test("denied persistence does not prevent saving artwork", async ({
+  page,
+}) => {
+  await configureStorageInformation(page, {
+    grant: false,
+  });
+
+  await openCollectionWorkspace(page);
+
+  await page.locator(
+    "#collectionPersistBtn",
+  ).click();
+
+  await expect(
+    page.locator("#collectionStorageStatus"),
+  ).toHaveText(
+    "Persistent storage was not granted. " +
+    "Continue keeping collection backups.",
+  );
+
+  await expect(
+    page.locator("#collectionPersistBtn"),
+  ).toBeEnabled();
+
+  await saveCreation(
+    page,
+    "Artwork without persistence grant",
+  );
+
+  expect(
+    await readCollection(page),
+  ).toHaveLength(1);
+});
+
+test("existing persistent storage requires no additional request", async ({
+  page,
+}) => {
+  await configureStorageInformation(page, {
+    persistent: true,
+  });
+
+  await openCollectionWorkspace(page);
+
+  await expect(
+    page.locator("#collectionPersistenceStatus"),
+  ).toHaveText(
+    "Persistent storage is enabled.",
+  );
+
+  await expect(
+    page.locator("#collectionPersistBtn"),
+  ).toBeHidden();
+
+  expect(
+    await page.evaluate(
+      () => window.__persistenceRequests,
+    ),
+  ).toBe(0);
+});
+
+test("collection warns when browser storage approaches quota", async ({
+  page,
+}) => {
+  await configureStorageInformation(page, {
+    usage: 900,
+    quota: 1000,
+  });
+
+  await openCollectionWorkspace(page);
+
+  await expect(
+    page.locator("#collectionStorageWarning"),
+  ).toBeVisible();
+
+  // REQ: Advisory capacity warnings must not
+  //      disable legitimate saving operations.
+  await expect(
+    page.locator("#collectionSaveBtn"),
+  ).toBeEnabled();
+});

@@ -939,3 +939,70 @@
     margin-top: var(--ui-space-sm);
   }
 }
+
+/* ============================================================
+   === COLLECTION STORAGE INFORMATION ===
+   ============================================================ */
+
+/*
+ * REQ: Display advisory storage information clearly.
+ * REQ: Preserve existing neutral surfaces and accent tokens.
+ */
+
+@media screen {
+  .collection-storage-details {
+    display: grid;
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      auto;
+
+    gap: var(--ui-space-xs)
+      var(--ui-space-md);
+
+    margin: var(--ui-space-md) 0;
+
+    font-size: 0.8125rem;
+  }
+
+  .collection-storage-details dt {
+    color: var(--ui-text-secondary);
+  }
+
+  .collection-storage-details dd {
+    margin: 0;
+
+    color: var(--ui-text);
+
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #collectionStorageProgress {
+    width: 100%;
+    height: 0.625rem;
+
+    margin-bottom: var(--ui-space-sm);
+
+    accent-color: var(--ui-accent);
+  }
+
+  #collectionStorageWarning {
+    padding: var(--ui-space-sm);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+
+    font-weight: 600;
+  }
+
+  #collectionStorageProgress[hidden],
+  #collectionStorageWarning[hidden],
+  #collectionPersistBtn[hidden] {
+    display: none !important;
+  }
+
+  #collectionEditor #collectionStorageStatus {
+    margin-top: var(--ui-space-sm);
+  }
+}

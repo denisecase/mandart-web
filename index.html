@@ -547,7 +547,7 @@
 
       </fieldset>
 
-            <!--
+      <!--
         WHAT: Portable collection backup and restoration.
         REQ: Import MUST preserve existing personal artwork.
       -->
@@ -555,23 +555,18 @@
         <legend>Backup and transfer</legend>
 
         <div class="collection-transfer-controls">
-          <button type="button"
-            id="collectionExportBtn" disabled>
+          <button type="button" id="collectionExportBtn" disabled>
             <i class="fas fa-download" aria-hidden="true"></i>
             Export Collection
           </button>
 
-          <button type="button"
-            id="collectionImportBtn" disabled>
+          <button type="button" id="collectionImportBtn" disabled>
             <i class="fas fa-upload" aria-hidden="true"></i>
             Import Collection
           </button>
 
-          <input type="file"
-            id="collectionImportFile"
-            accept=".json,application/json"
-            aria-label="Select collection backup"
-            hidden>
+          <input type="file" id="collectionImportFile" accept=".json,application/json"
+            aria-label="Select collection backup" hidden>
         </div>
 
         <p>
@@ -579,10 +574,53 @@
           existing artwork.
         </p>
 
-        <p id="collectionTransferStatus"
-          class="collection-status"
-          role="status"
-          aria-atomic="true"></p>
+        <p id="collectionTransferStatus" class="collection-status" role="status" aria-atomic="true"></p>
+      </fieldset>
+
+      <!--
+        WHAT: Browser storage information and protection.
+        REQ: Report estimated capacity rather than exact capacity.
+        REQ: Request persistent storage only on user action.
+      -->
+      <fieldset>
+        <legend>Local storage</legend>
+
+        <p id="collectionPersistenceStatus" role="status" aria-atomic="true">
+          Storage information has not been loaded.
+        </p>
+
+        <dl class="collection-storage-details">
+          <dt>Estimated usage</dt>
+          <dd id="collectionStorageUsage">Unavailable</dd>
+
+          <dt>Estimated quota</dt>
+          <dd id="collectionStorageQuota">Unavailable</dd>
+
+          <dt>Estimated available</dt>
+          <dd id="collectionStorageAvailable">Unavailable</dd>
+        </dl>
+
+        <progress id="collectionStorageProgress" max="1" aria-label="Estimated website storage usage" hidden></progress>
+
+        <p id="collectionStorageWarning" role="status" hidden>
+          Browser storage is nearing its estimated quota.
+          Export a collection backup before freeing space.
+        </p>
+
+        <div class="collection-transfer-controls">
+          <button type="button" id="collectionPersistBtn" hidden disabled>
+            <i class="fas fa-shield-alt" aria-hidden="true"></i>
+            Request Persistent Storage
+          </button>
+        </div>
+
+        <p id="collectionStorageStatus" class="collection-status" role="status" aria-atomic="true"></p>
+
+        <p>
+          Storage estimates apply to this website.
+          Persistent storage helps protect against automatic
+          eviction but does not replace collection backups.
+        </p>
       </fieldset>
 
       <p class="workspace-description">

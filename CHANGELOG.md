@@ -110,6 +110,14 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   and signed zero.
 - Regression tests for portable artwork, backup validation,
   binary thumbnail restoration, and collection merging.
+- Reusable browser storage capacity and persistence services.
+- Advisory storage usage, quota, and remaining capacity
+  information in the Collection workspace.
+- Explicit persistent storage requests and browser decision
+  feedback.
+- Storage capacity warnings and continued backup guidance.
+- Regression tests for supported, unsupported, granted,
+  denied, and unavailable storage capabilities.
 
 ### Changed
 
