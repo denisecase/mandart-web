@@ -28,6 +28,21 @@ let canvasInstance = null;
 //      Only the most recent request may update the canvas.
 let latestRenderRequest = 0;
 
+// WHY: Collection thumbnails must represent the exact
+//      mathematical and artistic inputs being saved.
+let lastRenderedInputs = null;
+
+/**
+ * Return the inputs represented by the last successful render.
+ *
+ * REQ: Return an independent snapshot.
+ */
+export function getLastRenderedInputs() {
+  return lastRenderedInputs === null
+    ? null
+    : structuredClone(lastRenderedInputs);
+}
+
 /**
  * Initializes the canvas instance.
  * Call this after initGlobals() has been executed.
@@ -210,6 +225,12 @@ export async function renderCanvas({
           canvas.setCanvasDimensions(imageData.width, imageData.height);
 
           canvas.renderCanvas(formattedImageData);
+
+          // REQ: Record inputs only after successful drawing.
+          lastRenderedInputs = structuredClone({
+            shape: shapeInputs,
+            color: colorInputs,
+          });
 
           // REQ: Notify presentation controllers only after
           //      the latest accepted image has been drawn.

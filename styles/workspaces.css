@@ -17,7 +17,7 @@
 @media screen {
 
   /* ==========================================================
-     WORKSPACE NAVIGATION
+     === WORKSPACE NAVIGATION ===
      ========================================================== */
 
   #workspaceNav {
@@ -171,7 +171,7 @@
 }
 
 /* ============================================================
-   MATHEMATICAL EXPLORATION CONTROLS
+   === MATHEMATICAL EXPLORATION CONTROLS ===
    ============================================================ */
 
 /*
@@ -531,4 +531,109 @@
 
 .site-step-controls button:hover {
   background: var(--ui-border);
+}
+
+/* ============================================================
+   === PERSONAL ARTWORK COLLECTION ===
+   ============================================================ */
+
+/*
+ * WHAT: Local-first personal creation controls.
+ * WHY: Make saving artwork inviting and accessible.
+ *
+ * REQ: Preserve existing neutral surfaces and accent tokens.
+ * REQ: Support keyboard, touch, and pointer interaction.
+ * REQ: Provide readable storage and save feedback.
+ */
+
+@media screen {
+  #collectionSaveForm {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--ui-space-md);
+    margin: 0;
+  }
+
+  .collection-field {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--ui-space-xs);
+    min-width: 0;
+
+    color: var(--ui-text-secondary);
+    font-size: 0.875rem;
+  }
+
+  .collection-field input {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+    min-height: var(--ui-target-size);
+
+    margin: 0;
+    padding: var(--ui-space-sm);
+
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  #collectionSaveBtn {
+    width: 100%;
+    min-height: var(--ui-target-size);
+
+    margin: 0;
+    padding: var(--ui-space-sm);
+
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-sm);
+
+    font: inherit;
+    font-weight: 600;
+
+    cursor: pointer;
+  }
+
+  #collectionSaveBtn:hover:not(:disabled) {
+    background: var(--ui-accent-hover);
+  }
+
+  #collectionSaveBtn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  #collectionEditor input:focus-visible,
+  #collectionEditor button:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+  }
+
+  #collectionEditor .collection-status {
+    min-height: 1.5em;
+    margin: 0;
+
+    color: var(--ui-text-secondary);
+    font-size: 0.8125rem;
+  }
+
+  #collectionEditor .collection-status-error {
+    color: var(--ui-text);
+    font-weight: 600;
+  }
+
+  #collectionCount {
+    margin: 0;
+  }
 }

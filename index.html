@@ -492,16 +492,57 @@
         Make each discovery your own.
       </p>
 
+      <!--
+        WHAT: Save an independent personal artwork creation.
+        REQ: Preserve the current artwork and its editing history.
+      -->
+      <fieldset>
+        <legend>Save current artwork</legend>
+
+        <form id="collectionSaveForm">
+          <label class="collection-field"
+            for="collectionArtworkName">
+            <span>Artwork name</span>
+
+            <input
+              type="text"
+              id="collectionArtworkName"
+              maxlength="120"
+              placeholder="Name your creation"
+              autocomplete="off"
+              required>
+          </label>
+
+          <button type="submit"
+            id="collectionSaveBtn" disabled>
+            <i class="fas fa-plus" aria-hidden="true"></i>
+            Add to Collection
+          </button>
+
+          <p id="collectionSaveStatus"
+            class="collection-status"
+            role="status"
+            aria-atomic="true"></p>
+        </form>
+      </fieldset>
+
       <fieldset>
         <legend>Your creations</legend>
 
-        <p>Personal artwork storage will be available here.</p>
-
-        <p>
-          For now, use Save MandArt to preserve your current
-          creation or Export PNG to save its image.
+        <p id="collectionCount"
+          role="status"
+          aria-atomic="true">
+          Your collection has not been loaded.
         </p>
       </fieldset>
+
+      <p class="workspace-description">
+        Your collection is stored locally in this browser.
+        Use Save MandArt to keep an independent copy of
+        important creations.
+      </p>
+
+
     </aside>
 
 

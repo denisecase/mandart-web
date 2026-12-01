@@ -75,7 +75,15 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   and optional binary thumbnails.
 - Model and native browser storage regression tests covering
   persistence, identity conflicts, replacement, and deletion.
-  
+- Save current mathematical and artistic artwork as independent
+  personal collection creations.
+- Proportional PNG thumbnail generation without additional
+  mathematical computation.
+- Collection naming, persistent creation counts, and accessible
+  save status feedback.
+- Regression tests for collection saving, thumbnail encoding,
+  palette metadata preservation, and independent artwork snapshots.
+
 ### Changed
 
 - Clarify color spacing and URL-opening labels.
@@ -111,7 +119,11 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   transient spatial transformation.
 - Group successive wheel events into one mathematical update.
 - Preserve visual continuity until replacement artwork is drawn.
-  
+- Track the inputs represented by the last successfully rendered
+  artwork to ensure collection snapshot consistency.
+- Initialize collection storage on demand rather than during
+  application startup.
+
 ### Fixed
 
 - Reserved progress indicator space to prevent artwork layout shifts

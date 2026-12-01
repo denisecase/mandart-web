@@ -14,6 +14,7 @@ import { initWorkspaceWiring } from "./wiring-workspaces.js";
 import { initMathExplorerControls } from "../components/MathExplorerControls.js";
 
 import { initViewportNavigationControls } from "../components/ViewportNavigationControls.js";
+import { initCollectionControls } from "../components/CollectionControls.js";
 
 import { initColorEditorWiring } from "./wiring-color-editor.js";
 import { initFileSelectOpenWiring } from "./wiring-file-select-open.js";
@@ -59,6 +60,9 @@ export function initWiring() {
 
   // Direct mathematical viewport manipulation.
   initViewportNavigationControls();
+
+  // Personal artwork collection.
+  initCollectionControls();
 
   // Save Operations
   initSaveMandart();
