@@ -30,6 +30,12 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Regression tests preserving historical MandArt coordinate and
   rotation conventions across different image dimensions,
   magnification levels, and orientations.
+- Centralized palette reordering actions preserving color values,
+  associated locks, mathematical geometry, and artistic history.
+- Centralized mathematical viewport actions supporting directional
+  movement, panning, anchored zoom, and combined pan and zoom.
+- Regression tests for atomic navigation, palette identity,
+  Undo and Redo, and state preservation.
 
 ### Changed
 
@@ -61,7 +67,9 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   object with `color.red`, `color.green`, and `color.blue`) when validating
   MandArt files, so catalog artwork no longer fails to open with
   "Invalid MandArt JSON data."
-
+- Preserve artistic history for palette reordering involving
+  identical colors with different lock states.
+  
 ---
 
 ## [0.2.0] - 2026-11-30

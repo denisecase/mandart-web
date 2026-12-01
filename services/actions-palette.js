@@ -27,7 +27,15 @@ import {
 } from "../state/state-color-inputs.js";
 
 import { getFileState } from "../state/state-file.js";
-import { getPaletteLocks } from "../state/state-palette-locks.js";
+import {
+  getPaletteLocks,
+  restorePaletteLocks,
+} from "../state/state-palette-locks.js";
+
+import { recordPaletteReorder } from "../state/state-color-history.js";
+
+import { eventBus } from "../utils/event-bus.js";
+import { reorderItems } from "../utils/gesture-reorder.js";
 import { CURATED_PALETTES } from "../data/curated-palettes.js";
 import { hexToRgb, transformColorHsv } from "../utils/color-utils.js";
 
@@ -293,4 +301,67 @@ export function applyColorSpacing({
     spacing_color_near,
     y_y_input,
   });
+}
+
+/**
+ * Move an exterior palette entry to a specified final index.
+ *
+ * REQ: Preserve palette size and exact RGB values.
+ * REQ: Move palette locks with their associated colors.
+ * REQ: Renumber hues to preserve the requested ordering.
+ * REQ: Preserve mathematical geometry and file identity.
+ * REQ: Record at most one artistic history transaction.
+ * REQ: Reject invalid indices without modifying state.
+ *
+ * @param {number} fromIndex - Original zero-based index.
+ * @param {number} toIndex - Final zero-based index.
+ * @returns {boolean} Success status.
+ */
+export function reorderPalette(fromIndex, toIndex) {
+  const color = getColorState();
+  const previousLocks = getPaletteLocks();
+  const count = color.hues.length;
+
+  if (
+    !Number.isInteger(fromIndex) ||
+    !Number.isInteger(toIndex) ||
+    fromIndex < 0 ||
+    toIndex < 0 ||
+    fromIndex >= count ||
+    toIndex >= count
+  ) {
+    return false;
+  }
+
+  if (fromIndex === toIndex) {
+    return true;
+  }
+
+  const hues = reorderItems(color.hues, fromIndex, toIndex).map(
+    (hue, index) => [index + 1, ...hue.slice(1)],
+  );
+
+  const locks = reorderItems(previousLocks, fromIndex, toIndex);
+
+  // WHY: History and rendering subscribers must observe
+  //      the reordered colors and their corresponding locks.
+
+  restorePaletteLocks(locks);
+
+  if (!updateColorState({ hues })) {
+    restorePaletteLocks(previousLocks);
+    return false;
+  }
+
+  // WHY: Identical RGB entries may change lock ordering
+  //      without generating a color-state notification.
+  // OBS: History ignores an already-recorded transaction.
+
+  recordPaletteReorder();
+
+  if (locks.some((locked, index) => locked !== previousLocks[index])) {
+    eventBus.emit("palette-locks-changed");
+  }
+
+  return true;
 }

@@ -19,15 +19,12 @@
 // ============================================================
 
 import {
-    getColorState,
-    updateColorState,
-    subscribeToColorState,
+  getColorState,
+  updateColorState,
+  subscribeToColorState,
 } from "./state-color-inputs.js";
 
-import {
-    getPaletteLocks,
-    restorePaletteLocks,
-} from "./state-palette-locks.js";
+import { getPaletteLocks, restorePaletteLocks } from "./state-palette-locks.js";
 
 import { eventBus } from "../utils/event-bus.js";
 
@@ -44,74 +41,88 @@ let unsubscribe = null;
  * Capture the current artistic state.
  */
 function captureSnapshot() {
-    return {
-        color: getColorState().toJSON(),
-        locks: getPaletteLocks(),
-    };
+  return {
+    color: getColorState().toJSON(),
+    locks: getPaletteLocks(),
+  };
 }
 
 /**
  * Compare authoritative artistic input snapshots.
  */
 function colorsAreEqual(first, second) {
-    return JSON.stringify(first.color) ===
-        JSON.stringify(second.color);
+  return JSON.stringify(first.color) === JSON.stringify(second.color);
 }
 
 /**
  * Notify UI subscribers of history availability.
  */
 function notifyHistoryChanged() {
-    eventBus.emit("color-history-changed");
+  eventBus.emit("color-history-changed");
 }
 
 /**
  * Reset artistic history for the current artwork.
  */
 export function resetColorHistory() {
-    undoStack = [];
-    redoStack = [];
+  undoStack = [];
+  redoStack = [];
 
-    current = captureSnapshot();
+  current = captureSnapshot();
 
-    notifyHistoryChanged();
+  notifyHistoryChanged();
 }
 
 /**
  * Record an artistic state change.
  */
 function recordColorChange() {
-    if (applyingHistory) {
-        return;
-    }
+  if (applyingHistory) {
+    return;
+  }
 
-    const next = captureSnapshot();
+  const next = captureSnapshot();
 
-    if (!current) {
-        current = next;
-        return;
-    }
-
-    // WHY: Existing editor wiring may emit additional
-    //      color-state notifications without actual changes.
-
-    if (colorsAreEqual(current, next)) {
-        current.locks = next.locks;
-        return;
-    }
-
-    undoStack.push(current);
-
-    if (undoStack.length > MAX_HISTORY) {
-        undoStack.shift();
-    }
-
+  if (!current) {
     current = next;
+    return;
+  }
 
-    // REQ: A new edit invalidates the previous redo branch.
-    redoStack = [];
+  // REQ: Reordering identical colors with different locks
+  //      is still a meaningful artistic editing operation.
 
-    notifyHistoryChanged();
+  const locksAreEqual =
+    current.locks.length === next.locks.length &&
+    current.locks.every((locked, index) => locked === next.locks[index]);
+
+  if (colorsAreEqual(current, next) && locksAreEqual) {
+    return;
+  }
+
+  undoStack.push(current);
+
+  if (undoStack.length > MAX_HISTORY) {
+    undoStack.shift();
+  }
+
+  current = next;
+
+  // REQ: A new edit invalidates the previous redo branch.
+  redoStack = [];
+
+  notifyHistoryChanged();
+}
+
+/**
+ * Record a palette reorder that changes editing metadata
+ * without changing computational color inputs.
+ *
+ * WHY: Identical RGB entries may carry different locks.
+ *      Such reordering must remain undoable without
+ *      requesting unnecessary image generation.
+ */
+export function recordPaletteReorder() {
+    recordColorChange();
 }
 
 /**
@@ -119,36 +130,36 @@ function recordColorChange() {
  * a new artistic history entry.
  */
 export function synchronizeHistoryLocks() {
-    if (current) {
-        current.locks = getPaletteLocks();
-    }
+  if (current) {
+    current.locks = getPaletteLocks();
+  }
 }
 
 /**
  * Initialize artistic history recording.
  */
 export function initColorHistory() {
-    if (unsubscribe) {
-        return;
-    }
+  if (unsubscribe) {
+    return;
+  }
 
-    resetColorHistory();
+  resetColorHistory();
 
-    unsubscribe = subscribeToColorState(recordColorChange);
+  unsubscribe = subscribeToColorState(recordColorChange);
 }
 
 /**
  * Determine whether Undo is available.
  */
 export function canUndoColor() {
-    return undoStack.length > 0;
+  return undoStack.length > 0;
 }
 
 /**
  * Determine whether Redo is available.
  */
 export function canRedoColor() {
-    return redoStack.length > 0;
+  return redoStack.length > 0;
 }
 
 /**
@@ -156,78 +167,75 @@ export function canRedoColor() {
  * another history entry.
  */
 function applySnapshot(snapshot) {
-    applyingHistory = true;
+  applyingHistory = true;
 
-    const previousLocks = getPaletteLocks();
+  const previousLocks = getPaletteLocks();
 
-    try {
-        restorePaletteLocks(snapshot.locks);
+  try {
+    restorePaletteLocks(snapshot.locks);
 
-        if (!updateColorState(snapshot.color)) {
-            restorePaletteLocks(previousLocks);
-            return false;
-        }
-
-        current = captureSnapshot();
-
-        return true;
-    } finally {
-        applyingHistory = false;
+    if (!updateColorState(snapshot.color)) {
+      restorePaletteLocks(previousLocks);
+      return false;
     }
+
+    current = captureSnapshot();
+
+    return true;
+  } finally {
+    applyingHistory = false;
+  }
 }
 
 /**
  * Restore the previous artistic state.
  */
 export function undoColor() {
-    if (!canUndoColor()) {
-        return false;
-    }
+  if (!canUndoColor()) {
+    return false;
+  }
 
-    const previous = undoStack.at(-1);
-    const present = captureSnapshot();
+  const previous = undoStack.at(-1);
+  const present = captureSnapshot();
 
-    if (!applySnapshot(previous)) {
-        return false;
-    }
+  if (!applySnapshot(previous)) {
+    return false;
+  }
 
-    undoStack.pop();
-    redoStack.push(present);
+  undoStack.pop();
+  redoStack.push(present);
 
-    notifyHistoryChanged();
+  notifyHistoryChanged();
 
-    return true;
+  return true;
 }
 
 /**
  * Reapply the next artistic state.
  */
 export function redoColor() {
-    if (!canRedoColor()) {
-        return false;
-    }
+  if (!canRedoColor()) {
+    return false;
+  }
 
-    const next = redoStack.at(-1);
-    const present = captureSnapshot();
+  const next = redoStack.at(-1);
+  const present = captureSnapshot();
 
-    if (!applySnapshot(next)) {
-        return false;
-    }
+  if (!applySnapshot(next)) {
+    return false;
+  }
 
-    redoStack.pop();
-    undoStack.push(present);
+  redoStack.pop();
+  undoStack.push(present);
 
-    notifyHistoryChanged();
+  notifyHistoryChanged();
 
-    return true;
+  return true;
 }
 
 /**
  * Subscribe to history availability changes.
  */
 export function subscribeToColorHistory(callback) {
-    return eventBus.subscribe(
-        "color-history-changed",
-        callback,
-    );
+  return eventBus.subscribe("color-history-changed", callback);
 }
