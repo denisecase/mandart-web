@@ -372,6 +372,48 @@ the active presentation.
 Temporary presentation transformations MUST NOT modify the
 underlying application data.
 
+#### Preview Retention and Rendering Handoff
+
+Applications with asynchronous rendering SHOULD preserve visual
+continuity between direct manipulation and computational results.
+
+The interaction lifecycle SHOULD proceed as follows:
+
+1. During movement, temporarily translate or scale the existing
+   presentation without initiating expensive computation.
+2. On successful completion, atomically commit the affected
+   spatial parameters.
+3. Retain the temporary presentation while the replacement
+   content is computed.
+4. Remove the temporary transformation when the replacement
+   content has been successfully drawn.
+
+The presentation MUST NOT revert to its original position
+between gesture completion and replacement rendering.
+
+````mermaid
+flowchart TD
+    A[Original Presentation] --> B[Interactive Preview]
+    B --> C{Interaction Completed}
+    C -->|Cancelled| A
+    C -->|Accepted| D[Atomic State Commit]
+    D --> E[Retain Preview During Computation]
+    E --> F{Rendering Result}
+    F -->|Accepted| G[Draw Replacement Content]
+    G --> H[Remove Temporary Transformation]
+    F -->|Failed| I[Clear Preview and Report Failure]
+    F -->|Obsolete| J[Discard Obsolete Result]
+```
+
+Replacement rendering and removal of the temporary transformation
+SHOULD occur within the same presentation frame.
+
+Failed rendering MUST release retained previews and communicate
+the failure appropriately.
+
+Obsolete rendering results MUST NOT replace newer content or
+clear previews associated with newer interactions.
+
 ### Verification
 
 Viewport navigation SHOULD be verified across:
@@ -413,7 +455,7 @@ flowchart LR
     E --> F[Committed state]
     F --> G[History and effects]
     F --> H[Authoritative presentation]
-```
+````
 
 Simplified:
 

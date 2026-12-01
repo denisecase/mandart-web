@@ -15,6 +15,7 @@
 //
 // OBS: Explore and Collection panels are initial UI foundations.
 // ============================================================
+import { eventBus } from "../utils/event-bus.js";
 
 const initializedNavigations = new WeakSet();
 
@@ -69,6 +70,11 @@ export function initWorkspaceWiring() {
 
       panel.hidden = !active;
     }
+    // WHY: Presentation controllers may enable interactions
+    //      appropriate to the active creative workspace.
+    eventBus.emit("workspace-changed", {
+      workspace: buttonId,
+    });
   }
 
   // Connect each editing workspace.

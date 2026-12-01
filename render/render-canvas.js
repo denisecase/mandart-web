@@ -20,6 +20,7 @@ import { getColorState } from "../state/state-color-inputs.js";
 import { initCanvas } from "../components/Canvas.js";
 import { getUIElement } from "../globals.js";
 import { renderArtworkStatus } from "./render-artwork-status.js";
+import { eventBus } from "../utils/event-bus.js";
 
 let canvasInstance = null;
 
@@ -210,6 +211,12 @@ export async function renderCanvas({
 
           canvas.renderCanvas(formattedImageData);
 
+          // REQ: Notify presentation controllers only after
+          //      the latest accepted image has been drawn.
+          eventBus.emit("artwork-rendered", {
+            shape: shapeInputs,
+          });
+
           resolve(true);
         } catch (error) {
           reject(error);
@@ -225,6 +232,10 @@ export async function renderCanvas({
     //      the progress indicator for a newer request.
     if (requestId === latestRenderRequest) {
       renderArtworkStatus(false);
+
+      // WHY: Release pending presentation previews even
+      //      if the latest rendering request failed.
+      eventBus.emit("artwork-render-settled");
     }
   }
 }

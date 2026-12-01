@@ -16,7 +16,7 @@
 
 @media screen {
   /* ==========================================================
-     EXISTING THEME INTEGRATION
+     === EXISTING THEME INTEGRATION ===
      ========================================================== */
 
   :root {
@@ -68,7 +68,7 @@
   }
 
   /* ==========================================================
-     APPLICATION HEADER
+     === APPLICATION HEADER ===
      ========================================================== */
 
   header {
@@ -136,7 +136,7 @@
   }
 
   /* ==========================================================
-     ARTWORK CANVAS
+     === ARTWORK CANVAS ===
      ========================================================== */
 
   #canvasSection {
@@ -191,7 +191,7 @@
   }
 
   /* ==========================================================
-     COLOR EDITOR
+     === COLOR EDITOR ===
      ========================================================== */
 
   #colorEditor {
@@ -319,7 +319,7 @@
   }
 
   /* ==========================================================
-     PALETTE REORDERING
+     === PALETTE REORDERING ===
      ========================================================== */
 
   /*
@@ -328,7 +328,7 @@
    */
 
   /* ==========================================================
-     PALETTE DIRECT MANIPULATION
+     === PALETTE DIRECT MANIPULATION ===
      ========================================================== */
 
   .drag-handle {
@@ -401,7 +401,7 @@
   }
 
     /* ==========================================================
-     PALETTE EDITING ACTIONS
+     === PALETTE EDITING ACTIONS ===
      ========================================================== */
 
   .palette-edit-controls {
@@ -454,7 +454,7 @@
   }
 
   /* ==========================================================
-     ADVANCED COLOR SETTINGS
+     === ADVANCED COLOR SETTINGS ===
      ========================================================== */
 
   #colorSettings {
@@ -498,7 +498,7 @@
   }
 
   /* ==========================================================
-     EXISTING DIALOG CONTROLS
+     === EXISTING DIALOG CONTROLS ===
      ========================================================== */
 
   .url-modal {
@@ -537,7 +537,7 @@
   }
 
   /* ==========================================================
-     PROJECT ATTRIBUTION AND HELP
+     === PROJECT ATTRIBUTION AND HELP ===
      ========================================================== */
 
   #appFooter {
@@ -581,7 +581,7 @@
   }
 
   /* ==========================================================
-     SMALL SCREENS
+     === SMALL SCREENS ===
      ========================================================== */
 
   @media (max-width: 600px) {
@@ -618,7 +618,7 @@
   }
 
   /* ==========================================================
-     TOUCH DEVICES
+     === TOUCH DEVICES ===
      ========================================================== */
 
   @media (pointer: coarse) {
@@ -635,7 +635,7 @@
   }
 
   /* ==========================================================
-     REDUCED MOTION
+     === REDUCED MOTION ===
      ========================================================== */
 
   @media (prefers-reduced-motion: reduce) {
@@ -649,7 +649,7 @@
 }
 
 /* ============================================================
-   ARTWORK COMPUTATION STATUS
+   === ARTWORK COMPUTATION STATUS ===
    ============================================================ */
 
 /*
@@ -739,7 +739,7 @@
 }
 
 /* ============================================================
-   CREATIVE PALETTE ACTIONS
+   === CREATIVE PALETTE ACTIONS ===
    ============================================================ */
 
 /*
@@ -799,7 +799,7 @@
   }
 }
 /* ============================================================
-   INDIVIDUAL PALETTE LOCKS
+   === INDIVIDUAL PALETTE LOCKS ===
    ============================================================ */
 
 /*
@@ -842,7 +842,7 @@
 }
 
 /* ============================================================
-   ARTISTIC HISTORY CONTROLS
+   === ARTISTIC HISTORY CONTROLS ===
    ============================================================ */
 
 @media screen {
@@ -862,7 +862,7 @@
   }
 }
 /* ============================================================
-   CURATED ARTISTIC PALETTES
+   === CURATED ARTISTIC PALETTES ===
    ============================================================ */
 
 /*
@@ -969,7 +969,7 @@
   }
 }
 /* ============================================================
-   GLOBAL ARTISTIC ADJUSTMENTS
+   === GLOBAL ARTISTIC ADJUSTMENTS ===
    ============================================================ */
 
 /*
@@ -1098,5 +1098,67 @@
   #colorSettingsControls input:invalid {
     border-color: var(--ui-border-strong);
     outline: 2px dashed var(--ui-text-secondary);
+  }
+}
+
+/* ============================================================
+   === MATHEMATICAL VIEWPORT NAVIGATION ===
+   ============================================================ */
+
+/*
+ * WHY: Provide immediate spatial feedback during gestures
+ *      without modifying intrinsic computational dimensions.
+ *
+ * REQ: Restrict touch gesture interception to Explore.
+ * REQ: Preserve ordinary scrolling in other workspaces.
+ * REQ: Clip temporary translations within the canvas container.
+ */
+
+@media screen {
+  .viewport-navigation-instructions {
+    width: 100%;
+    margin: 0;
+
+    color: var(--ui-text-secondary);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .viewport-navigation-instructions[hidden] {
+    display: none;
+  }
+
+  #canvas.viewport-navigation-enabled {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  #canvas.viewport-panning {
+    cursor: grabbing;
+
+    will-change: transform;
+    transition: none;
+  }
+
+  #canvas.viewport-render-pending {
+    cursor: progress;
+
+    will-change: transform;
+    transition: none;
+  }
+
+  #canvasContainer {
+    overflow: hidden;
+  }
+}
+
+@media print {
+  .viewport-navigation-instructions {
+    display: none !important;
+  }
+
+  #canvas {
+    transform: none !important;
   }
 }

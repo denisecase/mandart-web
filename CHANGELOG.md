@@ -54,6 +54,12 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Independent editing and reordering of duplicated colors.
 - Regression tests for duplication, lock preservation,
   independent editing, and artistic Undo and Redo.
+- Direct canvas panning in Explore using shared pointer gesture
+  infrastructure for mouse, touch, and stylus interaction.
+- Immediate visual translation previews during mathematical
+  viewport navigation.
+- Browser regression tests for canvas panning, cancellation,
+  coordinate conversion, and workspace isolation.
 
 ### Changed
 
@@ -82,6 +88,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Consolidate palette reordering through the centralized action service.
 - Group palette copy and delete controls vertically to preserve
   space for color swatches.
+- Preserve translated artwork previews until asynchronous
+  rendering completes.
+- Publish artwork rendering lifecycle notifications to
+  synchronize computational results with presentation state.
   
 ### Fixed
 
