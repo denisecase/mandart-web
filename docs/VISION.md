@@ -86,7 +86,7 @@ Keep mathematical geometry unchanged by default.
 Calculate the fractional iteration grid once and reuse it
 while experimenting with colors.
 
-See [Color Palette Reordering](PLAN_DRAG_DROP.md).
+See [Color Palette Reordering](./DRAG_DROP.md).
 
 ### Explore
 
@@ -211,7 +211,7 @@ and artwork whenever possible.
 - Use GitHub Pages for hosting.
 - Add dependencies only when needed.
 
-See [Technical Architecture](PLAN_ARCH.md).
+See [Technical Architecture](./ARCH.md).
 
 ## Development Roadmap
 

@@ -32,8 +32,8 @@
  *   nBlocks: number,
  *   xCenter: number,
  *   huesEstimatedPrintPreview: array,
- *   // Optional:
- *   mandColor: array of 3 numbers, or hue-shaped object { color: { r, g, b } },
+ *   Optional: mandColor: array of 3 numbers, or hue-shaped object
+ *             { id, num, r, g, b, color: { red, green, blue } },
  *   mandPowerReal: number
  * }
  *

@@ -90,8 +90,9 @@ flowchart LR
 The computational engine is maintained separately in
 [mandart-engine-rust](https://github.com/denisecase/mandart-engine-rust).
 
-- [Web Application Architecture](PLAN_ARCH.md)
-- [Drag and Drop Plan](PLAN_DRAG_DROP.md)
+- [Web Application Architecture](docs/ARCH.md)
+- [Vision and Development Roadmap](docs/VISION.md)
+- [Drag and Drop Plan](docs/DRAG_DROP.md)
 - [Engine Architecture and Grid Representation Contract](https://github.com/denisecase/mandart-engine-rust/blob/main/ARCH.md)
 
 ## Related Projects

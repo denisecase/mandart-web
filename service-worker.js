@@ -1,7 +1,9 @@
 // service-worker.js - Simple cache service worker
 
-// Cache version - update this when you release new versions
-const CACHE_VERSION = '1.0.3';
+// REQ: Cache version MUST match the application package.json version.
+// WHY: Prevent obsolete application assets from surviving release upgrades.
+// OBS: Version consistency is verified by automated tests.
+const CACHE_VERSION = '0.2.0';
 const CACHE_NAME = `mandart-cache-${CACHE_VERSION}`;
 
 // Determine base path based on hostname
@@ -18,7 +20,7 @@ const CORE_ASSETS = [
 // Install event - cache important assets
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-  
+
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => {
@@ -36,7 +38,7 @@ self.addEventListener('activate', (event) => {
       return Promise.all(
         cacheNames
           .filter((cacheName) => {
-            return cacheName.startsWith('mandart-cache-') && 
+            return cacheName.startsWith('mandart-cache-') &&
                    cacheName !== CACHE_NAME;
           })
           .map((cacheName) => {

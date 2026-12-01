@@ -11,6 +11,22 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Added
+
+- Regression tests for supported MandArt interior color representations.
+- Browser tests for array-based and hue-shaped interior colors.
+- Automated application, engine, and cache version consistency checks.
+- Application and computational engine versions in the footer.
+- Security policy, privacy documentation, and license navigation.
+- Dependabot monitoring for npm dependencies.
+
+### Changed
+
+- Clarify color spacing and URL-opening labels.
+- Improve accessible names for artwork and interior color controls.
+- Organize development plans under docs/.
+- Align the service worker cache version with the application version.
+
 ### Fixed
 
 - Reserved progress indicator space to prevent artwork layout shifts
@@ -258,7 +274,11 @@ versioned, and released.
 - npm: <https://www.npmjs.com/package/@denisecase/mandart-wasm>
 
 Run in **PowerShell** from the repository root.
-IMPORTANT: Replace the version with the desired engine release version.
+
+IMPORTANT: Replace **Engine version**:
+
+1. In index.html, in `<p id="appVersion">Web 0.2.0 · Engine 0.4.0</p>`
+2. In the commands below:
 
 ```powershell
 npm view @denisecase/mandart-wasm@0.4.0 --prefer-online
@@ -271,7 +291,9 @@ npm test
 
 1. Update `CITATION.cff`: version and release date.
 2. Update `CHANGELOG.md`: move from unreleased, add entry, update links
-3. Update version in `package.json`.
+3. Update `package.json`: version.
+4. Update `service-worker.js`: `CACHE_VERSION` .
+5. Update `index.html`: Web version `<p id="appVersion">Web 0.2.0 · Engine 0.4.0</p>`
 
 ```powershell
 npm install --package-lock-only

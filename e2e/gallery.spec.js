@@ -175,3 +175,66 @@ test("selecting a discovery renders a different artwork", async ({
     page.locator("#siteCenterX"),
   ).toHaveValue(String(selected.xCenter));
 });
+
+// ============================================================
+// === C) VERIFY: Interior color format compatibility ===
+// ============================================================
+
+for (const [format, mandColor] of [
+  ["array", [25, 100, 200]],
+  [
+    "hue-shaped object",
+    {
+      id: "interior",
+      num: 0,
+      r: 25,
+      g: 100,
+      b: 200,
+      color: {
+        red: 25 / 255,
+        green: 100 / 255,
+        blue: 200 / 255,
+      },
+    },
+  ],
+]) {
+  test(`Gallery loads ${format} interior color`, async ({ page }) => {
+    await openGallery(page);
+
+    const before = await getArtworkSnapshot(page);
+    const card = page.locator(".mandart-item").first();
+    const url = await card.getAttribute("data-url");
+
+    expect(url).toBeTruthy();
+
+    const selected = createPictureDefinition({
+      id: "e2e-interior-color",
+      imageWidth: 260,
+      imageHeight: 180,
+      mandColor,
+    });
+
+    await page.route(url, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+        },
+        body: JSON.stringify(selected),
+      });
+    });
+
+    await card.click();
+
+    await expect(page.locator("#catalogModal")).toBeHidden();
+
+    const after = await waitForArtwork(page, {
+      width: selected.imageWidth,
+      height: selected.imageHeight,
+      previousFingerprint: before.fingerprint,
+    });
+
+    expect(after.fingerprint).not.toBe(before.fingerprint);
+  });
+}
