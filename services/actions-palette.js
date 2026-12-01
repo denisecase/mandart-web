@@ -1,5 +1,5 @@
 // ============================================================
-// services/palette-actions.js
+// services/actions-palette.js
 // ============================================================
 //
 // WHAT: Creative palette experimentation and restoration.

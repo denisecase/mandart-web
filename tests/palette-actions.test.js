@@ -36,7 +36,7 @@ import {
     getOriginalColorInputs,
     randomizePalette,
     restoreOriginalColors,
-} from "../services/palette-actions.js";
+} from "../services/actions-palette.js";
 
 // ============================================================
 // TEST FIXTURES

@@ -27,7 +27,7 @@ import {
 import {
     applyCuratedPalette,
     sampleCuratedPalette,
-} from "../services/palette-actions.js";
+} from "../services/actions-palette.js";
 
 import {
     getState,

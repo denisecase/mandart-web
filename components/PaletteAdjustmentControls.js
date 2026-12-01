@@ -20,7 +20,7 @@
 import {
   adjustPaletteColors,
   getOriginalColorInputs,
-} from "../services/palette-actions.js";
+} from "../services/actions-palette.js";
 
 import { getColorState } from "../state/state-color-inputs.js";
 

@@ -24,7 +24,7 @@ import {
 import {
     adjustPaletteColors,
     applyColorSpacing,
-} from "../services/palette-actions.js";
+} from "../services/actions-palette.js";
 
 import {
     getState,

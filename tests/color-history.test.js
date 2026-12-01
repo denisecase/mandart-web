@@ -40,7 +40,7 @@ import {
 
 import {
     randomizePalette,
-} from "../services/palette-actions.js";
+} from "../services/actions-palette.js";
 
 beforeEach(() => {
     resetColorState();

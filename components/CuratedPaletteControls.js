@@ -21,7 +21,7 @@ import { CURATED_PALETTES } from "../data/curated-palettes.js";
 import {
     getOriginalColorInputs,
     applyCuratedPalette,
-} from "../services/palette-actions.js";
+} from "../services/actions-palette.js";
 
 import {
     getColorState,

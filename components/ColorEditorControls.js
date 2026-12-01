@@ -13,7 +13,7 @@ import {
   randomizePalette,
   restoreOriginalColors,
   applyColorSpacing,
-} from "../services/palette-actions.js";
+} from "../services/actions-palette.js";
 
 import { loadColorInputsFromState } from "../services/load-color-inputs-from-state.js";
 import {
