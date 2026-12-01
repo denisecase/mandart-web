@@ -31,7 +31,9 @@ import {
 } from "../state/state-shape-inputs.js";
 
 import { parseSiteNumber, zoomSiteScale } from "../utils/site-draft.js";
-
+import {
+  navigateViewport,
+} from "../services/actions-viewport.js";
 import { getRegionFromCoordinates } from "../utils/mandart-regions.js";
 
 import { createMandArtMap } from "./MandArtMap.js";
@@ -394,6 +396,46 @@ export function initMathExplorerControls() {
         showStatus("");
       }
     });
+  }
+  
+  // === DIRECTIONAL NAVIGATION ===
+
+  /**
+   * Navigate relative to the visible mathematical viewport.
+   *
+   * REQ: Respect magnification and picture rotation.
+   * REQ: Update both center coordinates atomically.
+   * REQ: Preserve artistic inputs.
+   * REQ: Existing state subscriptions own rendering.
+   */
+  function navigate(direction) {
+    const fractionInput = document.getElementById(
+      "siteMovementFraction",
+    );
+
+    const fraction = Number(fractionInput?.value ?? 0.1);
+
+    if (!navigateViewport(direction, fraction)) {
+      showStatus("Movement exceeds numerical limits.");
+      return;
+    }
+
+    sync();
+
+    showStatus("Mathematical center updated.");
+  }
+
+  const directionControls = [
+    ["siteMoveUp", "up"],
+    ["siteMoveLeft", "left"],
+    ["siteMoveRight", "right"],
+    ["siteMoveDown", "down"],
+  ];
+
+  for (const [id, direction] of directionControls) {
+    document
+      .getElementById(id)
+      ?.addEventListener("click", () => navigate(direction));
   }
 
   // === MAGNIFICATION ===

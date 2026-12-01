@@ -26,9 +26,7 @@ async function openExplore(page) {
 
   await page.locator("#workspaceExplore").click();
 
-  await expect(
-    page.locator("#exploreEditor"),
-  ).toBeVisible();
+  await expect(page.locator("#exploreEditor")).toBeVisible();
 
   return picture;
 }
@@ -40,23 +38,19 @@ async function commitField(page, id, value) {
   await field.press("Enter");
 }
 
-test("Explore displays the loaded mathematical center", async ({
-  page,
-}) => {
+test("Explore displays the loaded mathematical center", async ({ page }) => {
   const picture = await openExplore(page);
 
-  await expect(
-    page.locator("#siteCenterX"),
-  ).toHaveValue(String(picture.xCenter));
+  await expect(page.locator("#siteCenterX")).toHaveValue(
+    String(picture.xCenter),
+  );
 
-  await expect(
-    page.locator("#siteCenterY"),
-  ).toHaveValue(String(picture.yCenter));
+  await expect(page.locator("#siteCenterY")).toHaveValue(
+    String(picture.yCenter),
+  );
 });
 
-test("completed center change recalculates artwork", async ({
-  page,
-}) => {
+test("completed center change recalculates artwork", async ({ page }) => {
   await openExplore(page);
 
   const before = await getArtworkSnapshot(page);
@@ -70,14 +64,10 @@ test("completed center change recalculates artwork", async ({
   expect(after.width).toBe(before.width);
   expect(after.height).toBe(before.height);
 
-  await expect(
-    page.locator("#siteCenterX"),
-  ).toHaveValue("-0.65");
+  await expect(page.locator("#siteCenterX")).toHaveValue("-0.65");
 });
 
-test("invalid input preserves the current artwork", async ({
-  page,
-}) => {
+test("invalid input preserves the current artwork", async ({ page }) => {
   const picture = await openExplore(page);
 
   const before = await getArtworkSnapshot(page);
@@ -87,65 +77,49 @@ test("invalid input preserves the current artwork", async ({
   await field.fill("-");
   await field.press("Enter");
 
-  await expect(field).toHaveAttribute(
-    "aria-invalid",
-    "true",
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+
+  await expect(page.locator("#siteEditorStatus")).toContainText(
+    "Enter a valid finite number.",
   );
 
-  await expect(
-    page.locator("#siteEditorStatus"),
-  ).toContainText("Enter a valid finite number.");
-
-  expect(
-    await getArtworkSnapshot(page),
-  ).toEqual(before);
+  expect(await getArtworkSnapshot(page)).toEqual(before);
 
   await field.press("Escape");
 
-  await expect(field).toHaveValue(
-    String(picture.xCenter),
-  );
+  await expect(field).toHaveValue(String(picture.xCenter));
 
-  await expect(field).not.toHaveAttribute(
-    "aria-invalid",
-    "true",
-  );
+  await expect(field).not.toHaveAttribute("aria-invalid", "true");
 });
 
-test("zoom in and out preserve the mathematical center", async ({
-  page,
-}) => {
+test("zoom in and out preserve the mathematical center", async ({ page }) => {
   const picture = await openExplore(page);
 
   const original = await getArtworkSnapshot(page);
 
-  await page
-    .locator("#magnificationSection summary")
-    .click();
+  await page.locator("#magnificationSection summary").click();
 
   await page.locator("#siteZoomIn").click();
 
-  await expect(
-    page.locator("#siteScale"),
-  ).toHaveValue(String(picture.scale * 2));
+  await expect(page.locator("#siteScale")).toHaveValue(
+    String(picture.scale * 2),
+  );
 
   const zoomed = await waitForArtwork(page, {
     previousFingerprint: original.fingerprint,
   });
 
-  await expect(
-    page.locator("#siteCenterX"),
-  ).toHaveValue(String(picture.xCenter));
+  await expect(page.locator("#siteCenterX")).toHaveValue(
+    String(picture.xCenter),
+  );
 
-  await expect(
-    page.locator("#siteCenterY"),
-  ).toHaveValue(String(picture.yCenter));
+  await expect(page.locator("#siteCenterY")).toHaveValue(
+    String(picture.yCenter),
+  );
 
   await page.locator("#siteZoomOut").click();
 
-  await expect(
-    page.locator("#siteScale"),
-  ).toHaveValue(String(picture.scale));
+  await expect(page.locator("#siteScale")).toHaveValue(String(picture.scale));
 
   const restored = await waitForArtwork(page, {
     previousFingerprint: zoomed.fingerprint,
@@ -183,17 +157,16 @@ test("browser editing limits reject excessive image dimensions", async ({
 
   await commitField(page, "siteImageWidth", 100000);
 
-  await expect(
-    page.locator("#siteImageWidth"),
-  ).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#siteImageWidth")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
 
-  await expect(
-    page.locator("#siteEditorStatus"),
-  ).toContainText("browser editing limit");
+  await expect(page.locator("#siteEditorStatus")).toContainText(
+    "browser editing limit",
+  );
 
-  expect(
-    await getArtworkSnapshot(page),
-  ).toEqual(before);
+  expect(await getArtworkSnapshot(page)).toEqual(before);
 });
 
 test("rotation increments immediately recalculate artwork", async ({
@@ -203,14 +176,14 @@ test("rotation increments immediately recalculate artwork", async ({
 
   const original = await getArtworkSnapshot(page);
 
-  await page
-    .locator("#rotationAndMoreSection summary")
-    .click();
+  await page.locator("#rotationAndMoreSection summary").click();
 
-  await page.getByRole("button", {
-    name: "Increase Rotation (degrees)",
-    exact: true,
-  }).click();
+  await page
+    .getByRole("button", {
+      name: "Increase Rotation (degrees)",
+      exact: true,
+    })
+    .click();
 
   await expect(page.locator("#siteRotation")).toHaveValue("1");
 
@@ -218,14 +191,123 @@ test("rotation increments immediately recalculate artwork", async ({
     previousFingerprint: original.fingerprint,
   });
 
-  await page.getByRole("button", {
-    name: "Decrease Rotation (degrees)",
-    exact: true,
-  }).click();
+  await page
+    .getByRole("button", {
+      name: "Decrease Rotation (degrees)",
+      exact: true,
+    })
+    .click();
 
   const restored = await waitForArtwork(page, {
     previousFingerprint: rotated.fingerprint,
   });
 
   expect(restored).toEqual(original);
+});
+
+// === DIRECTIONAL NAVIGATION ===
+
+test("horizontal navigation updates center and renders artwork", async ({
+  page,
+}) => {
+  const picture = await openExplore(page);
+
+  const original = await getArtworkSnapshot(page);
+
+  await page.locator("#siteMoveRight").click();
+
+  const expectedX =
+    picture.xCenter + (picture.imageWidth * 0.1) / picture.scale;
+
+  await expect
+    .poll(async () => Number(await page.locator("#siteCenterX").inputValue()))
+    .toBeCloseTo(expectedX, 12);
+
+  await expect(page.locator("#siteCenterY")).toHaveValue(
+    String(picture.yCenter),
+  );
+
+  const moved = await waitForArtwork(page, {
+    previousFingerprint: original.fingerprint,
+  });
+
+  expect(moved.width).toBe(original.width);
+  expect(moved.height).toBe(original.height);
+
+  await page.locator("#siteMoveLeft").click();
+
+  await expect
+    .poll(async () => Number(await page.locator("#siteCenterX").inputValue()))
+    .toBeCloseTo(picture.xCenter, 12);
+
+  const restored = await waitForArtwork(page, {
+    previousFingerprint: moved.fingerprint,
+  });
+
+  expect(restored).toEqual(original);
+});
+
+test("vertical navigation supports configurable movement increments", async ({
+  page,
+}) => {
+  const picture = await openExplore(page);
+
+  const original = await getArtworkSnapshot(page);
+
+  await page.locator("#siteMovementFraction").selectOption("0.25");
+
+  await page.locator("#siteMoveUp").click();
+
+  const expectedY =
+    picture.yCenter + (picture.imageHeight * 0.25) / picture.scale;
+
+  await expect
+    .poll(async () => Number(await page.locator("#siteCenterY").inputValue()))
+    .toBeCloseTo(expectedY, 12);
+
+  await expect(page.locator("#siteCenterX")).toHaveValue(
+    String(picture.xCenter),
+  );
+
+  const moved = await waitForArtwork(page, {
+    previousFingerprint: original.fingerprint,
+  });
+
+  await page.locator("#siteMoveDown").click();
+
+  await expect
+    .poll(async () => Number(await page.locator("#siteCenterY").inputValue()))
+    .toBeCloseTo(picture.yCenter, 12);
+
+  const restored = await waitForArtwork(page, {
+    previousFingerprint: moved.fingerprint,
+  });
+
+  expect(restored).toEqual(original);
+});
+
+test("directional navigation supports keyboard activation", async ({
+  page,
+}) => {
+  const picture = await openExplore(page);
+
+  const original = await getArtworkSnapshot(page);
+
+  await page.locator("#siteMovementFraction").selectOption("0.01");
+
+  const button = page.locator("#siteMoveRight");
+
+  await button.focus();
+  await button.press("Enter");
+
+  const expectedX =
+    picture.xCenter + (picture.imageWidth * 0.01) / picture.scale;
+
+  await expect
+    .poll(async () => Number(await page.locator("#siteCenterX").inputValue()))
+    .toBeCloseTo(expectedX, 12);
+
+  await waitForArtwork(page, {
+    previousFingerprint: original.fingerprint,
+  });
 });

@@ -36,7 +36,13 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   movement, panning, anchored zoom, and combined pan and zoom.
 - Regression tests for atomic navigation, palette identity,
   Undo and Redo, and state preservation.
-
+- Directional mathematical viewport navigation in Explore,
+  with fine, medium, and coarse movement increments.
+- Magnification-aware and rotation-aware navigation preserving
+  artistic inputs and unrelated mathematical parameters.
+- Browser regression tests for directional navigation,
+  movement increments, and keyboard accessibility.
+  
 ### Changed
 
 - Clarify color spacing and URL-opening labels.
@@ -69,7 +75,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   "Invalid MandArt JSON data."
 - Preserve artistic history for palette reordering involving
   identical colors with different lock states.
-  
+
 ---
 
 ## [0.2.0] - 2026-11-30

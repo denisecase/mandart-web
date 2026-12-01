@@ -338,8 +338,48 @@
           </label>
         </div>
 
-        <p class="site-readout">
-          Region:
+        <!--
+          WHAT: Directional mathematical viewport navigation.
+          WHY: Provide predictable movement without dragging.
+          REQ: Movement follows the visible picture orientation.
+          REQ: Preserve keyboard and touch accessibility.
+        -->
+        <div class="site-navigation-group"
+          role="group" aria-label="Navigate picture">
+
+          <span>Navigate picture</span>
+
+          <div class="site-direction-controls">
+
+            <button type="button" id="siteMoveUp"
+              aria-label="Move viewport up"
+              title="Move viewport up">↑</button>
+
+            <button type="button" id="siteMoveLeft"
+              aria-label="Move viewport left"
+              title="Move viewport left">←</button>
+
+            <button type="button" id="siteMoveRight"
+              aria-label="Move viewport right"
+              title="Move viewport right">→</button>
+
+            <button type="button" id="siteMoveDown"
+              aria-label="Move viewport down"
+              title="Move viewport down">↓</button>
+
+          </div>
+
+          <label class="site-field" for="siteMovementFraction">
+            <span>Movement</span>
+
+            <select id="siteMovementFraction">
+              <option value="0.01">Fine (1%)</option>
+              <option value="0.1" selected>Medium (10%)</option>
+              <option value="0.25">Coarse (25%)</option>
+            </select>
+          </label>
+
+        </div>
           <output id="siteRegion"></output>
         </p>
 
