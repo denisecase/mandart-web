@@ -118,6 +118,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Storage capacity warnings and continued backup guidance.
 - Regression tests for supported, unsupported, granted,
   denied, and unavailable storage capabilities.
+- Standard Ctrl and Cmd keyboard shortcuts for artistic
+  Undo and Redo, preserving native text editing behavior.
+- Browser regression tests for artistic history keyboard
+  shortcuts and mathematical geometry preservation.
 
 ### Changed
 
@@ -170,7 +174,8 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   original discovery provenance when updating artwork.
 - Clear the persistent update association when deleting
   the active creation without discarding working artwork.
-
+- Removed the dropdown selector (use the preview Gallery instead).
+  
 ### Fixed
 
 - Reserved progress indicator space to prevent artwork layout shifts
@@ -310,7 +315,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Improve Gallery artwork captions, responsive filter controls, and missing-preview presentation.
 - Preserve active filters when reopening the Gallery.
 - Limit Surprise me to discoveries matching the active filters.
-- Keep Gallery filtering independent of artwork selection and the catalog dropdown.
+- Keep Gallery filtering independent of artwork selection and the catalog.
 - Improve catalog loading, empty-result, and error feedback.
 - Update filter counts according to other active search and
   classification filters.
@@ -327,9 +332,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ### Fixed
 
-- Synchronize the artwork dropdown with the currently loaded discovery.
-- Use a shared artwork loading pathway for gallery and dropdown selections.
-- Prevent redundant dropdown loading requests.
+- Use a shared artwork loading pathway for gallery selections.
 - Preserve the current selection when rebuilding the discovery catalog.
 - Eliminate redundant RGBA image generation during artwork loading.
 - Reuse the existing canvas renderer during application initialization.
@@ -358,7 +361,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Initial web application for interactive fractal art recoloring.
 - Native HTML, CSS, and JavaScript ES module architecture.
 - Integration with the MandArt Rust computational engine via WebAssembly.
-- Picture definition loading from local files, URLs, an image catalog, and a dropdown list.
+- Picture definition loading from local files, URLs, and an image catalog.
 - Interactive color palette and color spacing controls.
 - Fractional iteration grid reuse for responsive recoloring.
 - MandArt picture definition and PNG image export.

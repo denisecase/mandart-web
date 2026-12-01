@@ -43,7 +43,6 @@ The MandArt Web application follows a **modular, component-based architecture** 
 - Files:
   - `render-canvas.js` - Handles rendering of the main drawing canvas.
   - `render-catalog.js` - Manages rendering of the MandArt catalog.
-  - `render-catalog-dropdown.js` - Handles dropdown UI elements for catalog selection.
   - `render-color-editor.js` - Manages the UI for selecting and editing colors.
 
 ### Services (services/)

@@ -12,7 +12,6 @@ import {
   getCatalogLabels,
   findCatalogSelection,
 } from "../utils/catalog-filters.js";
-import { renderCatalogOptions } from "./render-catalog-dropdown.js";
 
 /** Initialize Catalog Rendering: render available metadata without starting a request. */
 export function initRenderCatalog() {
@@ -26,23 +25,15 @@ function showStatus(message, disabled) {
   if (surprise) surprise.disabled = disabled;
 }
 
-/** Render the catalog UI: preserve the existing dropdown and thumbnail grid. */
+/** Render the visual discovery Gallery. */
 export function renderCatalogUI() {
-  const catalog = getCatalogState();
-  const fileState = getFileState();
-  const fileSelect = getUIElement("fileSelect");
-  const catalogContainer = getUIElement("mandartList");
-  if (fileSelect) renderCatalogOptions(fileSelect, catalog, fileState);
-  if (!catalogContainer) return;
-
   renderCatalogGrid();
 }
 
 /**
  * Render discoveries matching the current Gallery filters.
  *
- * WHY: Changing Gallery filters must not rebuild the artwork
- *      selection dropdown or change the selected artwork.
+ * WHY: Changing Gallery filters must not change the selected artwork.
  */
 export function renderCatalogGrid() {
   const catalog = getCatalogState();
@@ -152,7 +143,7 @@ export function renderCatalogLoading() {
 
 /** Render request failure separately from a successfully loaded empty catalog. */
 export function renderCatalogError(
-  message = "Unable to load discoveries. Reopen Gallery or focus the dropdown to retry.",
+  message = "Unable to load discoveries. Reopen Gallery to retry.",
 ) {
   const container = getUIElement("mandartList");
   if (!container) return;

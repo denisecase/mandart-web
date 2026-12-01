@@ -62,7 +62,7 @@ import {
 import {
     getCatalogSelection,
     setCatalogSelection,
-} from "../state/state-dropdown-file-select.js";
+} from "../state/state-catalog-file-select.js";
 
 // === Test Fixtures ===
 
@@ -188,7 +188,7 @@ test("getState exposes all application state domains", () => {
             "file",
             "catalogSelection",
             "catalog",
-            "dropdownFileSelection",
+            "inputFileSelection",
         ].sort(),
     );
 });
@@ -226,7 +226,7 @@ test("getState returns mutable domain defaults", () => {
     );
 
     assert.equal(state.catalogSelection, null);
-    assert.equal(state.dropdownFileSelection, null);
+    assert.equal(state.inputFileSelection, null);
 });
 
 test("getState preserves the static discovery catalog", () => {
@@ -254,13 +254,13 @@ test("getState reflects current individual domain states", () => {
     );
 });
 
-test("dropdownFileSelection reflects catalog selection", () => {
+test("inputFileSelection reflects catalog selection", () => {
     setCatalogSelection(FIRST_URL);
 
     const state = getState();
 
     assert.equal(state.catalogSelection, FIRST_URL);
-    assert.equal(state.dropdownFileSelection, FIRST_URL);
+    assert.equal(state.inputFileSelection, FIRST_URL);
 });
 
 test("getState returns independent snapshots", () => {
@@ -338,7 +338,7 @@ test("application snapshots protect catalog selection", () => {
     const snapshot = getState();
 
     snapshot.catalogSelection = SECOND_URL;
-    snapshot.dropdownFileSelection = SECOND_URL;
+    snapshot.inputFileSelection = SECOND_URL;
 
     assert.equal(
         getCatalogSelection(),
@@ -559,7 +559,7 @@ test("catalog file updates synchronize selection", () => {
     });
 
     assert.equal(getCatalogSelection(), FIRST_URL);
-    assert.equal(getState().dropdownFileSelection, FIRST_URL);
+    assert.equal(getState().inputFileSelection, FIRST_URL);
 });
 
 test("local file updates clear catalog selection", () => {
@@ -1147,7 +1147,7 @@ test("resetState restores mutable domain defaults", () => {
     );
 
     assert.equal(state.catalogSelection, null);
-    assert.equal(state.dropdownFileSelection, null);
+    assert.equal(state.inputFileSelection, null);
 });
 
 test("resetState preserves the static discovery catalog", () => {
@@ -1208,7 +1208,7 @@ test("reset notifications contain the resulting default state", (t) => {
     assert.deepEqual(received, getState());
 
     assert.equal(received.catalogSelection, null);
-    assert.equal(received.dropdownFileSelection, null);
+    assert.equal(received.inputFileSelection, null);
 });
 
 test("resetting default application state does not notify subscribers", (t) => {

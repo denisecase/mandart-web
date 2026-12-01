@@ -1,4 +1,4 @@
-// state/state-dropdown-file-select.js
+// state/state-catalog-file-select.js
 // Manages catalog artwork selection for MandArt Web.
 //
 // Contract:
@@ -7,7 +7,6 @@
 // - Reject invalid selection values.
 // - Notify subscribers only when selection changes.
 // - Synchronize selection with file state.
-// - Preserve browser dropdown functionality.
 // - Prevent duplicate initialization listeners.
 
 import { eventBus } from "../utils/event-bus.js";
@@ -23,7 +22,6 @@ let selectionState = new CatalogSelection();
 
 // WHY: Repeated initialization must not register duplicate listeners.
 let unsubscribeFileState = null;
-const initializedDropdowns = new WeakSet();
 
 /* =========================
    VALIDATION
@@ -54,26 +52,6 @@ function isValidSelection(fileUrl) {
  */
 export function getCatalogSelection() {
     return selectionState.getSelectedFile();
-}
-
-/**
- * Returns the label to display in the dropdown.
- * If a catalog file is selected, it returns the filename (without extension);
- * otherwise, it returns a placeholder "(Select File)".
- *
- * @returns {string} The label for the dropdown.
- */
-export function getDropdownLabel() {
-    const selectedFileUrl = getCatalogSelection();
-
-    if (selectedFileUrl) {
-        return selectedFileUrl
-            .split("/")
-            .pop()
-            .replace(".mandart", "");
-    }
-
-    return "(Select File)";
 }
 
 /* =========================
@@ -113,9 +91,9 @@ export function setCatalogSelection(fileUrl) {
 ========================= */
 
 /**
- * Reset dropdown selection state.
+ * Reset catalog selection state.
  */
-export function resetDropdownSelection() {
+export function resetCatalogSelection() {
     setCatalogSelection(null);
 }
 
@@ -124,7 +102,7 @@ export function resetDropdownSelection() {
  * @param {Function} callback - Function to call when selection changes.
  * @returns {Function} Unsubscribe function.
  */
-export function subscribeToDropdownSelection(callback) {
+export function subscribeToCatalogSelection(callback) {
     // REQ: Reject invalid callbacks at subscription time.
     if (typeof callback !== "function") {
         throw new TypeError(
@@ -159,60 +137,27 @@ function synchronizeWithFileState() {
     ) {
         setCatalogSelection(state.currentFilename);
     } else {
-        resetDropdownSelection();
+        resetCatalogSelection();
     }
 }
 
 /* =========================
-   DROPDOWN INITIALIZATION
+   CATALOG SELECTION INITIALIZATION
 ========================= */
 
 /**
- * Initialize dropdown file selection handling.
+ * Initialize catalog selection synchronization.
  *
- * Subscribe to file state changes so that when a file is loaded
- * from the catalog, the internal selection is updated.
- *
- * Connect the browser dropdown when it is available.
+ * REQ: Preserve catalog identity independently of UI controls.
+ * REQ: Register file-state synchronization only once.
  */
-export function initDropdownFileSelect() {
-    // REQ: Register file-state synchronization only once.
+export function initCatalogSelection() {
     if (unsubscribeFileState === null) {
         unsubscribeFileState = eventBus.subscribe(
             "file-state-changed",
             synchronizeWithFileState
         );
 
-        // WHY: A catalog file may already have been loaded
-        //      before dropdown initialization.
         synchronizeWithFileState();
     }
-
-    // OBS: State synchronization also works outside the browser.
-    if (typeof document === "undefined") {
-        return;
-    }
-
-    const fileSelect = document.getElementById("fileSelect");
-
-    if (!fileSelect || initializedDropdowns.has(fileSelect)) {
-        return;
-    }
-
-    fileSelect.addEventListener("change", () => {
-        const selectedValue = fileSelect.value;
-
-        if (selectedValue) {
-            // REQ: Apply related file properties in one update.
-            // WHY: Updating the filename separately would expose
-            //      intermediate file state and duplicate notifications.
-            updateFileState({
-                currentFilename: selectedValue,
-                source: "catalog",
-                lastLoadedJson: null,
-            });
-        }
-    });
-
-    initializedDropdowns.add(fileSelect);
 }

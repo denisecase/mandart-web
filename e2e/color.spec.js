@@ -220,3 +220,119 @@ test("color spacing recolors artwork immediately and supports reset", async ({
   expect(restored).toEqual(original);
   expect(await readShapeControls(page)).toEqual(shapeBefore);
 });
+
+// === ARTISTIC HISTORY KEYBOARD SHORTCUTS ===
+
+for (const [undoShortcut, redoShortcut] of [
+  ["Control+z", "Control+y"],
+  ["Control+z", "Control+Shift+z"],
+  ["Meta+z", "Meta+Shift+z"],
+  ["Meta+z", "Meta+y"],
+]) {
+  test(
+    `artistic history supports ${undoShortcut} and ${redoShortcut}`,
+    async ({ page }) => {
+      await openArtwork(page);
+
+      const original = await waitForArtwork(page);
+
+      const shapeBefore = await readShapeControls(page);
+
+      await changeInteriorColor(page, "#ff0000");
+
+      const recolored = await waitForArtwork(page, {
+        previousFingerprint: original.fingerprint,
+      });
+
+      await page.locator("#workspaceColor").focus();
+
+      await page.keyboard.press(undoShortcut);
+
+      const undone = await waitForArtwork(page, {
+        previousFingerprint: recolored.fingerprint,
+      });
+
+      expect(undone).toEqual(original);
+
+      await expect(
+        page.locator("#redoColorBtn"),
+      ).toBeEnabled();
+
+      await page.keyboard.press(redoShortcut);
+
+      const redone = await waitForArtwork(page, {
+        previousFingerprint: undone.fingerprint,
+      });
+
+      expect(redone).toEqual(recolored);
+
+      expect(
+        await readShapeControls(page),
+      ).toEqual(shapeBefore);
+    },
+  );
+}
+
+test("artistic shortcuts preserve native text editing", async ({
+  page,
+}) => {
+  await openArtwork(page);
+
+  const original = await waitForArtwork(page);
+
+  await changeInteriorColor(page, "#ff0000");
+
+  const recolored = await waitForArtwork(page, {
+    previousFingerprint: original.fingerprint,
+  });
+
+  await page.locator("#workspaceCollection").click();
+
+  const name = page.locator("#collectionArtworkName");
+
+  await name.fill("");
+
+  await name.pressSequentially("My artwork");
+
+  await name.press("Control+z");
+
+  expect(
+    await name.inputValue(),
+  ).not.toBe("My artwork");
+
+  await page.locator("#workspaceColor").click();
+
+  expect(
+    await waitForArtwork(page),
+  ).toEqual(recolored);
+
+  await expect(
+    page.locator("#undoColorBtn"),
+  ).toBeEnabled();
+});
+
+test("artistic shortcuts do not change artwork with empty history", async ({
+  page,
+}) => {
+  await openArtwork(page);
+
+  const original = await waitForArtwork(page);
+
+  await page.locator("#workspaceColor").focus();
+
+  await page.keyboard.press("Control+z");
+
+  await page.keyboard.press("Control+y");
+
+  expect(
+    await waitForArtwork(page),
+  ).toEqual(original);
+
+  await expect(
+    page.locator("#undoColorBtn"),
+  ).toBeDisabled();
+
+  await expect(
+    page.locator("#redoColorBtn"),
+  ).toBeDisabled();
+});

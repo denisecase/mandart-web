@@ -19,7 +19,6 @@ import { initCollectionControls } from "../components/CollectionControls.js";
 import { initCollectionStorageControls } from "../components/CollectionStorageControls.js";
 
 import { initColorEditorWiring } from "./wiring-color-editor.js";
-import { initFileSelectOpenWiring } from "./wiring-file-select-open.js";
 
 import { initModalCatalogWiring } from "./wiring-modal-catalog.js";
 import { initModalUrlPromptWiring } from "./wiring-modal-url-prompt.js";
@@ -48,7 +47,6 @@ export function initWiring() {
   // UI interaction wiring
   initCanvasWiring();
   initColorEditorWiring();
-  initFileSelectOpenWiring();
 
   // Modal interactions
   initModalCatalogWiring();

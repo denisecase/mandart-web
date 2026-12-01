@@ -34,7 +34,7 @@ import { updateColorState } from "../state/state-color-inputs.js";
 
 import { updateFileState } from "../state/state-file.js";
 
-import { setCatalogSelection } from "../state/state-dropdown-file-select.js";
+import { setCatalogSelection } from "../state/state-catalog-file-select.js";
 
 import {
   initCanvasWiring,

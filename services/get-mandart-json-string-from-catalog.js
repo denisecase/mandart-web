@@ -3,7 +3,7 @@
 
 import { getUrlFromCatalogSelection } from './catalog-fetcher.js';
 import { getMandartJsonStringFromUrl } from './get-mandart-json-string-from-url.js';
-import { setCatalogSelection } from '../state/state-dropdown-file-select.js';
+import { setCatalogSelection } from '../state/state-catalog-file-select.js';
 
 
 /**

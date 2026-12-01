@@ -284,6 +284,92 @@ function initColorHistoryControls() {
     }
   });
 
+  // REQ: Support standard Undo and Redo keyboard shortcuts.
+  // REQ: Preserve native text editing shortcuts.
+  // REQ: Do not intercept shortcuts inside modal dialogs.
+  // REQ: Reuse existing artistic history operations.
+  // REQ: Preserve mathematical geometry.
+
+  undoButton.setAttribute(
+    "aria-keyshortcuts",
+    "Control+Z Meta+Z",
+  );
+
+  redoButton.setAttribute(
+    "aria-keyshortcuts",
+    "Control+Y Meta+Y Control+Shift+Z Meta+Shift+Z",
+  );
+
+  undoButton.title = "Undo (Ctrl+Z / Cmd+Z)";
+
+  redoButton.title =
+    "Redo (Ctrl+Y / Cmd+Shift+Z)";
+
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.altKey ||
+      (!event.ctrlKey && !event.metaKey)
+    ) {
+      return;
+    }
+
+    const target = event.target;
+
+    // WHY: Preserve native editing and dialog interactions.
+    if (
+      target instanceof HTMLElement &&
+      (
+        target.isContentEditable ||
+        target.closest(
+          "input:not([type='range']):not([type='color']), " +
+          "textarea, select, dialog[open], [role='dialog']",
+        )
+      )
+    ) {
+      return;
+    }
+
+    // REQ: Do not modify artwork behind an open dialog.
+    if (document.querySelector("dialog[open]")) {
+      return;
+    }
+
+    const key = event.key.toLowerCase();
+
+    const undo =
+      key === "z" &&
+      !event.shiftKey;
+
+    const redo =
+      (key === "y" && !event.shiftKey) ||
+      (key === "z" && event.shiftKey);
+
+    if (!undo && !redo) {
+      return;
+    }
+
+    event.preventDefault();
+
+    // WHY: Avoid traversing the entire history when
+    //      a shortcut key is held down.
+    if (event.repeat) {
+      return;
+    }
+
+    // WHY: Reuse existing button handlers so history,
+    //      palette controls, and lock indicators remain
+    //      synchronized.
+    if (undo && !undoButton.disabled) {
+      undoButton.click();
+    }
+
+    if (redo && !redoButton.disabled) {
+      redoButton.click();
+    }
+  });
+
   subscribeToColorHistory(updateAvailability);
 
   updateAvailability();

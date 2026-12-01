@@ -29,7 +29,7 @@ test("application initializes without JavaScript errors", async ({
 
   await openArtwork(page);
 
-  await expect(page).toHaveTitle("MandArt Web");
+  await expect(page).toHaveTitle("MandArt");
 
   await expect(
     page.locator("#appTitle"),

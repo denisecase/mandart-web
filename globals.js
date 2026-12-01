@@ -8,9 +8,6 @@ const globals = {
     saveMandartBtn: null,
     savePngBtn: null,
 
-    // File selection
-    fileSelect: null,
-
     // Catalog modal
     catalogModal: null,
     catalogCloseBtn: null,
@@ -58,9 +55,6 @@ export function initGlobals() {
         globals.openCatalogBtn = document.getElementById("openCatalogBtn");
         globals.saveMandartBtn = document.getElementById("saveMandartBtn");
         globals.savePngBtn = document.getElementById("savePngBtn");
-
-        // File selection
-        globals.fileSelect = document.getElementById("fileSelect");
 
         // Catalog modal
         globals.catalogModal = document.getElementById("catalogModal");

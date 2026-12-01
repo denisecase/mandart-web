@@ -10,7 +10,7 @@ import { initColorEditorControls } from './components/ColorEditorControls.js';
 import { initRenderColorEditor } from './render/render-color-editor.js';
 import { getMandartJsonStringFromUrl } from './services/get-mandart-json-string-from-url.js';
 import { initRenderCatalog } from './render/render-catalog.js';
-import { setCatalogSelection } from './state/state-dropdown-file-select.js';
+import { setCatalogSelection } from './state/state-catalog-file-select.js';
 /**
  * **Initializes the MandArt Web application**
  */

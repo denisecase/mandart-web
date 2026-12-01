@@ -83,7 +83,21 @@
     letter-spacing: 0.02em;
   }
 
+  /* Primary workspace navigation. */
+#workspaceNav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--ui-space-sm);
+}
+
+  /* File opening and export controls. */
   #controlsContainer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
     gap: var(--ui-space-sm);
     width: 100%;
   }
@@ -123,16 +137,6 @@
     align-items: center;
     gap: var(--ui-space-sm);
     min-width: 0;
-  }
-
-  #fileSelect {
-    min-height: 40px;
-    min-width: 0;
-    max-width: 100%;
-
-    background-color: var(--ui-surface-raised);
-    border: 1px solid var(--ui-border);
-    color: var(--ui-text);
   }
 
   /* ==========================================================
@@ -607,11 +611,6 @@
       width: 100%;
     }
 
-    #fileSelect {
-      flex: 1;
-      min-height: 44px;
-    }
-
     #colorEditor {
       padding: var(--ui-space-md);
     }
@@ -623,7 +622,6 @@
 
   @media (pointer: coarse) {
     .header-btn,
-    #fileSelect,
     .btn,
     .modal-close-btn {
       min-height: 44px;

@@ -31,7 +31,6 @@ import {
 /**
  * Load artwork selected through the discovery catalog.
  *
- * REQ: Gallery and dropdown selection use the same loading service.
  * REQ: Preserve mathematical inputs and original artwork colors.
  *
  * @param {string} url - Selected artwork URL.
@@ -105,7 +104,7 @@ export function initModalCatalogWiring() {
       galleryMap = createMandArtMap({
         mode: "gallery",
 
-        // REQ: The map and Gallery dropdown share filter state.
+        // REQ: The map and Gallery share filter state.
         onRegionSelect: (region) => {
           setCatalogFilters({
             region: region ?? "",
@@ -119,7 +118,7 @@ export function initModalCatalogWiring() {
     syncGalleryMap();
   });
 
-  // Shared by Gallery and dropdown; fetchCatalog deduplicates concurrent requests.
+  // Shared by Gallery; fetchCatalog deduplicates concurrent requests.
   const ensureCatalog = async () => {
     if (getCatalogLoadState().status !== "loaded") {
       galleryFilters?.setReady(false);
@@ -142,8 +141,7 @@ export function initModalCatalogWiring() {
   };
 
   // REQ: Synchronize controls and map with shared filter state.
-  // WHY: Filter changes must not rebuild the artwork dropdown.
-  // REQ: Map and dropdown selections remain synchronized.
+  // REQ: Map selections remain synchronized.
   eventBus.subscribe("catalog-filters-changed", () => {
     galleryFilters?.sync();
 
@@ -218,28 +216,6 @@ export function initModalCatalogWiring() {
       // Show error message to user
     }
   });
-
-  const fileSelect = getUIElement("fileSelect");
-  if (fileSelect) {
-    // Focus/pointer interaction loads on demand; an error remains retryable.
-    fileSelect.addEventListener("focus", ensureCatalog);
-    fileSelect.addEventListener("pointerdown", ensureCatalog);
-    fileSelect.addEventListener("change", async (event) => {
-      const selectedValue = fileSelect.value;
-      console.log(`Dropdown: Selection changed: ${selectedValue}`);
-      if (!selectedValue) {
-        console.log("Dropdown: No file selected. (Placeholder displayed)");
-        return;
-      }
-      // Load the selected file from its URL
-      const jsonString = await loadCatalogArtwork(selectedValue);
-      if (!jsonString) {
-        console.error(
-          "ERROR Dropdown: Failed to load file from dropdown selection.",
-        );
-      }
-    });
-  }
 
   console.log("Catalog Modal: Wiring initialized");
 }

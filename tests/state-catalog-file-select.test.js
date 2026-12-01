@@ -1,7 +1,7 @@
 // ============================================================
-// tests/state-dropdown-file-select.test.js
+// tests/state-catalog-file-select.test.js
 // ============================================================
-// WHAT: Verify MandArt catalog selection and dropdown state.
+// WHAT: Verify MandArt catalog selection state.
 //
 // WHY: Catalog selection identifies the artwork selected for
 //      exploration without duplicating file metadata.
@@ -12,7 +12,6 @@
 // REQ: Notify subscribers only when selection changes.
 // REQ: Synchronize selection with file state.
 // REQ: Prevent duplicate initialization listeners.
-// REQ: Preserve browser dropdown functionality.
 //
 // RUN: npm test
 // ============================================================
@@ -26,11 +25,10 @@ import { eventBus } from "../utils/event-bus.js";
 import {
     getCatalogSelection,
     setCatalogSelection,
-    resetDropdownSelection,
-    subscribeToDropdownSelection,
-    getDropdownLabel,
-    initDropdownFileSelect,
-} from "../state/state-dropdown-file-select.js";
+    resetCatalogSelection,
+    subscribeToCatalogSelection,
+    initCatalogSelection,
+} from "../state/state-catalog-file-select.js";
 
 import {
     getFileState,
@@ -51,7 +49,7 @@ const SECOND_URL =
 // REQ: Each test begins with a known baseline.
 beforeEach(() => {
     resetFileState();
-    resetDropdownSelection();
+    resetCatalogSelection();
 });
 
 // === CatalogSelection Model ===
@@ -216,10 +214,10 @@ test("setCatalogSelection accepts null", () => {
     assert.equal(getCatalogSelection(), null);
 });
 
-test("resetDropdownSelection clears selection", () => {
+test("resetCatalogSelection clears selection", () => {
     setCatalogSelection(FIRST_URL);
 
-    resetDropdownSelection();
+    resetCatalogSelection();
 
     assert.equal(getCatalogSelection(), null);
 });
@@ -227,60 +225,13 @@ test("resetDropdownSelection clears selection", () => {
 test("selection can be changed after resetting", () => {
     setCatalogSelection(FIRST_URL);
 
-    resetDropdownSelection();
+    resetCatalogSelection();
 
     setCatalogSelection(SECOND_URL);
 
     assert.equal(
         getCatalogSelection(),
         SECOND_URL,
-    );
-});
-
-// === Dropdown Labels ===
-
-test("getDropdownLabel provides a placeholder without selection", () => {
-    assert.equal(
-        getDropdownLabel(),
-        "(Select File)",
-    );
-});
-
-test("getDropdownLabel extracts the selected artwork name", () => {
-    setCatalogSelection(FIRST_URL);
-
-    assert.equal(getDropdownLabel(), "First");
-});
-
-test("getDropdownLabel supports relative paths", () => {
-    setCatalogSelection(
-        "assets/art/Discovery.mandart",
-    );
-
-    assert.equal(
-        getDropdownLabel(),
-        "Discovery",
-    );
-});
-
-test("getDropdownLabel updates when selection changes", () => {
-    setCatalogSelection(FIRST_URL);
-
-    assert.equal(getDropdownLabel(), "First");
-
-    setCatalogSelection(SECOND_URL);
-
-    assert.equal(getDropdownLabel(), "Second");
-});
-
-test("getDropdownLabel restores placeholder after reset", () => {
-    setCatalogSelection(FIRST_URL);
-
-    resetDropdownSelection();
-
-    assert.equal(
-        getDropdownLabel(),
-        "(Select File)",
     );
 });
 
@@ -332,7 +283,7 @@ test("selection changes notify subscribers", (t) => {
     let calls = 0;
 
     t.after(
-        subscribeToDropdownSelection(
+        subscribeToCatalogSelection(
             () => calls++,
         ),
     );
@@ -346,7 +297,7 @@ test("selection notifications contain the selected URL", (t) => {
     let received;
 
     t.after(
-        subscribeToDropdownSelection((url) => {
+        subscribeToCatalogSelection((url) => {
             received = url;
         }),
     );
@@ -362,7 +313,7 @@ test("selection replacement notifies subscribers", (t) => {
     const received = [];
 
     t.after(
-        subscribeToDropdownSelection((url) => {
+        subscribeToCatalogSelection((url) => {
             received.push(url);
         }),
     );
@@ -378,7 +329,7 @@ test("unchanged selection does not notify subscribers", (t) => {
     let calls = 0;
 
     t.after(
-        subscribeToDropdownSelection(
+        subscribeToCatalogSelection(
             () => calls++,
         ),
     );
@@ -397,7 +348,7 @@ test("invalid selection does not notify subscribers", (t) => {
     let calls = 0;
 
     t.after(
-        subscribeToDropdownSelection(
+        subscribeToCatalogSelection(
             () => calls++,
         ),
     );
@@ -413,12 +364,12 @@ test("resetting selection notifies subscribers with null", (t) => {
     const received = [];
 
     t.after(
-        subscribeToDropdownSelection((url) => {
+        subscribeToCatalogSelection((url) => {
             received.push(url);
         }),
     );
 
-    resetDropdownSelection();
+    resetCatalogSelection();
 
     assert.deepEqual(received, [null]);
 });
@@ -427,12 +378,12 @@ test("resetting empty selection does not notify subscribers", (t) => {
     let calls = 0;
 
     t.after(
-        subscribeToDropdownSelection(
+        subscribeToCatalogSelection(
             () => calls++,
         ),
     );
 
-    resetDropdownSelection();
+    resetCatalogSelection();
 
     assert.equal(calls, 0);
 });
@@ -442,13 +393,13 @@ test("selection supports multiple subscribers", (t) => {
     let second;
 
     t.after(
-        subscribeToDropdownSelection((url) => {
+        subscribeToCatalogSelection((url) => {
             first = url;
         }),
     );
 
     t.after(
-        subscribeToDropdownSelection((url) => {
+        subscribeToCatalogSelection((url) => {
             second = url;
         }),
     );
@@ -463,7 +414,7 @@ test("selection subscriptions can be removed", (t) => {
     let calls = 0;
 
     const unsubscribe =
-        subscribeToDropdownSelection(
+        subscribeToCatalogSelection(
             () => calls++,
         );
 
@@ -480,7 +431,7 @@ test("selection subscriptions can be removed", (t) => {
 
 test("selection subscriptions reject invalid callbacks", () => {
     assert.throws(
-        () => subscribeToDropdownSelection(null),
+        () => subscribeToCatalogSelection(null),
         TypeError,
     );
 });
@@ -552,7 +503,7 @@ test("initialization synchronizes existing catalog file state", () => {
 
     assert.equal(getCatalogSelection(), null);
 
-    initDropdownFileSelect();
+    initCatalogSelection();
 
     assert.equal(
         getCatalogSelection(),
@@ -560,14 +511,14 @@ test("initialization synchronizes existing catalog file state", () => {
     );
 });
 
-test("dropdown initialization works without a browser", () => {
+test("catalog selection initialization works without a browser", () => {
     assert.doesNotThrow(
-        () => initDropdownFileSelect(),
+        () => initCatalogSelection(),
     );
 });
 
 test("catalog file updates synchronize selection", () => {
-    initDropdownFileSelect();
+    initCatalogSelection();
 
     updateFileState({
         currentFilename: FIRST_URL,
@@ -581,7 +532,7 @@ test("catalog file updates synchronize selection", () => {
 });
 
 test("catalog file replacement synchronizes selection", () => {
-    initDropdownFileSelect();
+    initCatalogSelection();
 
     updateFileState({
         currentFilename: FIRST_URL,
@@ -600,7 +551,7 @@ test("catalog file replacement synchronizes selection", () => {
 });
 
 test("loading a local file clears catalog selection", () => {
-    initDropdownFileSelect();
+    initCatalogSelection();
 
     updateFileState({
         currentFilename: FIRST_URL,
@@ -616,7 +567,7 @@ test("loading a local file clears catalog selection", () => {
 });
 
 test("loading a URL file clears catalog selection", () => {
-    initDropdownFileSelect();
+    initCatalogSelection();
 
     updateFileState({
         currentFilename: FIRST_URL,
@@ -632,7 +583,7 @@ test("loading a URL file clears catalog selection", () => {
 });
 
 test("resetting file state clears catalog selection", () => {
-    initDropdownFileSelect();
+    initCatalogSelection();
 
     updateFileState({
         currentFilename: FIRST_URL,
@@ -645,7 +596,7 @@ test("resetting file state clears catalog selection", () => {
 });
 
 test("unrelated file metadata changes do not notify selection subscribers", (t) => {
-    initDropdownFileSelect();
+    initCatalogSelection();
 
     updateFileState({
         currentFilename: FIRST_URL,
@@ -655,7 +606,7 @@ test("unrelated file metadata changes do not notify selection subscribers", (t) 
     let calls = 0;
 
     t.after(
-        subscribeToDropdownSelection(
+        subscribeToCatalogSelection(
             () => calls++,
         ),
     );
@@ -673,12 +624,12 @@ test("unrelated file metadata changes do not notify selection subscribers", (t) 
 });
 
 test("catalog file changes notify selection subscribers once", (t) => {
-    initDropdownFileSelect();
+    initCatalogSelection();
 
     const received = [];
 
     t.after(
-        subscribeToDropdownSelection((url) => {
+        subscribeToCatalogSelection((url) => {
             received.push(url);
         }),
     );
@@ -692,14 +643,14 @@ test("catalog file changes notify selection subscribers once", (t) => {
 });
 
 test("repeated initialization does not duplicate selection notifications", (t) => {
-    initDropdownFileSelect();
-    initDropdownFileSelect();
-    initDropdownFileSelect();
+    initCatalogSelection();
+    initCatalogSelection();
+    initCatalogSelection();
 
     const received = [];
 
     t.after(
-        subscribeToDropdownSelection((url) => {
+        subscribeToCatalogSelection((url) => {
             received.push(url);
         }),
     );
@@ -710,172 +661,4 @@ test("repeated initialization does not duplicate selection notifications", (t) =
     });
 
     assert.deepEqual(received, [FIRST_URL]);
-});
-
-// === Browser Dropdown Integration ===
-
-// WHY: Test the dropdown event contract without adding
-//      a DOM library or browser automation dependency.
-function makeDropdown() {
-    const listeners = [];
-
-    return {
-        value: "",
-        listeners,
-
-        addEventListener(name, callback) {
-            if (name === "change") {
-                listeners.push(callback);
-            }
-        },
-
-        change(value) {
-            this.value = value;
-
-            for (const callback of listeners) {
-                callback();
-            }
-        },
-    };
-}
-
-function installMockDocument(t, dropdown) {
-    const original = Object.getOwnPropertyDescriptor(
-        globalThis,
-        "document",
-    );
-
-    Object.defineProperty(globalThis, "document", {
-        configurable: true,
-        writable: true,
-        value: {
-            getElementById(id) {
-                return id === "fileSelect"
-                    ? dropdown
-                    : null;
-            },
-        },
-    });
-
-    t.after(() => {
-        // REQ: Do not leave browser globals in shared test state.
-        if (original) {
-            Object.defineProperty(
-                globalThis,
-                "document",
-                original,
-            );
-        } else {
-            delete globalThis.document;
-        }
-    });
-}
-
-test("dropdown initialization tolerates a missing dropdown element", (t) => {
-    installMockDocument(t, null);
-
-    assert.doesNotThrow(
-        () => initDropdownFileSelect(),
-    );
-});
-
-test("dropdown initialization registers a change listener", (t) => {
-    const dropdown = makeDropdown();
-
-    installMockDocument(t, dropdown);
-
-    initDropdownFileSelect();
-
-    assert.equal(dropdown.listeners.length, 1);
-});
-
-test("repeated dropdown initialization does not duplicate DOM listeners", (t) => {
-    const dropdown = makeDropdown();
-
-    installMockDocument(t, dropdown);
-
-    initDropdownFileSelect();
-    initDropdownFileSelect();
-    initDropdownFileSelect();
-
-    assert.equal(dropdown.listeners.length, 1);
-});
-
-test("dropdown changes update file state and catalog selection", (t) => {
-    const dropdown = makeDropdown();
-
-    installMockDocument(t, dropdown);
-
-    initDropdownFileSelect();
-
-    dropdown.change(FIRST_URL);
-
-    const state = getFileState();
-
-    assert.equal(state.currentFilename, FIRST_URL);
-    assert.equal(state.source, "catalog");
-    assert.equal(state.lastLoadedJson, null);
-    assert.equal(getCatalogSelection(), FIRST_URL);
-});
-
-test("dropdown changes produce one file state notification", (t) => {
-    const dropdown = makeDropdown();
-
-    installMockDocument(t, dropdown);
-
-    initDropdownFileSelect();
-
-    let calls = 0;
-
-    t.after(
-        subscribeToFileState(() => calls++),
-    );
-
-    dropdown.change(FIRST_URL);
-
-    assert.equal(calls, 1);
-});
-
-test("dropdown changes produce one selection notification", (t) => {
-    const dropdown = makeDropdown();
-
-    installMockDocument(t, dropdown);
-
-    initDropdownFileSelect();
-
-    let calls = 0;
-
-    t.after(
-        subscribeToDropdownSelection(
-            () => calls++,
-        ),
-    );
-
-    dropdown.change(FIRST_URL);
-
-    assert.equal(calls, 1);
-});
-
-test("empty dropdown changes preserve current file state", (t) => {
-    const dropdown = makeDropdown();
-
-    installMockDocument(t, dropdown);
-
-    initDropdownFileSelect();
-
-    dropdown.change(FIRST_URL);
-
-    const original = getFileState().toJSON();
-
-    dropdown.change("");
-
-    assert.deepEqual(
-        getFileState().toJSON(),
-        original,
-    );
-
-    assert.equal(
-        getCatalogSelection(),
-        FIRST_URL,
-    );
 });

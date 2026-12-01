@@ -27,7 +27,7 @@ The same grid can be reused with different color palettes, enabling responsive r
 
 ## Features
 
-- Open existing `.mandart` picture definitions from a local file, URL, catalog, or dropdown list.
+- Open existing `.mandart` picture definitions from a local file, URL, or catalog gallery.
 - Explore different color palettes while preserving fractal geometry.
 - Adjust color spacing and interior colors.
 - Save recolored picture definitions as `.mandart` files.

@@ -3,7 +3,6 @@
 
 import { updateFileState , getFileLabel} from '../state/state-file.js';
 import { eventBus } from '../state/state-all.js';
-import { resetDropdownSelection } from '../state/state-dropdown-file-select.js';
 import { validateMandArtState } from './validate-mandart-file.js';
 import { loadColorInputsFromState } from './load-color-inputs-from-state.js';
 
@@ -57,8 +56,6 @@ export async function getMandartJsonStringFromLocalMachine() {
 
                 // update controls
                 loadColorInputsFromState(jsonData);
-
-                resetDropdownSelection();
 
                 // Update file state with comprehensive data
                 const success = updateFileState({
