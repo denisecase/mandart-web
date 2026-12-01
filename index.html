@@ -24,7 +24,19 @@
   <noscript>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   </noscript>
-
+  <!--
+    WHY: Discover critical application modules in parallel
+         rather than waiting for sequential import discovery.
+    REQ: Preserve native browser ES modules.
+  -->
+  <link rel="modulepreload" href="./app.js">
+  <link rel="modulepreload" href="./globals.js">
+  <link rel="modulepreload" href="./constants.js">
+  <link rel="modulepreload" href="./state/state-all.js">
+  <link rel="modulepreload" href="./wiring/wiring-all.js">
+  <link rel="modulepreload" href="./wiring/wiring-background-load.js">
+  <link rel="modulepreload" href="./services/load-mandart-from-json-string.js">
+  <link rel="modulepreload" href="./services/wasm-get-inputs-from-picdef-string.js">
 </head>
 
 <body>
