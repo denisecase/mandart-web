@@ -49,6 +49,11 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Directional palette movement buttons as a non-drag alternative.
 - Browser regression tests for palette reordering, cancellation,
   lock preservation, and artistic Undo.
+- Palette color duplication with exact RGB preservation and
+  immediate insertion below the selected color.
+- Independent editing and reordering of duplicated colors.
+- Regression tests for duplication, lock preservation,
+  independent editing, and artistic Undo and Redo.
 
 ### Changed
 
@@ -75,7 +80,9 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   shared Pointer Events gesture infrastructure.
 - Commit palette ordering only when the interaction completes.
 - Consolidate palette reordering through the centralized action service.
-
+- Group palette copy and delete controls vertically to preserve
+  space for color swatches.
+  
 ### Fixed
 
 - Reserved progress indicator space to prevent artwork layout shifts

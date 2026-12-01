@@ -15,7 +15,10 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
-import { reorderPalette } from "../services/actions-palette.js";
+import {
+  reorderPalette,
+  duplicatePaletteColor,
+} from "../services/actions-palette.js";
 
 import {
   getState,
@@ -247,4 +250,174 @@ test("identical colors with different locks remain undoable", () => {
   } finally {
     unsubscribe();
   }
+});
+
+// === PALETTE DUPLICATION ===
+
+test("duplicate color immediately below original", () => {
+  assert.equal(duplicatePaletteColor(0), true);
+
+  assert.deepEqual(getColorState().hues, [
+    [1, 255, 0, 0],
+    [2, 255, 0, 0],
+    [3, 0, 255, 0],
+    [4, 0, 0, 255],
+  ]);
+
+  assert.equal(getColorState().n_colors, 4);
+});
+
+test("duplicate middle color preserves remaining ordering", () => {
+  assert.equal(duplicatePaletteColor(1), true);
+
+  assert.deepEqual(getColorState().hues, [
+    [1, 255, 0, 0],
+    [2, 0, 255, 0],
+    [3, 0, 255, 0],
+    [4, 0, 0, 255],
+  ]);
+});
+
+test("duplicate last color appends to palette", () => {
+  assert.equal(duplicatePaletteColor(2), true);
+
+  assert.deepEqual(getColorState().hues, [
+    [1, 255, 0, 0],
+    [2, 0, 255, 0],
+    [3, 0, 0, 255],
+    [4, 0, 0, 255],
+  ]);
+});
+
+test("duplicate of locked color starts unlocked", () => {
+  assert.equal(duplicatePaletteColor(0), true);
+
+  assert.deepEqual(
+    getPaletteLocks(),
+    [true, false, false, false],
+  );
+});
+
+test("duplication preserves locks of subsequent colors", () => {
+  toggleColorLock(2);
+
+  assert.equal(duplicatePaletteColor(0), true);
+
+  assert.deepEqual(
+    getPaletteLocks(),
+    [true, false, false, true],
+  );
+});
+
+test("duplication preserves geometry and file identity", () => {
+  const original = getState();
+
+  duplicatePaletteColor(0);
+
+  assert.deepEqual(getState().shape, original.shape);
+  assert.deepEqual(getState().file, original.file);
+});
+
+test("duplication preserves unrelated color parameters", () => {
+  const original = getColorState();
+
+  duplicatePaletteColor(0);
+
+  const current = getColorState();
+
+  for (const key of [
+    "n_blocks",
+    "spacing_color_far",
+    "spacing_color_near",
+    "y_y_input",
+    "mand_color",
+  ]) {
+    assert.deepEqual(current[key], original[key]);
+  }
+});
+
+test("invalid duplication indices preserve state", () => {
+  const original = getColorState();
+  const locks = getPaletteLocks();
+
+  for (const index of [-1, 3, 0.5, NaN, Infinity]) {
+    assert.equal(duplicatePaletteColor(index), false);
+  }
+
+  assert.deepEqual(getColorState(), original);
+  assert.deepEqual(getPaletteLocks(), locks);
+  assert.equal(canUndoColor(), false);
+});
+
+test("duplication emits one color-state notification", () => {
+  let notifications = 0;
+
+  const unsubscribe = subscribeToColorState(() => {
+    notifications++;
+  });
+
+  try {
+    duplicatePaletteColor(0);
+
+    assert.equal(notifications, 1);
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("duplication supports Undo and Redo", () => {
+  const original = getColorState();
+  const originalLocks = getPaletteLocks();
+
+  assert.equal(duplicatePaletteColor(0), true);
+
+  const duplicated = getColorState();
+  const duplicatedLocks = getPaletteLocks();
+
+  assert.equal(undoColor(), true);
+
+  assert.deepEqual(getColorState(), original);
+  assert.deepEqual(getPaletteLocks(), originalLocks);
+  assert.equal(canUndoColor(), false);
+
+  assert.equal(redoColor(), true);
+
+  assert.deepEqual(getColorState(), duplicated);
+  assert.deepEqual(getPaletteLocks(), duplicatedLocks);
+});
+
+test("duplicated color can be edited independently", () => {
+  duplicatePaletteColor(0);
+
+  const hues = getColorState().hues;
+
+  hues[1] = [2, 12, 34, 56];
+
+  updateColorState({ hues });
+
+  assert.deepEqual(getColorState().hues[0], [
+    1, 255, 0, 0,
+  ]);
+
+  assert.deepEqual(getColorState().hues[1], [
+    2, 12, 34, 56,
+  ]);
+});
+
+test("duplicated color can be reordered independently", () => {
+  duplicatePaletteColor(0);
+
+  assert.equal(reorderPalette(1, 3), true);
+
+  assert.deepEqual(getColorState().hues, [
+    [1, 255, 0, 0],
+    [2, 0, 255, 0],
+    [3, 0, 0, 255],
+    [4, 255, 0, 0],
+  ]);
+
+  assert.deepEqual(
+    getPaletteLocks(),
+    [true, false, false, false],
+  );
 });

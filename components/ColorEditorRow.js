@@ -13,6 +13,7 @@ import {
   removeColorLock,
 } from "../state/state-palette-locks.js";
 import { synchronizeHistoryLocks } from "../state/state-color-history.js";
+import { duplicatePaletteColor } from "../services/actions-palette.js";
 
 /**
  * Class representing a color editor row
@@ -113,6 +114,39 @@ export class ColorEditorRow {
       eventBus.emit("palette-locks-changed");
     });
 
+    // REQ: Duplicate the selected color immediately below
+    //      its original position without copying its lock.
+
+    const copyBtn = document.createElement("button");
+
+    copyBtn.type = "button";
+    copyBtn.className = "copy-color-btn fas fa-copy";
+
+    copyBtn.setAttribute(
+      "aria-label",
+      `Duplicate palette color ${this.index + 1}`,
+    );
+
+    copyBtn.title = "Duplicate color below";
+
+    copyBtn.addEventListener("click", () => {
+      if (duplicatePaletteColor(this.index)) {
+        // WHY: Adding a color rebuilds the palette rows.
+        //      Restore focus to the newly inserted entry.
+        document
+          .querySelector(
+            `#hueList .hue-row[data-index="${this.index + 1}"] .drag-handle`,
+          )
+          ?.focus({ preventScroll: true });
+
+        const status = document.getElementById("paletteReorderStatus");
+
+        if (status) {
+          status.textContent = `Color duplicated at position ${this.index + 2}.`;
+        }
+      }
+    });
+
     // Create delete button
     const deleteBtn = document.createElement("button");
     deleteBtn.className = "delete-btn fas fa-trash";
@@ -193,12 +227,17 @@ export class ColorEditorRow {
     row.appendChild(colorPicker);
     row.appendChild(lockBtn);
     row.appendChild(moveControls);
-    row.appendChild(deleteBtn);
+
+    // WHY: Group related palette editing actions vertically.
+    const editControls = document.createElement("div");
+    editControls.className = "palette-edit-controls";
+
+    editControls.append(copyBtn, deleteBtn);
+
+    row.appendChild(editControls);
 
     return row;
   }
-
-
 
   /**
    * Convert hex color to RGB

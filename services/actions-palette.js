@@ -365,3 +365,55 @@ export function reorderPalette(fromIndex, toIndex) {
 
   return true;
 }
+
+/**
+ * Duplicate an exterior palette color.
+ *
+ * REQ: Insert the duplicate immediately after the original.
+ * REQ: Preserve exact RGB values.
+ * REQ: Preserve existing palette locks.
+ * REQ: Newly duplicated colors are unlocked.
+ * REQ: Preserve mathematical geometry and file identity.
+ * REQ: Commit duplication as one artistic history transaction.
+ *
+ * @param {number} index - Zero-based source palette index.
+ * @returns {boolean} Success status.
+ */
+export function duplicatePaletteColor(index) {
+  const color = getColorState();
+
+  if (
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= color.hues.length
+  ) {
+    return false;
+  }
+
+  const previousLocks = getPaletteLocks();
+
+  const hues = color.hues.map((hue) => [...hue]);
+
+  hues.splice(index + 1, 0, [...hues[index]]);
+
+  const numberedHues = hues.map((hue, position) => [
+    position + 1,
+    ...hue.slice(1),
+  ]);
+
+  const locks = [...previousLocks];
+
+  // REQ: The duplicate starts unlocked.
+  locks.splice(index + 1, 0, false);
+
+  // WHY: State subscribers must observe the correct lock
+  //      associations when the expanded palette is committed.
+  restorePaletteLocks(locks);
+
+  if (!updateColorState({ hues: numberedHues })) {
+    restorePaletteLocks(previousLocks);
+    return false;
+  }
+
+  return true;
+}
