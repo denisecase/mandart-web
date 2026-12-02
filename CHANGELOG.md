@@ -122,7 +122,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   Undo and Redo, preserving native text editing behavior.
 - Browser regression tests for artistic history keyboard
   shortcuts and mathematical geometry preservation.
-
+- Save Both exports matching MandArt and full-resolution PNG
+  files with identical timestamped filename stems, simplifying
+  automatic image association in MandArt-Discoveries.
+  
 ### Changed
 
 - Clarify color spacing and URL-opening labels.
@@ -175,7 +178,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Clear the persistent update association when deleting
   the active creation without discarding working artwork.
 - Removed the dropdown selector (use the preview Gallery instead).
-  
+
 ### Fixed
 
 - Reserved progress indicator space to prevent artwork layout shifts

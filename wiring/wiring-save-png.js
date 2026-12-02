@@ -5,10 +5,10 @@ import { savePngFile } from '../services/save-png-file.js'
 
 
 export async function initSavePng() {
-    console.log("💾 Wiring: Subscribing to save png");
+    console.log("Wiring: Subscribing to save png");
 
     eventBus.subscribe('save-png', async () => {
-        console.debug("💾 Wiring: Got notice changed, triggering save PNG file.");
+        console.debug("Wiring: Got notice changed, triggering save PNG file.");
         await savePngFile();
     });
 }

@@ -13,9 +13,9 @@ export function initButtonSaveFilePngWiring(button) {
         console.error("ERROR Wiring: Save PNG button not found.");
         return;
     }
-    console.log("💾 Wiring: Initializing 'Save PNG File' button...");
+    console.log("Wiring: Initializing 'Save PNG File' button...");
     button.addEventListener('click', () => {
-        console.log("💾 Wiring: Requesting PNG file save...");
+        console.log("Wiring: Requesting PNG file save...");
         eventBus.emit('save-png');
     });
 }

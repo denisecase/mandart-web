@@ -8,12 +8,13 @@ import { getFileLabel, getCurrentFilename} from '../state/state-file.js';
 /**
  * Save the current MandArt state as a JSON file
  * @param {string} [customFilename] - Optional custom filename
+ * @param {string} [filenameStem] - Optional filename stem without extension
  * @returns {Promise<boolean>} Success status
  */
-export async function saveMandArtFile(customFilename) {
+export async function saveMandArtFile(customFilename, filenameStem) {
     try {
-        console.log("💾 FILE: Saving MandArt file...", getFileLabel());
-        console.log("💾 FILE: Saving MandArt file...", getCurrentFilename());
+        console.log("FILE: Saving MandArt file...", getFileLabel());
+        console.log("FILE: Saving MandArt file...", getCurrentFilename());
 
         const state = getState();
         const validMandArt = convertMandArtInputsToValidMandartFormat(state);
@@ -23,7 +24,7 @@ export async function saveMandArtFile(customFilename) {
         const label = customFilename || getFileLabel() || 'untitled';
         console.log("Saving MandArt file with label:", label);
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-        const filename = `${label}_${timestamp}`;
+        const filename = filenameStem ?? `${label}_${timestamp}`;
 
         // Create download link
         const blob = new Blob([jsonData], { type: 'application/json' });

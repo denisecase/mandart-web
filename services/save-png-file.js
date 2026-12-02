@@ -11,11 +11,12 @@ import { getFileLabel, getCurrentFilename} from '../state/state-file.js';
 
 /**
  * Save the current canvas as a PNG file
+ * @param {string} [filenameStem] - Optional exact filename stem without extension
  * @returns {Promise<boolean>} Success status
  */
-export async function savePngFile() {
-    console.log("💾 FILE: Saving PNG file...", getFileLabel());
-    console.log("💾 FILE: Saving PNG file...", getCurrentFilename());
+export async function savePngFile(filenameStem) {
+    console.log("FILE: Saving PNG file...", getFileLabel());
+    console.log("FILE: Saving PNG file...", getCurrentFilename());
 
     try {
         // Use the reactive architecture helper to get the canvas element
@@ -24,7 +25,7 @@ export async function savePngFile() {
             console.error("ERROR FILE: Canvas not found");
             return false;
         }
-        console.log("💾 FILE: Saving PNG file...", FileState);
+        console.log("FILE: Saving PNG file...", FileState);
 
         // Generate a timestamped filename inline
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -32,7 +33,7 @@ export async function savePngFile() {
         const label = getFileLabel();
 
         // Compose filename: label_timestamp.png
-        const filename = `${label}_${timestamp}.png`;
+        const filename = `${filenameStem ?? `${label}_${timestamp}`}.png`;
 
         // Convert the canvas content to a Blob (PNG)
         canvas.toBlob((blob) => {

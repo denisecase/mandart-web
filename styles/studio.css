@@ -132,13 +132,6 @@
     background: var(--ui-accent-hover);
   }
 
-  .select-wrapper {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-space-sm);
-    min-width: 0;
-  }
-
   /* ==========================================================
      === ARTWORK CANVAS ===
      ========================================================== */
@@ -605,10 +598,6 @@
     .header-btn {
       min-height: 44px;
       font-size: 0.8125rem;
-    }
-
-    .select-wrapper {
-      width: 100%;
     }
 
     #colorEditor {

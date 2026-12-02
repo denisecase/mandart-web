@@ -26,6 +26,8 @@ import { initModalUrlPromptWiring } from "./wiring-modal-url-prompt.js";
 import { initSaveMandart } from "./wiring-save-mandart.js";
 import { initSavePng } from "./wiring-save-png.js";
 
+import { initSaveArtworkPair } from "./wiring-save-artwork-pair.js";
+
 /**
  * Initialize all event wiring
  */
@@ -70,6 +72,7 @@ export function initWiring() {
   // Save Operations
   initSaveMandart();
   initSavePng();
+  initSaveArtworkPair();
 
   console.log("All event wiring initialized.");
 }

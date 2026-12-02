@@ -7,6 +7,7 @@ const globals = {
     openCatalogBtn: null,
     saveMandartBtn: null,
     savePngBtn: null,
+    saveBothBtn: null,
 
     // Catalog modal
     catalogModal: null,
@@ -55,6 +56,7 @@ export function initGlobals() {
         globals.openCatalogBtn = document.getElementById("openCatalogBtn");
         globals.saveMandartBtn = document.getElementById("saveMandartBtn");
         globals.savePngBtn = document.getElementById("savePngBtn");
+        globals.saveBothBtn = document.getElementById("saveBothBtn");
 
         // Catalog modal
         globals.catalogModal = document.getElementById("catalogModal");

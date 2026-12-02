@@ -13,9 +13,9 @@ export function initButtonSaveFileMandartWiring(button) {
         console.error("ERROR Wiring: Save MandArt button not found.");
         return;
     }
-    console.log("💾 Wiring: Initializing 'Save Mandart File' button...");
+    console.log("Wiring: Initializing 'Save Mandart File' button...");
     button.addEventListener('click', () => {
-        console.log("💾 Wiring: Requesting MandArt file save...");
+        console.log("Wiring: Requesting MandArt file save...");
         eventBus.emit('save-mandart');
     });
 }
