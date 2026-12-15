@@ -413,6 +413,25 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Versions are driven by git tags.
 - Tag `vX.Y.Z` to release.
 
+## Updating After Dependabot Merges in GitHub
+
+Review the changes in each Dependabot pull request.
+Verify that all required GitHub Actions checks pass.
+Merge the pull requests in GitHub.
+
+Then run:
+
+```shell
+git pull --ff-only
+npm ci
+npx playwright install
+npm run stage:wasm
+npm test
+npm run test:e2e
+```
+
+Verify all tests pass.
+
 ## Release Procedure
 
 Follow these steps when creating a new release.
