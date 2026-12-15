@@ -1,7 +1,7 @@
 // ============================================================
 // e2e/startup.spec.js (MANDART-WEB)
 // ============================================================
-// Updated: 2026-11-30
+// Updated: 2026-12-15
 //
 // WHAT: Verify application initialization and artwork rendering.
 //
@@ -22,18 +22,14 @@ import {
   observeBrowserErrors,
 } from "./helpers/artwork.js";
 
-test("application initializes without JavaScript errors", async ({
-  page,
-}) => {
+test("application initializes without JavaScript errors", async ({ page }) => {
   const errors = observeBrowserErrors(page);
 
   await openArtwork(page);
 
   await expect(page).toHaveTitle("MandArt");
 
-  await expect(
-    page.locator("#appTitle"),
-  ).toHaveText("MandArt");
+  await expect(page.locator("#appTitle")).toHaveText("MandArt");
 
   expect(errors).toEqual([]);
 });
@@ -48,54 +44,58 @@ test("default artwork renders actual opaque colored pixels", async ({
   expect(artwork.width).toBe(picture.imageWidth);
   expect(artwork.height).toBe(picture.imageHeight);
 
-  expect(artwork.opaquePixels).toBe(
-    picture.imageWidth * picture.imageHeight,
-  );
+  expect(artwork.opaquePixels).toBe(picture.imageWidth * picture.imageHeight);
 
   expect(artwork.blackPixels).toBeGreaterThan(0);
   expect(artwork.coloredPixels).toBeGreaterThan(0);
 });
 
-test("Color is the default creative workspace", async ({
-  page,
-}) => {
+test("Color is the default creative workspace", async ({ page }) => {
   await openArtwork(page);
 
-  await expect(
-    page.locator("#workspaceColor"),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#workspaceColor")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 
   await expect(page.locator("#colorEditor")).toBeVisible();
   await expect(page.locator("#exploreEditor")).toBeHidden();
   await expect(page.locator("#collectionEditor")).toBeHidden();
 
-  await expect(
-    page.locator("#colorSurpriseBtn"),
-  ).toBeEnabled();
+  await expect(page.locator("#colorSurpriseBtn")).toBeEnabled();
 
-  await expect(
-    page.locator("#restoreOriginalColorsBtn"),
-  ).toBeEnabled();
+  await expect(page.locator("#restoreOriginalColorsBtn")).toBeEnabled();
 });
 
-test("initial artwork does not depend on Gallery loading", async ({
-  page,
-}) => {
-  let catalogRequests = 0;
+test("initial artwork does not depend on Gallery loading", async ({ page }) => {
+  const pendingCatalogRoutes = [];
 
-  await page.route(CATALOG_URL, async (route) => {
-    catalogRequests += 1;
-    await route.abort();
+  // Hold catalog requests without returning discovery data.
+  await page.route(CATALOG_URL, (route) => {
+    pendingCatalogRoutes.push(route);
   });
 
-  await openArtwork(page);
+  try {
+    const picture = await openArtwork(page);
+    const artwork = await waitForArtwork(page);
 
-  expect(catalogRequests).toBe(0);
+    expect(artwork.width).toBe(picture.imageWidth);
+    expect(artwork.height).toBe(picture.imageHeight);
+
+    expect(artwork.opaquePixels).toBe(picture.imageWidth * picture.imageHeight);
+
+    expect(artwork.blackPixels).toBeGreaterThan(0);
+    expect(artwork.coloredPixels).toBeGreaterThan(0);
+
+    // Background preloading is permitted and expected.
+    await expect.poll(() => pendingCatalogRoutes.length).toBeGreaterThan(0);
+  } finally {
+    // Release intercepted requests even if verification fails.
+    await Promise.all(pendingCatalogRoutes.map((route) => route.abort()));
+  }
 });
 
-test("reloading produces the same initial artwork", async ({
-  page,
-}) => {
+test("reloading produces the same initial artwork", async ({ page }) => {
   await openArtwork(page);
 
   const before = await waitForArtwork(page);

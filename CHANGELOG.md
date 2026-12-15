@@ -125,7 +125,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Save Both exports matching MandArt and full-resolution PNG
   files with identical timestamped filename stems, simplifying
   automatic image association in MandArt-Discoveries.
-  
+
 ### Changed
 
 - Clarify color spacing and URL-opening labels.
@@ -178,6 +178,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Clear the persistent update association when deleting
   the active creation without discarding working artwork.
 - Removed the dropdown selector (use the preview Gallery instead).
+- Updated some pup-up actions and supporting files.
 
 ### Fixed
 
@@ -448,6 +449,7 @@ npm test
 5. Update `index.html`: Web version `<p id="appVersion">Web 0.2.0 · Engine 0.4.0</p>`
 
 ```powershell
+npx playwright install
 npm install --package-lock-only
 uvx cffconvert --validate
 ```
@@ -455,6 +457,10 @@ uvx cffconvert --validate
 ### Task 2. Validate
 
 ```powershell
+uvx gha-tools@latest autoupdate --version-strategy=specific --pin=all --write .github/workflows
+
+uvx zizmor@latest .github/ --fix
+
 npm ci
 npm run stage:wasm
 
@@ -477,12 +483,14 @@ if ($LASTEXITCODE -ne 0) {
 npm test
 npm run test:e2e
 
+# Or specific e2e tests, e.g.
+npx playwright test e2e/resilience.spec.js e2e/startup.spec.js
+
 # optional
 npx playwright show-report
 
 # recommended
-uvx gha-tools autoupdate --pin=all --write .github/workflows
-uvx zizmor@latest .github/ --fix=all
+
 npx markdownlint-cli2 --fix
 ```
 

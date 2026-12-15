@@ -1,7 +1,7 @@
 // ============================================================
 // e2e/resilience.spec.js (MANDART-WEB)
 // ============================================================
-// Updated: 2026-11-30
+// Updated: 2026-12-15
 //
 // WHAT: Verify application behavior during external failures.
 //
@@ -26,21 +26,12 @@ import {
 
 const catalogFixture = JSON.parse(
   await readFile(
-    new URL(
-      "../tests/fixtures/discovery-catalog.json",
-      import.meta.url,
-    ),
+    new URL("../tests/fixtures/discovery-catalog.json", import.meta.url),
     "utf8",
   ),
 );
 
-test("Gallery failure preserves the current artwork", async ({
-  page,
-}) => {
-  await openArtwork(page);
-
-  const original = await getArtworkSnapshot(page);
-
+test("Gallery failure preserves the current artwork", async ({ page }) => {
   await page.route(CATALOG_URL, async (route) => {
     await route.fulfill({
       status: 503,
@@ -51,17 +42,19 @@ test("Gallery failure preserves the current artwork", async ({
     });
   });
 
+  await openArtwork(page);
+
+  const original = await getArtworkSnapshot(page);
+
   await page.locator("#openCatalogBtn").click();
 
-  await expect(
-    page.locator("#galleryCatalogStatus"),
-  ).toHaveText("Discoveries could not be loaded.");
+  await expect(page.locator("#galleryCatalogStatus")).toHaveText(
+    "Discoveries could not be loaded.",
+  );
 
   await page.locator("#catalogCloseBtn").click();
 
-  expect(
-    await getArtworkSnapshot(page),
-  ).toEqual(original);
+  expect(await getArtworkSnapshot(page)).toEqual(original);
 
   // REQ: Artistic editing remains available.
   await page.locator("#mandColorPicker").fill("#ff0000");
@@ -71,17 +64,14 @@ test("Gallery failure preserves the current artwork", async ({
   });
 });
 
-test("Gallery can recover from a failed request", async ({
-  page,
-}) => {
-  await openArtwork(page);
-
+test("Gallery can recover from a failed request", async ({ page }) => {
   let requests = 0;
+  let catalogAvailable = false;
 
   await page.route(CATALOG_URL, async (route) => {
     requests += 1;
 
-    if (requests === 1) {
+    if (!catalogAvailable) {
       await route.fulfill({
         status: 503,
         body: "Service unavailable",
@@ -103,28 +93,31 @@ test("Gallery can recover from a failed request", async ({
     });
   });
 
+  await openArtwork(page);
+
   await page.locator("#openCatalogBtn").click();
 
-  await expect(
-    page.locator("#galleryCatalogStatus"),
-  ).toHaveText("Discoveries could not be loaded.");
+  await expect(page.locator("#galleryCatalogStatus")).toHaveText(
+    "Discoveries could not be loaded.",
+  );
 
   await page.locator("#catalogCloseBtn").click();
 
+  const failedRequests = requests;
+  catalogAvailable = true;
+
   await page.locator("#openCatalogBtn").click();
 
-  await expect.poll(async () => {
-    return await page.locator(".mandart-item").count();
-  }).toBeGreaterThan(0);
+  await expect
+    .poll(async () => {
+      return await page.locator(".mandart-item").count();
+    })
+    .toBeGreaterThan(0);
 
-  expect(requests).toBeGreaterThanOrEqual(2);
+  expect(requests).toBeGreaterThan(failedRequests);
 });
 
-test("missing thumbnails leave discoveries accessible", async ({
-  page,
-}) => {
-  await openArtwork(page);
-
+test("missing thumbnails leave discoveries accessible", async ({ page }) => {
   await page.route(CATALOG_URL, async (route) => {
     await route.fulfill({
       status: 200,
@@ -148,17 +141,22 @@ test("missing thumbnails leave discoveries accessible", async ({
     },
   );
 
+  await openArtwork(page);
+
   await page.locator("#openCatalogBtn").click();
 
   const cards = page.locator(".mandart-item");
+  await expect
+    .poll(async () => {
+      return await cards.count();
+    })
+    .toBeGreaterThan(0);
 
-  await expect.poll(async () => {
-    return await cards.count();
-  }).toBeGreaterThan(0);
-
-  const cardWithImage = cards.filter({
-    has: page.locator("img"),
-  }).first();
+  const cardWithImage = cards
+    .filter({
+      has: page.locator("img"),
+    })
+    .first();
 
   await expect(cardWithImage).toBeVisible();
   await cardWithImage.scrollIntoViewIfNeeded();
