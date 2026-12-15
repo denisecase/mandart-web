@@ -1,6 +1,6 @@
 {
   "name": "mandart-web",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -18,7 +18,7 @@
     "@denisecase/mandart-wasm": "0.4.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "http-server": "14.1.1"
   }
 }

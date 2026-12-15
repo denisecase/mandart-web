@@ -11,6 +11,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+---
+
+## [0.3.0] - 2026-12-15
+
 ### Added
 
 - Regression tests for supported MandArt interior color representations.
@@ -467,10 +471,21 @@ npm test
 4. Update `service-worker.js`: `CACHE_VERSION` .
 5. Update `index.html`: Web version `<p id="appVersion">Web 0.2.0 · Engine 0.4.0</p>`
 
+Then, run commands to:
+
+1. Check available dependency updates.
+2. Update development dependencies to current releases.
+3. Update transitive dependencies within declared constraints.
+4. Synchronize the lockfile.
+
 ```powershell
-npx playwright install
+npm outdated
+
+npm install --save-dev --save-exact @playwright/test@latest http-server@latest
+
+npm update
+
 npm install --package-lock-only
-uvx cffconvert --validate
 ```
 
 ### Task 2. Validate
@@ -479,6 +494,8 @@ uvx cffconvert --validate
 uvx gha-tools@latest autoupdate --version-strategy=specific --pin=all --write .github/workflows
 
 uvx zizmor@latest .github/ --fix
+
+uvx cffconvert --validate
 
 npm ci
 npm run stage:wasm
@@ -503,7 +520,7 @@ npm test
 npm run test:e2e
 
 # Or specific e2e tests, e.g.
-npx playwright test e2e/resilience.spec.js e2e/startup.spec.js
+# npx playwright test e2e/resilience.spec.js e2e/startup.spec.js
 
 # optional
 npx playwright show-report
@@ -516,7 +533,7 @@ npx markdownlint-cli2 --fix
 ### Task 3. Commit, push, tag
 
 ```shell
-git add -A
+git add .
 git commit -m "Prepare X.Y.Z"
 git push -u origin main
 ```
@@ -537,7 +554,8 @@ git push origin :refs/tags/vX.Y.Z
 
 ## Links
 
-[Unreleased]: https://github.com/denisecase/mandart-web/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/denisecase/mandart-web/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/denisecase/mandart-web/releases/tag/v0.3.0
 [0.2.0]: https://github.com/denisecase/mandart-web/releases/tag/v0.2.0
 [0.1.0]: https://github.com/denisecase/mandart-web/releases/tag/v0.1.0
 [0.0.1]: https://github.com/denisecase/mandart-web/releases/tag/v0.0.1

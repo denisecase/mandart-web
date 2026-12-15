@@ -3,7 +3,7 @@
 // REQ: Cache version MUST match the application package.json version.
 // WHY: Prevent obsolete application assets from surviving release upgrades.
 // OBS: Version consistency is verified by automated tests.
-const CACHE_VERSION = '0.2.0';
+const CACHE_VERSION = '0.3.0';
 const CACHE_NAME = `mandart-cache-${CACHE_VERSION}`;
 
 // Determine base path based on hostname
